@@ -17,7 +17,7 @@ func TestAWSEnvModel_RoundTripsAssumableRoles(t *testing.T) {
 	if diags := model.toModel(sdk.GetAWSEnv_AWSEnv{Spec: spec}); diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
-	create, update, diags := model.toSDK(context.Background())
+	create, update, diags := model.toSDK(context.Background(), nil)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
