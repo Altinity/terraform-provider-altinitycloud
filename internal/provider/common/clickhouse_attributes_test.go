@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -58,6 +59,20 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 					}
 				}
 			case rschema.SingleNestedAttribute:
+				attrTypes := objectAttrTypes(t, a)
+				for _, m := range a.PlanModifiers {
+					req := planmodifier.ObjectRequest{State: state, StateValue: types.ObjectNull(attrTypes), PlanValue: types.ObjectUnknown(attrTypes), ConfigValue: types.ObjectNull(attrTypes)}
+					resp := &planmodifier.ObjectResponse{PlanValue: req.PlanValue}
+					m.PlanModifyObject(ctx, req, resp)
+					if resp.PlanValue.IsNull() {
+						t.Errorf("%s: planned null, want unknown", p)
+					}
+					for n, v := range resp.PlanValue.Attributes() {
+						if !v.IsUnknown() {
+							t.Errorf("%s.%s: planned %s, want unknown", p, n, v)
+						}
+					}
+				}
 				walk(p, a.Attributes)
 			case rschema.MapNestedAttribute:
 				walk(p, a.NestedObject.Attributes)
@@ -71,12 +86,116 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 	walk("clickhouse_keepers", GetClickHouseKeepersAttribute(false, true, false).NestedObject.Attributes)
 }
 
+func backupEnabled(o types.Object) types.Bool {
+	if o.IsNull() || o.IsUnknown() {
+		return types.BoolNull()
+	}
+	enabled, _ := o.Attributes()["enabled"].(types.Bool)
+	return enabled
+}
+
+func objectAttrTypes(t *testing.T, a rschema.SingleNestedAttribute) map[string]attr.Type {
+	t.Helper()
+	o, ok := a.GetType().(types.ObjectType)
+	if !ok {
+		t.Fatalf("expected an object type, got %T", a.GetType())
+	}
+	return o.AttrTypes
+}
+
+func planBackup(t *testing.T, state, config types.Object) types.Object {
+	t.Helper()
+	ctx := context.Background()
+	a := getClickHouseBackupAttribute()
+	attrTypes := objectAttrTypes(t, a)
+
+	// Terraform plans an Optional+Computed value as unknown where config leaves it null.
+	plan := config
+	if config.IsNull() {
+		plan = types.ObjectUnknown(attrTypes)
+	} else if attrs := config.Attributes(); attrs["enabled"].IsNull() {
+		plan = types.ObjectValueMust(attrTypes, map[string]attr.Value{"enabled": types.BoolUnknown()})
+	}
+
+	// The framework runs the object's modifiers before its attributes'.
+	for _, m := range a.PlanModifiers {
+		resp := &planmodifier.ObjectResponse{PlanValue: plan}
+		m.PlanModifyObject(ctx, planmodifier.ObjectRequest{StateValue: state, PlanValue: plan, ConfigValue: config}, resp)
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+		}
+		if resp.RequiresReplace {
+			t.Fatal("backup must update in place")
+		}
+		plan = resp.PlanValue
+	}
+
+	if !plan.IsUnknown() && !plan.IsNull() {
+		enabled, stateEnabled, configEnabled := backupEnabled(plan), backupEnabled(state), backupEnabled(config)
+		enabledAttr, ok := a.Attributes["enabled"].(rschema.BoolAttribute)
+		if !ok {
+			t.Fatalf("expected a bool attribute, got %T", a.Attributes["enabled"])
+		}
+		for _, m := range enabledAttr.PlanModifiers {
+			resp := &planmodifier.BoolResponse{PlanValue: enabled}
+			m.PlanModifyBool(ctx, planmodifier.BoolRequest{StateValue: stateEnabled, PlanValue: enabled, ConfigValue: configEnabled}, resp)
+			enabled = resp.PlanValue
+		}
+		plan = types.ObjectValueMust(attrTypes, map[string]attr.Value{"enabled": enabled})
+	}
+
+	return plan
+}
+
+func TestClickHouseBackupPlan(t *testing.T) {
+	attrTypes := map[string]attr.Type{"enabled": types.BoolType}
+	backup := func(v types.Bool) types.Object {
+		return types.ObjectValueMust(attrTypes, map[string]attr.Value{"enabled": v})
+	}
+	null := types.ObjectNull(attrTypes)
+
+	t.Run("new cluster without backup waits for the server default", func(t *testing.T) {
+		if got, want := planBackup(t, null, null), backup(types.BoolUnknown()); !got.Equal(want) {
+			t.Errorf("planned %s, want %s", got, want)
+		}
+	})
+
+	t.Run("new cluster with an empty backup waits for the server default", func(t *testing.T) {
+		if got, want := planBackup(t, null, backup(types.BoolNull())), backup(types.BoolUnknown()); !got.Equal(want) {
+			t.Errorf("planned %s, want %s", got, want)
+		}
+	})
+
+	t.Run("removing backup from config keeps the stored value", func(t *testing.T) {
+		for _, stored := range []bool{true, false} {
+			state := backup(types.BoolValue(stored))
+			if got := planBackup(t, state, null); !got.Equal(state) {
+				t.Errorf("planned %s, want no diff from %s", got, state)
+			}
+			if got := planBackup(t, state, backup(types.BoolNull())); !got.Equal(state) {
+				t.Errorf("empty backup planned %s, want no diff from %s", got, state)
+			}
+		}
+	})
+
+	t.Run("toggling plans the new value", func(t *testing.T) {
+		for _, stored := range []bool{true, false} {
+			want := backup(types.BoolValue(!stored))
+			if got := planBackup(t, backup(types.BoolValue(stored)), want); !got.Equal(want) {
+				t.Errorf("planned %s, want %s", got, want)
+			}
+		}
+	})
+}
+
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
 func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 	sticky := map[string]bool{
 		"clickhouse_clusters.image": true,
 		"clickhouse_clusters.zones": true,
 		"clickhouse_keepers.zones":  true,
+		// The server default depends on the env, and an omitted backup input means keep.
+		"clickhouse_clusters.backup.enabled": true,
 	}
 
 	var walk func(name string, attrs map[string]rschema.Attribute)

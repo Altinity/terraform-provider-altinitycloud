@@ -611,6 +611,8 @@ type AWSEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AWSEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -666,6 +668,8 @@ input AWSEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AWSEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input AWSEnvClickHouseClustersPatchInput {
@@ -729,6 +733,8 @@ input AWSEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [AWSEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AWSEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type AWSEnvClickHouseClusterDiskSpec {
@@ -2085,6 +2091,8 @@ type AWSEnvHostedClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -2140,6 +2148,8 @@ input AWSEnvHostedClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input AWSEnvHostedClickHouseClustersPatchInput {
@@ -2203,6 +2213,8 @@ input AWSEnvHostedClickHouseClusterUpdateSpecInput {
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AWSEnvHostedClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type AWSEnvHostedClickHouseClusterDiskSpec {
@@ -3886,6 +3898,8 @@ type AzureEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AzureEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -3941,6 +3955,8 @@ input AzureEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AzureEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input AzureEnvClickHouseClustersPatchInput {
@@ -4004,6 +4020,8 @@ input AzureEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [AzureEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AzureEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type AzureEnvClickHouseClusterDiskSpec {
@@ -4859,6 +4877,26 @@ type UpdateAzureEnvResult {
   Spec revision (monotonically-increasing).
   """
   specRevision: Int!
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default in SaaS and BYOC environments.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type ClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input ClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input ClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """
 ClickHouse resource usage quota.
@@ -5858,6 +5896,8 @@ type GCPEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [GCPEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -5913,6 +5953,8 @@ input GCPEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [GCPEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input GCPEnvClickHouseClustersPatchInput {
@@ -5976,6 +6018,8 @@ input GCPEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [GCPEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: GCPEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type GCPEnvClickHouseClusterDiskSpec {
@@ -7197,6 +7241,8 @@ type HCloudEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [HCloudEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -7252,6 +7298,8 @@ input HCloudEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [HCloudEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input HCloudEnvClickHouseClustersPatchInput {
@@ -7315,6 +7363,8 @@ input HCloudEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [HCloudEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: HCloudEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type HCloudEnvClickHouseClusterDiskSpec {
@@ -8166,6 +8216,8 @@ type K8SEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [K8SEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: ClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -8221,6 +8273,8 @@ input K8SEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [K8SEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: ClickHouseBackupSpecInput
 }
 
 input K8SEnvClickHouseClustersPatchInput {
@@ -8284,6 +8338,8 @@ input K8SEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [K8SEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: K8SEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: ClickHouseBackupUpdateSpecInput
 }
 """ClickHouse cluster data volume."""
 type K8SEnvClickHouseClusterDiskSpec {

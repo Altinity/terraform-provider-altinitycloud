@@ -132,6 +132,8 @@ type AWSEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -177,6 +179,8 @@ type AWSEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvClickHouseClusterStatus struct {
@@ -230,6 +234,8 @@ type AWSEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AWSEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AWSEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvClickHouseClustersPatchInput struct {
@@ -789,6 +795,8 @@ type AWSEnvHostedClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -834,6 +842,8 @@ type AWSEnvHostedClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClusterStatus struct {
@@ -887,6 +897,8 @@ type AWSEnvHostedClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AWSEnvHostedClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClustersPatchInput struct {
@@ -2186,6 +2198,8 @@ type AzureEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AzureEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -2231,6 +2245,8 @@ type AzureEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AzureEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AzureEnvClickHouseClusterStatus struct {
@@ -2284,6 +2300,8 @@ type AzureEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AzureEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AzureEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AzureEnvClickHouseClustersPatchInput struct {
@@ -2851,6 +2869,25 @@ type AzureEnvStatus struct {
 	PendingDelete bool `json:"pendingDelete"`
 	// Status errors.
 	Errors []*EnvStatusError `json:"errors"`
+}
+
+// ClickHouse cluster backup configuration. Backups are enabled by default in SaaS and BYOC environments.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type ClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type ClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type ClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
 }
 
 // Resource limits accumulated during a quota interval.
@@ -3871,6 +3908,8 @@ type GCPEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*GCPEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -3916,6 +3955,8 @@ type GCPEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*GCPEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type GCPEnvClickHouseClusterStatus struct {
@@ -3969,6 +4010,8 @@ type GCPEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*GCPEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *GCPEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type GCPEnvClickHouseClustersPatchInput struct {
@@ -4629,6 +4672,8 @@ type HCloudEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -4674,6 +4719,8 @@ type HCloudEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type HCloudEnvClickHouseClusterStatus struct {
@@ -4727,6 +4774,8 @@ type HCloudEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *HCloudEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type HCloudEnvClickHouseClustersPatchInput struct {
@@ -5473,6 +5522,8 @@ type K8SEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*K8SEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *ClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -5518,6 +5569,8 @@ type K8SEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*K8SEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *ClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type K8SEnvClickHouseClusterStatus struct {
@@ -5571,6 +5624,8 @@ type K8SEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*K8SEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *K8SEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *ClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type K8SEnvClickHouseClustersPatchInput struct {

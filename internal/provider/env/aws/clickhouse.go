@@ -134,6 +134,7 @@ func clickHouseClustersToSpec(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClust
 			Profiles:       profiles,
 			Quotas:         quotas,
 			ServerSettings: serverSettings,
+			BackupEnabled:  c.Backup.Enabled,
 		})
 	}
 
@@ -227,6 +228,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]common.Cli
 			Profiles:       profiles,
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
+			Backup:         common.ClickHouseBackupToSDK(c.Backup),
 		})
 	}
 
