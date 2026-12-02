@@ -387,6 +387,8 @@ const CLICKHOUSE_CLUSTER_SHARDS_DESCRIPTION = "Number of shards."
 const CLICKHOUSE_CLUSTER_REPLICAS_DESCRIPTION = "Number of replicas per shard."
 const CLICKHOUSE_CLUSTER_STOPPED_DESCRIPTION = "Whether the cluster is kept stopped."
 const CLICKHOUSE_CLUSTER_KEEPER_DESCRIPTION = "Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required when `replicas` is greater than 1; omit it for no Keeper, or to detach the current one."
+const CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION = "Backup configuration. The schedule and retention are set in the Altinity Cloud Manager. When omitted, the platform picks the default for the environment on create, and removing it later keeps the current setting."
+const CLICKHOUSE_CLUSTER_BACKUP_ENABLED_DESCRIPTION = "Whether the cluster is backed up. Enabling it requires a backup bucket the environment can reach."
 const CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION = "Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings."
 
 const CLICKHOUSE_KEEPERS_DESCRIPTION = "ClickHouse Keepers managed by this resource, keyed by Keeper name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old Keeper is deleted along with its data and a new, empty one is created. Keepers created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import)."

@@ -75,6 +75,7 @@ func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvS
 		Quotas:     common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: clickHouseSettingsToModel(prior.ServerSettings, serverSettings,
 			func(m AWSEnvClickHouseServerSettingModel) string { return m.Key.ValueString() }),
+		Backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolValue(c.Backup.Enabled)},
 	}
 }
 
@@ -268,10 +269,19 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 			Profiles:       profiles,
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
+			Backup:         clickHouseBackupToSDK(c.Backup),
 		})
 	}
 
 	return input, allDiags
+}
+
+// Omitted, the API keeps the stored value; the default it would pick depends on the env.
+func clickHouseBackupToSDK(backup *AWSEnvClickHouseBackupModel) *sdk.AWSEnvClickHouseBackupSpecInput {
+	if backup == nil || backup.Enabled.IsNull() || backup.Enabled.IsUnknown() {
+		return nil
+	}
+	return &sdk.AWSEnvClickHouseBackupSpecInput{Enabled: backup.Enabled.ValueBool()}
 }
 
 func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickHouseKeeperModel) ([]*sdk.AWSEnvClickHouseKeeperSpecInput, diag.Diagnostics) {

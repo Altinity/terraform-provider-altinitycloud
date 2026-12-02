@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- New `backup` attribute on each `clickhouse_clusters` entry of the `altinitycloud_env_aws` resource and data source: `enabled` turns cluster backups on or off. When omitted, the platform picks the default for the environment, and removing it later keeps the current setting. Schedule and retention are set in the Altinity Cloud Manager [#303](https://github.com/Altinity/terraform-provider-altinitycloud/pull/303).
+
 ## [0.9.0](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.8.5...v0.9.0)
 ### Added
 - New `altinitycloud_env_gcp_hosted` resource and data source, plus the `altinitycloud_env_gcp_hosted_status` data source, to manage Altinity-hosted GCP environments: `zones` by name, public load balancer, `private_service_consumers` and `private_service_connections`. The status data source exposes `private_service_attachment_uri` [#310](https://github.com/Altinity/terraform-provider-altinitycloud/pull/310).

@@ -147,6 +147,11 @@ type AWSEnvClickHouseClusterModel struct {
 	Profiles       map[string]AWSEnvClickHouseProfileModel   `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel    `tfsdk:"quotas"`
 	ServerSettings []AWSEnvClickHouseServerSettingModel      `tfsdk:"server_settings"`
+	Backup         *AWSEnvClickHouseBackupModel              `tfsdk:"backup"`
+}
+
+type AWSEnvClickHouseBackupModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
 }
 
 type AWSEnvClickHouseKeeperModel struct {
