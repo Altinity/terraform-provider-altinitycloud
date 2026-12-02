@@ -28,6 +28,7 @@ func TestE2EAltinityCloudEnvAWS(t *testing.T) {
 //   - datadog: enabling it requires an encrypted API key (enc_api_key).
 //   - custom_domain: superseded here by custom_domains.
 //   - clickhouse users: creating one needs an enc_value encrypted with the env certificate.
+//   - clickhouse backup enabled = true: needs a bucket the backup sidecar can reach; false is exercised instead.
 func awsE2EConfig(envName string, capacity int) string {
 	return fmt.Sprintf(`
 resource "%s" "dummy" {
@@ -170,6 +171,9 @@ resource "%s" "dummy" {
             queries  = 1000
           }]
         }
+      }
+      backup = {
+        enabled = false
       }
       server_settings = [{
         key   = "max_concurrent_queries"

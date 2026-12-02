@@ -19,6 +19,11 @@ type ClickHouseClusterModel struct {
 	Profiles       map[string]ClickHouseProfileModel   `tfsdk:"profiles"`
 	Quotas         map[string]ClickHouseQuotaModel     `tfsdk:"quotas"`
 	ServerSettings []ClickHouseSettingModel            `tfsdk:"server_settings"`
+	Backup         *ClickHouseBackupModel              `tfsdk:"backup"`
+}
+
+type ClickHouseBackupModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
 }
 
 type ClickHouseKeeperModel struct {
@@ -106,6 +111,7 @@ type ClickHouseClusterSpec struct {
 	Profiles       []ClickHouseProfileSpec
 	Quotas         []ClickHouseQuotaSpec
 	ServerSettings []ClickHouseSettingSpec
+	BackupEnabled  bool
 }
 
 type ClickHouseKeeperSpec struct {

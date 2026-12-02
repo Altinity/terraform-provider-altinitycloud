@@ -53,6 +53,14 @@ func ClickHouseQuotasToSDK(quotas map[string]ClickHouseQuotaModel) []*sdk.ClickH
 	return input
 }
 
+// Omitted, the API keeps the stored value; the default it would pick depends on the env.
+func ClickHouseBackupToSDK(backup *ClickHouseBackupModel) *sdk.ClickHouseBackupSpecInput {
+	if backup == nil || backup.Enabled.IsNull() || backup.Enabled.IsUnknown() {
+		return nil
+	}
+	return &sdk.ClickHouseBackupSpecInput{Enabled: backup.Enabled.ValueBool()}
+}
+
 func StringListToSDK(ctx context.Context, list types.List) ([]string, diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() {
 		return nil, nil

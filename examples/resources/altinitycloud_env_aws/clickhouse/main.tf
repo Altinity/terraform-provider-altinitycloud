@@ -93,6 +93,10 @@ resource "altinitycloud_env_aws" "this" {
           size_in_gib = 500
         }
       }
+      // Schedule and retention are set in the Altinity Cloud Manager. Omit to get the environment default.
+      backup = {
+        enabled = true
+      }
       server_settings = [
         {
           key   = "max_concurrent_queries"

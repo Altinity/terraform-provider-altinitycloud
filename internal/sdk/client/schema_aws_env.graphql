@@ -228,6 +228,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
       key
       value
     }
+    backup {
+      enabled
+    }
   }
   clickHouseKeepers {
     name

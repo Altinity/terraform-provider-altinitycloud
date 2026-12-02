@@ -123,6 +123,7 @@ func clickHouseClusterToModel(prior ClickHouseClusterModel, spec ClickHouseClust
 		Profiles:       profilesToModel(prior.Profiles, spec.Profiles),
 		Quotas:         quotasToModel(prior.Quotas, spec.Quotas),
 		ServerSettings: settingsToModel(prior.ServerSettings, spec.ServerSettings),
+		Backup:         &ClickHouseBackupModel{Enabled: types.BoolValue(spec.BackupEnabled)},
 	}
 }
 

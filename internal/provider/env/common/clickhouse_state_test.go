@@ -2,6 +2,7 @@ package env
 
 import (
 	"math"
+	"reflect"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -396,5 +397,22 @@ func TestValidateClickHouseQuotaLimits(t *testing.T) {
 	duration[0].Quotas[0].Intervals[0].DurationSeconds = overflows
 	if diags := ValidateClickHouseQuotaLimits(duration); len(diags.Errors()) != 1 {
 		t.Errorf("expected the duration to be checked too, got %v", diags)
+	}
+}
+
+func TestClickHouseBackupReadsBack(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		spec := minimalClusterSpec("ch")
+		spec.BackupEnabled = enabled
+		want := &ClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
+
+		// Unknown is what a create plans when the config leaves backup to the server.
+		prior := map[string]ClickHouseClusterModel{"ch": {Backup: &ClickHouseBackupModel{Enabled: types.BoolUnknown()}}}
+		if got := ClickHouseClustersToModel(prior, []ClickHouseClusterSpec{spec})["ch"].Backup; !reflect.DeepEqual(got, want) {
+			t.Errorf("resource: got %#v, want %#v", got, want)
+		}
+		if got := ClickHouseClustersToDataSourceModel([]ClickHouseClusterSpec{spec})["ch"].Backup; !reflect.DeepEqual(got, want) {
+			t.Errorf("data source: got %#v, want %#v", got, want)
+		}
 	}
 }

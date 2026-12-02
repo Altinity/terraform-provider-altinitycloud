@@ -5,12 +5,17 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 func chList(t *testing.T, values ...string) types.List {
@@ -237,6 +242,7 @@ func TestClickHouseClustersToSpec(t *testing.T) {
 			Disk: sdk.AWSEnvSpecFragment_ClickHouseClusters_Disk{
 				SizeInGiB: 100, Iops: 3000, ThroughputInMiBps: 125,
 			},
+			Backup: sdk.AWSEnvSpecFragment_ClickHouseClusters_Backup{Enabled: true},
 			Users: []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users{{
 				Name: "app",
 				Password: sdk.AWSEnvSpecFragment_ClickHouseClusters_Users_Password{
@@ -256,7 +262,7 @@ func TestClickHouseClustersToSpec(t *testing.T) {
 	}
 
 	s := specs[0]
-	if s.Keeper != "keeper" || s.Disk.SizeGiB != 100 || s.Disk.ThroughputMiBs != 125 {
+	if s.Keeper != "keeper" || s.Disk.SizeGiB != 100 || s.Disk.ThroughputMiBs != 125 || !s.BackupEnabled {
 		t.Errorf("unexpected cluster: %#v", s)
 	}
 	if len(s.Users) != 1 || s.Users[0].PasswordType != "SHA256_HEX" {
@@ -406,5 +412,79 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 		state, map[string]common.ClickHouseClusterModel{"mine": minimalClusterModel(), "fresh": minimalClusterModel()},
 		nil, nil); diags.HasError() {
 		t.Fatalf("expected no collision for a new name, got %v", diags)
+	}
+}
+
+// The backup modifier plans a known object with unknown fields: an unknown object would not decode into the struct-pointer model.
+func TestPlanWithServerChosenBackupDecodes(t *testing.T) {
+	ctx := context.Background()
+	schemaResp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, schemaResp)
+
+	backup := path.Root("clickhouse_clusters").AtMapKey("ch").AtName("backup")
+	newPlan := func(t *testing.T) tfsdk.Plan {
+		t.Helper()
+		plan := tfsdk.Plan{Schema: schemaResp.Schema, Raw: tftypes.NewValue(schemaResp.Schema.Type().TerraformType(ctx), nil)}
+		if diags := plan.SetAttribute(ctx, path.Root("clickhouse_clusters").AtMapKey("ch").AtName("instance_type"), "m6i.large"); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		return plan
+	}
+
+	plan := newPlan(t)
+	if diags := plan.SetAttribute(ctx, backup.AtName("enabled"), types.BoolUnknown()); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	var model AWSEnvResourceModel
+	if diags := plan.Get(ctx, &model); diags.HasError() {
+		t.Fatalf("plan with unknown backup.enabled must decode: %v", diags)
+	}
+	input, diags := clickHouseClustersToSDK(ctx, model.ClickHouseClusters)
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if input[0].Backup != nil {
+		t.Errorf("unknown backup must be omitted so the server picks it, got %#v", input[0].Backup)
+	}
+
+	plan = newPlan(t)
+	attrTypes := map[string]attr.Type{"enabled": types.BoolType}
+	if diags := plan.SetAttribute(ctx, backup, types.ObjectUnknown(attrTypes)); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if diags := plan.Get(ctx, &AWSEnvResourceModel{}); !diags.HasError() {
+		t.Error("an unknown backup object now decodes; UnknownFieldsObject may no longer be needed")
+	}
+}
+
+func TestClickHouseBackupToSDK(t *testing.T) {
+	ctx := context.Background()
+	withBackup := func(b *common.ClickHouseBackupModel) map[string]common.ClickHouseClusterModel {
+		c := minimalClusterModel()
+		c.Backup = b
+		return map[string]common.ClickHouseClusterModel{"ch": c}
+	}
+
+	tests := map[string]struct {
+		backup *common.ClickHouseBackupModel
+		want   *sdk.ClickHouseBackupSpecInput
+	}{
+		"omitted":       {backup: nil, want: nil},
+		"unknown":       {backup: &common.ClickHouseBackupModel{Enabled: types.BoolUnknown()}, want: nil},
+		"null":          {backup: &common.ClickHouseBackupModel{Enabled: types.BoolNull()}, want: nil},
+		"enabled":       {backup: &common.ClickHouseBackupModel{Enabled: types.BoolValue(true)}, want: &sdk.ClickHouseBackupSpecInput{Enabled: true}},
+		"disabled sent": {backup: &common.ClickHouseBackupModel{Enabled: types.BoolValue(false)}, want: &sdk.ClickHouseBackupSpecInput{Enabled: false}},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			got, diags := clickHouseClustersToSDK(ctx, withBackup(tc.backup))
+			if diags.HasError() {
+				t.Fatalf("unexpected diags: %v", diags)
+			}
+			if !reflect.DeepEqual(got[0].Backup, tc.want) {
+				t.Errorf("got %#v, want %#v", got[0].Backup, tc.want)
+			}
+		})
 	}
 }
