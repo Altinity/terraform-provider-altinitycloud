@@ -206,7 +206,8 @@ type AWSEnvClickHouseUserPasswordModel struct {
 	EncValue types.String `tfsdk:"enc_value"`
 }
 
-// prior is the state an update starts from: ClickHouse entries it had and the plan dropped are named for deletion.
+// prior is the state an update starts from: ClickHouse entries it had and the plan dropped are named for deletion,
+// and those the plan left unchanged are not resent.
 func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateAWSEnvInput, sdk.UpdateAWSEnvInput, diag.Diagnostics) {
 	var zones []string
 	var allDiags diag.Diagnostics
@@ -224,6 +225,10 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateA
 	if prior != nil {
 		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
 	}
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, priorClusters)
+	allDiags.Append(diags...)
+	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, priorKeepers)
+	allDiags.Append(diags...)
 
 	var peeringConnections []*sdk.AWSEnvPeeringConnectionSpecInput
 	for _, p := range e.PeeringConnections {
@@ -347,8 +352,8 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateA
 			EksLogging:              e.EksLogging.ValueBoolPointer(),
 			Mfa:                     e.MFA.ValueBoolPointer(),
 			EksAccessEntries:        eksAccessEntries,
-			ClickHouseClustersPatch: clickHouseClustersPatch(clickHouseClusters, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
-			ClickHouseKeepersPatch:  clickHouseKeepersPatch(clickHouseKeepers, common.ClickHouseNamesToDelete(priorKeepers, e.ClickHouseKeepers)),
+			ClickHouseClustersPatch: clickHouseClustersPatch(clickHouseClusters, priorClusterInputs, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
+			ClickHouseKeepersPatch:  clickHouseKeepersPatch(clickHouseKeepers, priorKeeperInputs, common.ClickHouseNamesToDelete(priorKeepers, e.ClickHouseKeepers)),
 		},
 	}
 

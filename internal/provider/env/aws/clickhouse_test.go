@@ -708,12 +708,53 @@ func TestUpdateNamesDroppedClickHouseEntriesForDeletion(t *testing.T) {
 	}
 
 	clusters := update.Spec.ClickHouseClustersPatch
-	if clusters == nil || len(clusters.Replace) != 1 || len(clusters.Delete) != 1 || clusters.Delete[0] != "dropped" {
-		t.Errorf("expected keep replaced and dropped deleted, got %#v", clusters)
+	if clusters == nil || clusters.Replace != nil || len(clusters.Delete) != 1 || clusters.Delete[0] != "dropped" {
+		t.Errorf("expected only a delete for the dropped cluster, got %#v", clusters)
 	}
 	keepers := update.Spec.ClickHouseKeepersPatch
 	if keepers == nil || keepers.Replace != nil || len(keepers.Delete) != 1 || keepers.Delete[0] != "old-keeper" {
 		t.Errorf("expected only a delete for the dropped keeper, got %#v", keepers)
+	}
+}
+
+func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
+	keeper := AWSEnvClickHouseKeeperModel{
+		InstanceType: types.StringValue("t4g.large"),
+		Zones:        types.ListNull(types.StringType),
+		Disk:         &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
+	}
+	resized := minimalClusterModel()
+	resized.Disk = &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(200)}
+
+	prior := AWSEnvModel{
+		Tags:               []common.KeyValueModel{{Key: types.StringValue("team"), Value: types.StringValue("a")}},
+		ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"same": minimalClusterModel(), "resized": minimalClusterModel()},
+		ClickHouseKeepers:  map[string]AWSEnvClickHouseKeeperModel{"keeper": keeper},
+	}
+
+	// Replace resets user networks the provider does not model, so a tag-only change must not resend clusters.
+	tagOnly := prior
+	tagOnly.Tags = []common.KeyValueModel{{Key: types.StringValue("team"), Value: types.StringValue("b")}}
+	_, update, diags := tagOnly.toSDK(context.Background(), &prior)
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if update.Spec.ClickHouseClustersPatch != nil || update.Spec.ClickHouseKeepersPatch != nil {
+		t.Errorf("unchanged entries must not be resent, got %#v / %#v", update.Spec.ClickHouseClustersPatch, update.Spec.ClickHouseKeepersPatch)
+	}
+
+	planned := prior
+	planned.ClickHouseClusters = map[string]AWSEnvClickHouseClusterModel{"same": minimalClusterModel(), "resized": resized, "added": minimalClusterModel()}
+	_, update, diags = planned.toSDK(context.Background(), &prior)
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	clusters := update.Spec.ClickHouseClustersPatch
+	if clusters == nil || len(clusters.Replace) != 2 || clusters.Replace[0].Name != "added" || clusters.Replace[1].Name != "resized" || clusters.Delete != nil {
+		t.Errorf("expected only added and resized replaced, got %#v", clusters)
+	}
+	if update.Spec.ClickHouseKeepersPatch != nil {
+		t.Errorf("an unchanged keeper must not be resent, got %#v", update.Spec.ClickHouseKeepersPatch)
 	}
 }
 

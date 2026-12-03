@@ -303,15 +303,17 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickH
 }
 
 // A nil patch leaves the API's entries untouched; one is sent only when Terraform owns a change.
-func clickHouseClustersPatch(replace []*sdk.AWSEnvClickHouseClusterSpecInput, remove []string) *sdk.AWSEnvClickHouseClustersPatchInput {
-	if replace == nil && remove == nil {
+func clickHouseClustersPatch(planned, prior []*sdk.AWSEnvClickHouseClusterSpecInput, remove []string) *sdk.AWSEnvClickHouseClustersPatchInput {
+	replace := common.ClickHouseChanged(planned, prior, func(c *sdk.AWSEnvClickHouseClusterSpecInput) string { return c.Name })
+	if len(replace) == 0 && len(remove) == 0 {
 		return nil
 	}
 	return &sdk.AWSEnvClickHouseClustersPatchInput{Replace: replace, Delete: remove}
 }
 
-func clickHouseKeepersPatch(replace []*sdk.AWSEnvClickHouseKeeperSpecInput, remove []string) *sdk.AWSEnvClickHouseKeepersPatchInput {
-	if replace == nil && remove == nil {
+func clickHouseKeepersPatch(planned, prior []*sdk.AWSEnvClickHouseKeeperSpecInput, remove []string) *sdk.AWSEnvClickHouseKeepersPatchInput {
+	replace := common.ClickHouseChanged(planned, prior, func(k *sdk.AWSEnvClickHouseKeeperSpecInput) string { return k.Name })
+	if len(replace) == 0 && len(remove) == 0 {
 		return nil
 	}
 	return &sdk.AWSEnvClickHouseKeepersPatchInput{Replace: replace, Delete: remove}
