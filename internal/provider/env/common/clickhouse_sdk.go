@@ -3,6 +3,7 @@ package env
 import (
 	"context"
 	"maps"
+	"reflect"
 	"slices"
 
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
@@ -123,6 +124,23 @@ func ClickHouseNamesToDelete[M any](prior, planned map[string]M) []string {
 	}
 
 	return deleted
+}
+
+// Replace resets what the provider does not model (e.g. user networks), so an entry whose input is unchanged is not resent.
+func ClickHouseChanged[I any](planned, prior []*I, name func(*I) string) []*I {
+	priorByName := make(map[string]*I, len(prior))
+	for _, p := range prior {
+		priorByName[name(p)] = p
+	}
+
+	var changed []*I
+	for _, p := range planned {
+		if !reflect.DeepEqual(p, priorByName[name(p)]) {
+			changed = append(changed, p)
+		}
+	}
+
+	return changed
 }
 
 // Patch Replace upserts by name, so an added name colliding with an unmanaged entry would overwrite it.
