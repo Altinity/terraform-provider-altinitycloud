@@ -129,6 +129,7 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		}}
 		model.Users = map[string]AWSEnvClickHouseUserModel{"app": {
 			Profile:   types.StringValue("readonly"),
+			Networks:  &AWSEnvClickHouseUserNetworksModel{Ips: chList(t, "10.0.0.0/8")},
 			Databases: chList(t, "analytics"),
 			Grants:    chList(t, "SELECT ON analytics.*"),
 			Password: &AWSEnvClickHouseUserPasswordModel{
@@ -179,6 +180,25 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		}
 		if len(u.Grants) != 1 {
 			t.Errorf("unexpected grants: %v", u.Grants)
+		}
+		if u.Networks == nil || len(u.Networks.Ips) != 1 || u.Networks.Ips[0] != "10.0.0.0/8" {
+			t.Errorf("unexpected networks: %#v", u.Networks)
+		}
+	})
+
+	// The API resets an omitted networks block to localhost only, which is what removing it from config means.
+	t.Run("an omitted networks block is sent as nil", func(t *testing.T) {
+		model := minimalClusterModel()
+		model.Users = map[string]AWSEnvClickHouseUserModel{"app": {
+			Password: &AWSEnvClickHouseUserPasswordModel{Type: types.StringValue("SHA256_HEX")},
+		}}
+
+		got, diags := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": model})
+		if diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if n := got[0].Users[0].Networks; n != nil {
+			t.Errorf("expected nil networks, got %#v", n)
 		}
 	})
 }
@@ -508,6 +528,36 @@ func TestClickHouseUsersToModel(t *testing.T) {
 		dbs := chStrings(t, clickHouseUsersToModel(prior, users(app))["app"].Databases)
 		if len(dbs) != 2 || dbs[0] != "a" {
 			t.Errorf("expected config order, got %v", dbs)
+		}
+	})
+
+	t.Run("networks mirror the plan", func(t *testing.T) {
+		withIps := func(ips ...string) *sdk.AWSEnvSpecFragment_ClickHouseClusters_Users {
+			u := chUser("app")
+			u.Networks.Ips = ips
+			return u
+		}
+
+		if got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {}}, users(withIps()))["app"]; got.Networks != nil {
+			t.Errorf("an omitted block must stay null when the API has no addresses, got %#v", got.Networks)
+		}
+
+		// Addresses set outside Terraform must surface as drift, so an omitted block reads them back.
+		got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {}}, users(withIps("192.0.2.0/24")))["app"]
+		if got.Networks == nil || len(chStrings(t, got.Networks.Ips)) != 1 {
+			t.Errorf("expected the API's addresses, got %#v", got.Networks)
+		}
+
+		emptyBlock := map[string]AWSEnvClickHouseUserModel{"app": {Networks: &AWSEnvClickHouseUserNetworksModel{Ips: types.ListNull(types.StringType)}}}
+		got = clickHouseUsersToModel(emptyBlock, users(withIps()))["app"]
+		if got.Networks == nil || !got.Networks.Ips.IsNull() {
+			t.Errorf("a block with null ips must read back as such, got %#v", got.Networks)
+		}
+
+		ordered := map[string]AWSEnvClickHouseUserModel{"app": {Networks: &AWSEnvClickHouseUserNetworksModel{Ips: chList(t, "10.0.0.0/8", "192.168.0.0/16")}}}
+		ips := chStrings(t, clickHouseUsersToModel(ordered, users(withIps("192.168.0.0/16", "10.0.0.0/8")))["app"].Networks.Ips)
+		if len(ips) != 2 || ips[0] != "10.0.0.0/8" {
+			t.Errorf("expected config order, got %v", ips)
 		}
 	})
 }

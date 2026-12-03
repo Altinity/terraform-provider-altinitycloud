@@ -192,12 +192,17 @@ type AWSEnvClickHouseServerSettingModel struct {
 type AWSEnvClickHouseUserModel struct {
 	Profile                     types.String                       `tfsdk:"profile"`
 	Quota                       types.String                       `tfsdk:"quota"`
+	Networks                    *AWSEnvClickHouseUserNetworksModel `tfsdk:"networks"`
 	AccessManagement            types.Bool                         `tfsdk:"access_management"`
 	NamedCollectionControl      types.Bool                         `tfsdk:"named_collection_control"`
 	ShowNamedCollectionsSecrets types.Bool                         `tfsdk:"show_named_collections_secrets"`
 	Databases                   types.List                         `tfsdk:"databases"`
 	Grants                      types.List                         `tfsdk:"grants"`
 	Password                    *AWSEnvClickHouseUserPasswordModel `tfsdk:"password"`
+}
+
+type AWSEnvClickHouseUserNetworksModel struct {
+	Ips types.List `tfsdk:"ips"`
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.

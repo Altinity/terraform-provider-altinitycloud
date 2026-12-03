@@ -157,9 +157,20 @@ func clickHouseUserToModel(prior AWSEnvClickHouseUserModel, u *sdk.AWSEnvSpecFra
 		encValue = prior.Password.EncValue
 	}
 
+	// The API always returns networks, so an omitted block stays null unless it lists addresses.
+	var networks *AWSEnvClickHouseUserNetworksModel
+	if prior.Networks != nil || len(u.Networks.Ips) > 0 {
+		priorIps := types.ListNull(types.StringType)
+		if prior.Networks != nil {
+			priorIps = prior.Networks.Ips
+		}
+		networks = &AWSEnvClickHouseUserNetworksModel{Ips: common.StringListToModel(priorIps, u.Networks.Ips)}
+	}
+
 	return AWSEnvClickHouseUserModel{
 		Profile:                     common.StringOrNull(u.Profile),
 		Quota:                       common.StringOrNull(u.Quota),
+		Networks:                    networks,
 		AccessManagement:            types.BoolValue(u.AccessManagement),
 		NamedCollectionControl:      types.BoolValue(u.NamedCollectionControl),
 		ShowNamedCollectionsSecrets: types.BoolValue(u.ShowNamedCollectionsSecrets),
@@ -345,6 +356,13 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]AWSEnvClickHouse
 			databases = append(databases, &sdk.AWSEnvClickHouseUserDatabaseSpecInput{Name: name})
 		}
 
+		var networks *sdk.AWSEnvClickHouseUserNetworksSpecInput
+		if u.Networks != nil {
+			ips, diags := common.StringListToSDK(ctx, u.Networks.Ips)
+			allDiags.Append(diags...)
+			networks = &sdk.AWSEnvClickHouseUserNetworksSpecInput{Ips: ips}
+		}
+
 		var password *sdk.AWSEnvClickHouseUserPasswordSpecInput
 		if u.Password != nil {
 			password = &sdk.AWSEnvClickHouseUserPasswordSpecInput{
@@ -357,6 +375,7 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]AWSEnvClickHouse
 			Name:                        name,
 			Profile:                     common.KnownStringPointer(u.Profile),
 			Quota:                       common.KnownStringPointer(u.Quota),
+			Networks:                    networks,
 			AccessManagement:            common.KnownBoolPointer(u.AccessManagement),
 			NamedCollectionControl:      common.KnownBoolPointer(u.NamedCollectionControl),
 			ShowNamedCollectionsSecrets: common.KnownBoolPointer(u.ShowNamedCollectionsSecrets),
