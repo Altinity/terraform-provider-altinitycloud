@@ -30,3 +30,15 @@ func TestAWSEnvHostedResourceModel_RoundTripsAssumableRoles(t *testing.T) {
 		t.Errorf("update assumable roles = %v, want %v", update.Spec.AssumableRoles, want)
 	}
 }
+
+func TestAWSEnvHostedResourceModel_EmptyAssumableRolesStayNull(t *testing.T) {
+	spec := &sdk.AWSEnvHostedSpecFragment{AssumableRoles: []*sdk.AWSEnvHostedSpecFragment_AssumableRoles{}}
+
+	var model AWSEnvHostedResourceModel
+	if diags := model.applySpec(context.Background(), "dummy", spec, 1); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if model.AssumableRoles != nil {
+		t.Errorf("assumable roles = %#v, want nil", model.AssumableRoles)
+	}
+}

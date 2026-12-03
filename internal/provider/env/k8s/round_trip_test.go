@@ -33,3 +33,16 @@ func TestK8SEnvModel_RoundTripsMetricsEndpointAndDatadog(t *testing.T) {
 		t.Errorf("datadog = %+v, want %+v", update.Spec.Datadog, wantDatadog)
 	}
 }
+
+func TestK8SEnvModel_DisabledMetricsEndpointAndDatadogStayNull(t *testing.T) {
+	var model K8SEnvModel
+	if diags := model.toModel("dummy", 1, client.K8SEnvSpecFragment{}); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if model.MetricsEndpoint != nil {
+		t.Errorf("metrics endpoint = %+v, want nil", model.MetricsEndpoint)
+	}
+	if model.Datadog != nil {
+		t.Errorf("datadog = %+v, want nil", model.Datadog)
+	}
+}

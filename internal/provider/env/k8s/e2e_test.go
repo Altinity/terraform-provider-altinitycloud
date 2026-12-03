@@ -14,7 +14,7 @@ func TestE2EAltinityCloudEnvK8S(t *testing.T) {
 	test.RunE2ELifecycle(t, "dummy-e2e-k8s-", k8sE2EConfig)
 }
 
-// capacity drives the update step; custom_domain omitted (superseded by custom_domains).
+// capacity drives the update step; custom_domain omitted (superseded by custom_domains), datadog omitted (enabling requires enc_api_key).
 func k8sE2EConfig(envName string, capacity int) string {
 	return fmt.Sprintf(`
 resource "%s" "dummy" {
@@ -125,6 +125,11 @@ resource "%s" "dummy" {
 
   metrics = {
     retention_period_in_days = 30
+  }
+
+  metrics_endpoint = {
+    enabled          = true
+    source_ip_ranges = ["0.0.0.0/0"]
   }
 
   force_destroy                   = true

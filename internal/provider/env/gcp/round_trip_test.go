@@ -34,3 +34,15 @@ func TestGCPEnvModel_RoundTripsPrivateServiceConnections(t *testing.T) {
 		t.Errorf("private service connections = %v, want %v", update.Spec.PrivateServiceConnections, want)
 	}
 }
+
+func TestGCPEnvModel_EmptyPrivateServiceConnectionsStayNull(t *testing.T) {
+	spec := &sdk.GCPEnvSpecFragment{PrivateServiceConnections: []*sdk.GCPEnvSpecFragment_PrivateServiceConnections{}}
+
+	var model GCPEnvModel
+	if diags := model.toModel(sdk.GetGCPEnv_GCPEnv{Spec: spec}); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if model.PrivateServiceConnections != nil {
+		t.Errorf("private service connections = %#v, want nil", model.PrivateServiceConnections)
+	}
+}
