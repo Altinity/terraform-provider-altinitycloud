@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
@@ -16,6 +17,7 @@ import (
 var _ resource.Resource = &K8SEnvResource{}
 var _ resource.ResourceWithConfigure = &K8SEnvResource{}
 var _ resource.ResourceWithImportState = &K8SEnvResource{}
+var _ resource.ResourceWithValidateConfig = &K8SEnvResource{}
 
 func NewK8SEnvResource() resource.Resource {
 	return &K8SEnvResource{}
@@ -27,6 +29,22 @@ type K8SEnvResource struct {
 
 func (r *K8SEnvResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_env_k8s"
+}
+
+func (r *K8SEnvResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	// Read only datadog: a full Config.Get panics on unknown nested struct-pointer attrs.
+	var datadogObj types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("datadog"), &datadogObj)...)
+	if resp.Diagnostics.HasError() || datadogObj.IsNull() || datadogObj.IsUnknown() {
+		return
+	}
+
+	var datadog *common.DatadogModel
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("datadog"), &datadog)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(common.ValidateDatadog(datadog)...)
 }
 
 func (r *K8SEnvResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

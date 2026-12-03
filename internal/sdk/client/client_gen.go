@@ -678,6 +678,8 @@ type K8SEnvSpecFragment struct {
 	MaintenanceWindows    []*K8SEnvSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
 	Metrics               K8SEnvSpecFragment_Metrics               "json:\"metrics\" graphql:\"metrics\""
 	Logs                  K8SEnvSpecFragment_Logs                  "json:\"logs\" graphql:\"logs\""
+	MetricsEndpoint       K8SEnvSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
+	Datadog               K8SEnvSpecFragment_Datadog               "json:\"datadog\" graphql:\"datadog\""
 	Mfa                   bool                                     "json:\"mfa\" graphql:\"mfa\""
 }
 
@@ -746,6 +748,18 @@ func (t *K8SEnvSpecFragment) GetLogs() *K8SEnvSpecFragment_Logs {
 		t = &K8SEnvSpecFragment{}
 	}
 	return &t.Logs
+}
+func (t *K8SEnvSpecFragment) GetMetricsEndpoint() *K8SEnvSpecFragment_MetricsEndpoint {
+	if t == nil {
+		t = &K8SEnvSpecFragment{}
+	}
+	return &t.MetricsEndpoint
+}
+func (t *K8SEnvSpecFragment) GetDatadog() *K8SEnvSpecFragment_Datadog {
+	if t == nil {
+		t = &K8SEnvSpecFragment{}
+	}
+	return &t.Datadog
 }
 func (t *K8SEnvSpecFragment) GetMfa() bool {
 	if t == nil {
@@ -2550,6 +2564,56 @@ func (t *K8SEnvSpecFragment_Logs) GetStorage() *K8SEnvSpecFragment_Logs_Storage 
 		t = &K8SEnvSpecFragment_Logs{}
 	}
 	return &t.Storage
+}
+
+type K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
 }
 
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_LoadBalancers_Public struct {
@@ -8193,6 +8257,56 @@ func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *GetK8SEnv_
 	return &t.Storage
 }
 
+type GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
 type GetK8SEnv_K8sEnv struct {
 	Name         string              "json:\"name\" graphql:\"name\""
 	Spec         *K8SEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -8637,6 +8751,56 @@ func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *C
 	return &t.Storage
 }
 
+type CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
 type CreateK8SEnv_CreateK8SEnv struct {
 	MutationID   string              "json:\"mutationId\" graphql:\"mutationId\""
 	Spec         *K8SEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -9011,6 +9175,56 @@ func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *U
 		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Logs{}
 	}
 	return &t.Storage
+}
+
+type UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
 }
 
 type UpdateK8SEnv_UpdateK8SEnv struct {
@@ -11194,6 +11408,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 			}
 		}
 	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
 	mfa
 }
 `
@@ -11326,6 +11550,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 			}
 		}
 	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
 	mfa
 }
 `
@@ -11424,6 +11658,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 				bucketName
 			}
 		}
+	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
 	}
 	mfa
 }
