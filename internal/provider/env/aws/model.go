@@ -32,6 +32,7 @@ type AWSEnvModel struct {
 	CloudConnect                 types.Bool                      `tfsdk:"cloud_connect"`
 	MaintenanceWindows           []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
 	ExternalBuckets              []AWSEnvExternalBucketModel     `tfsdk:"external_buckets"`
+	AssumableRoles               []common.AssumableRoleModel     `tfsdk:"assumable_roles"`
 	Backups                      *AWSEnvBackupsModel             `tfsdk:"backups"`
 	Iceberg                      *AWSEnvIcebergModel             `tfsdk:"iceberg"`
 	MetricsEndpoint              *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
@@ -171,6 +172,11 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 		})
 	}
 
+	var assumableRoles []*sdk.AWSEnvAssumableRoleSpecInput
+	for _, r := range e.AssumableRoles {
+		assumableRoles = append(assumableRoles, &sdk.AWSEnvAssumableRoleSpecInput{RoleArn: r.RoleArn.ValueString()})
+	}
+
 	var eksAccessEntries []*sdk.AWSEnvEKSAccessEntrySpecInput
 	for _, a := range e.EksAccessEntries {
 		eksAccessEntries = append(eksAccessEntries, &sdk.AWSEnvEKSAccessEntrySpecInput{
@@ -215,6 +221,7 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 			ResourcePrefix:               e.ResourcePrefix.ValueStringPointer(),
 			KmsKeyArn:                    e.KmsKeyArn.ValueStringPointer(),
 			ExternalBuckets:              externalBuckets,
+			AssumableRoles:               assumableRoles,
 			Backups:                      backups,
 			Iceberg:                      iceberg,
 			MetricsEndpoint:              metricsEndpoint,
@@ -243,6 +250,7 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 			Tags:                  tags,
 			MaintenanceWindows:    maintenanceWindows,
 			ExternalBuckets:       externalBuckets,
+			AssumableRoles:        assumableRoles,
 			Backups:               backups,
 			Iceberg:               icebergUpdate,
 			MetricsEndpoint:       metricsEndpoint,
@@ -293,6 +301,10 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 		func(m AWSEnvExternalBucketModel) string { return m.Name.ValueString() },
 		func(s *sdk.AWSEnvSpecFragment_ExternalBuckets) string { return s.Name },
 	)
+	env.Spec.AssumableRoles = common.ReorderByKey(model.AssumableRoles, env.Spec.AssumableRoles,
+		func(m common.AssumableRoleModel) string { return m.RoleArn.ValueString() },
+		func(s *sdk.AWSEnvSpecFragment_AssumableRoles) string { return s.RoleArn },
+	)
 	model.MaintenanceWindows = common.MaintenanceWindowsToModel(env.Spec.MaintenanceWindows)
 	zones, diags := common.ListToModel(env.Spec.Zones)
 	allDiags.Append(diags...)
@@ -335,6 +347,11 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 		})
 	}
 
+	var assumableRoles []common.AssumableRoleModel
+	for _, r := range env.Spec.AssumableRoles {
+		assumableRoles = append(assumableRoles, common.AssumableRoleModel{RoleArn: types.StringValue(r.RoleArn)})
+	}
+
 	var eksAccessEntries []AWSEnvEKSAccessEntryModel
 	for _, a := range env.Spec.EksAccessEntries {
 		eksAccessEntries = append(eksAccessEntries, AWSEnvEKSAccessEntryModel{
@@ -351,6 +368,7 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 	model.Tags = tags
 	model.Endpoints = endpoints
 	model.ExternalBuckets = externalBuckets
+	model.AssumableRoles = assumableRoles
 	model.Backups = backups
 	model.Iceberg = iceberg
 	model.PeeringConnections = peeringConnections

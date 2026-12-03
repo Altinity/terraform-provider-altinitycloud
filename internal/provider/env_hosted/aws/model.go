@@ -25,6 +25,7 @@ type AWSEnvHostedResourceModel struct {
 	MaintenanceWindows []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
 	Endpoints          []EndpointModel                 `tfsdk:"endpoints"`
 	ExternalBuckets    []ExternalBucketModel           `tfsdk:"external_buckets"`
+	AssumableRoles     []common.AssumableRoleModel     `tfsdk:"assumable_roles"`
 	Backups            *BackupsModel                   `tfsdk:"backups"`
 	Iceberg            *IcebergModel                   `tfsdk:"iceberg"`
 	MetricsEndpoint    *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
@@ -130,6 +131,11 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 		})
 	}
 
+	var assumableRoles []*sdk.AWSEnvHostedAssumableRoleSpecInput
+	for _, r := range e.AssumableRoles {
+		assumableRoles = append(assumableRoles, &sdk.AWSEnvHostedAssumableRoleSpecInput{RoleArn: r.RoleArn.ValueString()})
+	}
+
 	nodeGroups, diags := nodeGroupsToSDK(ctx, e.NodeGroups)
 	allDiags.Append(diags...)
 
@@ -160,6 +166,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 			MaintenanceWindows: maintenanceWindows,
 			Endpoints:          endpoints,
 			ExternalBuckets:    externalBuckets,
+			AssumableRoles:     assumableRoles,
 			Backups:            backups,
 			Iceberg:            iceberg,
 			MetricsEndpoint:    metricsEndpoint,
@@ -180,6 +187,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 			MaintenanceWindows: maintenanceWindows,
 			Endpoints:          endpoints,
 			ExternalBuckets:    externalBuckets,
+			AssumableRoles:     assumableRoles,
 			Backups:            backups,
 			Iceberg:            icebergUpdate,
 			MetricsEndpoint:    metricsEndpoint,
@@ -220,6 +228,10 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 		func(m ExternalBucketModel) string { return m.Name.ValueString() },
 		func(s *sdk.AWSEnvHostedSpecFragment_ExternalBuckets) string { return s.Name },
 	)
+	spec.AssumableRoles = common.ReorderByKey(model.AssumableRoles, spec.AssumableRoles,
+		func(m common.AssumableRoleModel) string { return m.RoleArn.ValueString() },
+		func(s *sdk.AWSEnvHostedSpecFragment_AssumableRoles) string { return s.RoleArn },
+	)
 	reorderIceberg(model.Iceberg, spec.Iceberg)
 
 	zoneIDs, diags := common.ReorderList(ctx, model.ZoneIDs, spec.ZoneIDs)
@@ -244,6 +256,7 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 	model.MaintenanceWindows = common.MaintenanceWindowsToModel(spec.MaintenanceWindows)
 	model.Endpoints = endpointsToModel(spec.Endpoints)
 	model.ExternalBuckets = externalBucketsToModel(spec.ExternalBuckets)
+	model.AssumableRoles = assumableRolesToModel(spec.AssumableRoles)
 	model.Backups = backupsToModel(spec.Backups)
 	model.Iceberg = icebergToModel(spec.Iceberg)
 	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, spec.MetricsEndpoint.Enabled, spec.MetricsEndpoint.SourceIPRanges)
@@ -509,4 +522,12 @@ func reorderIceberg(model *IcebergModel, spec *sdk.AWSEnvHostedSpecFragment_Iceb
 			break
 		}
 	}
+}
+
+func assumableRolesToModel(input []*sdk.AWSEnvHostedSpecFragment_AssumableRoles) []common.AssumableRoleModel {
+	var roles []common.AssumableRoleModel
+	for _, r := range input {
+		roles = append(roles, common.AssumableRoleModel{RoleArn: types.StringValue(r.RoleArn)})
+	}
+	return roles
 }
