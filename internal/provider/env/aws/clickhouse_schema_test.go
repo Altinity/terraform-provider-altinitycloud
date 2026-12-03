@@ -1,15 +1,28 @@
-package common
+package env
 
 import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
+
+// Read off the resource schema, so the checks cover what Terraform is actually served.
+func clickHouseEntryAttributes(t *testing.T, name string) map[string]rschema.Attribute {
+	t.Helper()
+	resp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(context.Background(), resource.SchemaRequest{}, resp)
+	entries, ok := resp.Schema.Attributes[name].(rschema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected %s to be a map nested attribute, got %T", name, resp.Schema.Attributes[name])
+	}
+	return entries.NestedObject.Attributes
+}
 
 // A cluster added to an existing env has state for the resource but not for the entry: computed values must stay unknown.
 func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
@@ -67,8 +80,8 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 		}
 	}
 
-	walk("clickhouse_clusters", GetClickHouseClustersAttribute(false, true, false).NestedObject.Attributes)
-	walk("clickhouse_keepers", GetClickHouseKeepersAttribute(false, true, false).NestedObject.Attributes)
+	walk("clickhouse_clusters", clickHouseEntryAttributes(t, "clickhouse_clusters"))
+	walk("clickhouse_keepers", clickHouseEntryAttributes(t, "clickhouse_keepers"))
 }
 
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
@@ -111,6 +124,6 @@ func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 		}
 	}
 
-	walk("clickhouse_clusters", GetClickHouseClustersAttribute(false, true, false).NestedObject.Attributes)
-	walk("clickhouse_keepers", GetClickHouseKeepersAttribute(false, true, false).NestedObject.Attributes)
+	walk("clickhouse_clusters", clickHouseEntryAttributes(t, "clickhouse_clusters"))
+	walk("clickhouse_keepers", clickHouseEntryAttributes(t, "clickhouse_keepers"))
 }
