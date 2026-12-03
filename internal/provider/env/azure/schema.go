@@ -6,8 +6,10 @@ import (
 	"github.com/MakeNowJust/heredoc/v2"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/modifiers"
+	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -15,6 +17,7 @@ import (
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -29,6 +32,8 @@ func (r *AzureEnvResource) Schema(ctx context.Context, req resource.SchemaReques
 			"custom_domains":                  getCustomDomainsAttribute(false, true, false),
 			"load_balancers":                  getLoadBalancersAttribute(false, true, true),
 			"load_balancing_strategy":         common.GetLoadBalancingStrategyAttribute(false, true, true),
+			"aks_support_policy":              getAKSSupportPolicyAttribute(false, true, true),
+			"aks_sku_tier":                    getAKSSKUTierAttribute(false, true, true),
 			"maintenance_windows":             common.GetMaintenanceWindowAttribute(false, true, false),
 			"cidr":                            common.GetCIDRAttribute(true, false, false),
 			"zones":                           common.GetZonesAttribute(false, true, true, common.AZURE_ZONES_DESCRIPTION),
@@ -65,6 +70,8 @@ func (d *AzureEnvDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 			"custom_domains":          getCustomDomainsAttribute(false, false, true),
 			"load_balancers":          getLoadBalancersAttribute(false, false, true),
 			"load_balancing_strategy": common.GetLoadBalancingStrategyAttribute(false, false, true),
+			"aks_support_policy":      getAKSSupportPolicyAttribute(false, false, true),
+			"aks_sku_tier":            getAKSSKUTierAttribute(false, false, true),
 			"maintenance_windows":     common.GetMaintenanceWindowAttribute(false, false, true),
 			"cidr":                    common.GetCIDRAttribute(false, false, true),
 			"zones":                   common.GetZonesAttribute(false, false, true, common.AZURE_ZONES_DESCRIPTION),
@@ -205,3 +212,29 @@ var loadBalancerDefaultObject, _ = types.ObjectValue(
 		"source_ip_ranges": types.ListNull(types.StringType),
 	},
 )
+
+func getAKSSupportPolicyAttribute(required, optional, computed bool) rschema.StringAttribute {
+	return rschema.StringAttribute{
+		Optional:            optional,
+		Required:            required,
+		Computed:            computed,
+		Default:             stringdefault.StaticString(string(client.AKSSupportPolicyStandard)),
+		MarkdownDescription: common.AZURE_AKS_SUPPORT_POLICY_DESCRIPTION,
+		Validators: []validator.String{
+			stringvalidator.OneOf(string(client.AKSSupportPolicyStandard), string(client.AKSSupportPolicyExtended)),
+		},
+	}
+}
+
+func getAKSSKUTierAttribute(required, optional, computed bool) rschema.StringAttribute {
+	return rschema.StringAttribute{
+		Optional:            optional,
+		Required:            required,
+		Computed:            computed,
+		Default:             stringdefault.StaticString(string(client.AKSSKUTierFree)),
+		MarkdownDescription: common.AZURE_AKS_SKU_TIER_DESCRIPTION,
+		Validators: []validator.String{
+			stringvalidator.OneOf(string(client.AKSSKUTierFree), string(client.AKSSKUTierPremium)),
+		},
+	}
+}

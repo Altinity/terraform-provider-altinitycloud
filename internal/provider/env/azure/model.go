@@ -23,6 +23,8 @@ type AzureEnvModel struct {
 	Zones                 types.List                      `tfsdk:"zones"`
 	LoadBalancers         *LoadBalancersModel             `tfsdk:"load_balancers"`
 	LoadBalancingStrategy types.String                    `tfsdk:"load_balancing_strategy"`
+	AKSSupportPolicy      types.String                    `tfsdk:"aks_support_policy"`
+	AKSSKUTier            types.String                    `tfsdk:"aks_sku_tier"`
 	MaintenanceWindows    []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
 	Tags                  []common.KeyValueModel          `tfsdk:"tags"`
 	PrivateLinkService    *PrivateLinkServiceModel        `tfsdk:"private_link_service"`
@@ -112,6 +114,8 @@ func (e AzureEnvModel) toSDK(ctx context.Context) (client.CreateAzureEnvInput, c
 			Cidr:                  e.CIDR.ValueString(),
 			Zones:                 zones,
 			LoadBalancingStrategy: loadBalancingStrategy,
+			AksSupportPolicy:      (*client.AKSSupportPolicy)(e.AKSSupportPolicy.ValueStringPointer()),
+			AksSKUTier:            (*client.AKSSKUTier)(e.AKSSKUTier.ValueStringPointer()),
 			LoadBalancers:         LoadBalancers,
 			MaintenanceWindows:    maintenanceWindows,
 			CloudConnect:          &cloudConnect,
@@ -135,6 +139,8 @@ func (e AzureEnvModel) toSDK(ctx context.Context) (client.CreateAzureEnvInput, c
 			NodeGroups:            nodeGroups,
 			Zones:                 zones,
 			LoadBalancingStrategy: loadBalancingStrategy,
+			AksSupportPolicy:      e.AKSSupportPolicy.ValueStringPointer(),
+			AksSKUTier:            e.AKSSKUTier.ValueStringPointer(),
 			LoadBalancers:         LoadBalancers,
 			MaintenanceWindows:    maintenanceWindows,
 			Tags:                  tags,
@@ -162,6 +168,8 @@ func (model *AzureEnvModel) toModel(env client.GetAzureEnv_AzureEnv) diag.Diagno
 	model.SubscriptionID = types.StringValue(env.Spec.SubscriptionID)
 	model.TenantID = types.StringValue(env.Spec.TenantID)
 	model.LoadBalancingStrategy = types.StringValue(string(env.Spec.LoadBalancingStrategy))
+	model.AKSSupportPolicy = types.StringValue(string(env.Spec.AksSupportPolicy))
+	model.AKSSKUTier = types.StringValue(string(env.Spec.AksSKUTier))
 	model.LoadBalancers = loadBalancersToModel(env.Spec.LoadBalancers)
 
 	nodeGroups, diags := nodeGroupsToModel(env.Spec.NodeGroups)

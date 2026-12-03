@@ -67,6 +67,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
     }
   }
   loadBalancingStrategy
+  aksSupportPolicy
+  aksSKUTier
   customDomain
   customDomains
   nodeGroups {

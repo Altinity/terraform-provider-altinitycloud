@@ -202,6 +202,8 @@ const HCLOUD_NODE_GROUP_NODE_TYPE_DESCRIPTION = `Server type ([docs](https://doc
 		- "ccx23"
 `
 const GCP_PROJECT_ID_DESCRIPTION = "ID of the GCP project ([docs](https://support.google.com/googleapi/answer/7014113?hl=en#:~:text=The%20project%20ID%20is%20a,ID%20or%20create%20your%20own.)) in which to provision GCP resources. **[IMMUTABLE]**"
+const AZURE_AKS_SUPPORT_POLICY_DESCRIPTION = "AKS Kubernetes support policy: `STANDARD` (default) or `EXTENDED`. `EXTENDED` requires `aks_sku_tier = \"PREMIUM\"`."
+const AZURE_AKS_SKU_TIER_DESCRIPTION = "AKS SKU tier: `FREE` (default) or `PREMIUM`."
 const GCP_PEERING_CONNECTION_DESCRIPTION = "Network peering configuration."
 const GCP_PEERING_CONNECTION_PROJECT_ID_DESCRIPTION = "Target network's project ID."
 const GCP_PEERING_CONNECTION_NETWORK_NAME_DESCRIPTION = "Target network name."
