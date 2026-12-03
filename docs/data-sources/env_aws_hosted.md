@@ -31,6 +31,7 @@ Altinity-hosted AWS environment data source.
 ### Read-Only
 
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
+- `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `cidr` (String) VPC CIDR block assigned to the environment.
 - `custom_domains` (List of String) Custom domains.
@@ -82,6 +83,14 @@ Altinity-hosted AWS environment data source.
 		Examples:
 		- ["usw2-az1", "usw2-az2"]
 		- ["use1-az1", "use1-az2"]
+
+<a id="nestedatt--assumable_roles"></a>
+### Nested Schema for `assumable_roles`
+
+Required:
+
+- `role_arn` (String) ARN of the target IAM role.
+
 
 <a id="nestedatt--backups"></a>
 ### Nested Schema for `backups`

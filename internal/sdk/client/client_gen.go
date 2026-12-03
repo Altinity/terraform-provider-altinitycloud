@@ -36,6 +36,7 @@ type AWSEnvSpecFragment struct {
 	Tags                         []*AWSEnvSpecFragment_Tags               "json:\"tags\" graphql:\"tags\""
 	CloudConnect                 bool                                     "json:\"cloudConnect\" graphql:\"cloudConnect\""
 	ExternalBuckets              []*AWSEnvSpecFragment_ExternalBuckets    "json:\"externalBuckets\" graphql:\"externalBuckets\""
+	AssumableRoles               []*AWSEnvSpecFragment_AssumableRoles     "json:\"assumableRoles\" graphql:\"assumableRoles\""
 	Backups                      *AWSEnvSpecFragment_Backups              "json:\"backups,omitempty\" graphql:\"backups\""
 	Iceberg                      *AWSEnvSpecFragment_Iceberg              "json:\"iceberg,omitempty\" graphql:\"iceberg\""
 	EksLogging                   bool                                     "json:\"eksLogging\" graphql:\"eksLogging\""
@@ -159,6 +160,12 @@ func (t *AWSEnvSpecFragment) GetExternalBuckets() []*AWSEnvSpecFragment_External
 	}
 	return t.ExternalBuckets
 }
+func (t *AWSEnvSpecFragment) GetAssumableRoles() []*AWSEnvSpecFragment_AssumableRoles {
+	if t == nil {
+		t = &AWSEnvSpecFragment{}
+	}
+	return t.AssumableRoles
+}
 func (t *AWSEnvSpecFragment) GetBackups() *AWSEnvSpecFragment_Backups {
 	if t == nil {
 		t = &AWSEnvSpecFragment{}
@@ -214,6 +221,7 @@ type AWSEnvHostedSpecFragment struct {
 	MaintenanceWindows []*AWSEnvHostedSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
 	Endpoints          []*AWSEnvHostedSpecFragment_Endpoints          "json:\"endpoints\" graphql:\"endpoints\""
 	ExternalBuckets    []*AWSEnvHostedSpecFragment_ExternalBuckets    "json:\"externalBuckets\" graphql:\"externalBuckets\""
+	AssumableRoles     []*AWSEnvHostedSpecFragment_AssumableRoles     "json:\"assumableRoles\" graphql:\"assumableRoles\""
 	Backups            *AWSEnvHostedSpecFragment_Backups              "json:\"backups,omitempty\" graphql:\"backups\""
 	Iceberg            *AWSEnvHostedSpecFragment_Iceberg              "json:\"iceberg,omitempty\" graphql:\"iceberg\""
 	MetricsEndpoint    AWSEnvHostedSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
@@ -286,6 +294,12 @@ func (t *AWSEnvHostedSpecFragment) GetExternalBuckets() []*AWSEnvHostedSpecFragm
 		t = &AWSEnvHostedSpecFragment{}
 	}
 	return t.ExternalBuckets
+}
+func (t *AWSEnvHostedSpecFragment) GetAssumableRoles() []*AWSEnvHostedSpecFragment_AssumableRoles {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment{}
+	}
+	return t.AssumableRoles
 }
 func (t *AWSEnvHostedSpecFragment) GetBackups() *AWSEnvHostedSpecFragment_Backups {
 	if t == nil {
@@ -1021,6 +1035,17 @@ func (t *AWSEnvSpecFragment_ExternalBuckets) GetName() string {
 	return t.Name
 }
 
+type AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -1405,6 +1430,17 @@ func (t *AWSEnvHostedSpecFragment_ExternalBuckets) GetName() string {
 		t = &AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -2908,6 +2944,17 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetName() str
 	return t.Name
 }
 
+type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -3537,6 +3584,17 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetN
 	return t.Name
 }
 
+type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -4012,6 +4070,17 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetN
 	return t.Name
 }
 
+type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -4439,6 +4508,17 @@ func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuck
 		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -4938,6 +5018,17 @@ func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Ext
 	return t.Name
 }
 
+type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -5336,6 +5427,17 @@ func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Ext
 		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -9831,6 +9933,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -10006,6 +10111,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -10133,6 +10241,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 	externalBuckets {
 		name
 		kmsKeyARN
+	}
+	assumableRoles {
+		roleARN
 	}
 	backups {
 		customBucket {
@@ -10268,6 +10379,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 	externalBuckets {
 		name
 		kmsKeyARN
+	}
+	assumableRoles {
+		roleARN
 	}
 	backups {
 		customBucket {
@@ -10413,6 +10527,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -10518,6 +10635,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 	externalBuckets {
 		name
 		kmsKeyARN
+	}
+	assumableRoles {
+		roleARN
 	}
 	backups {
 		customBucket {

@@ -487,3 +487,24 @@ var EnabledAttribute = rschema.BoolAttribute{
 	MarkdownDescription: LOAD_BALANCER_ENABLED_DESCRIPTION,
 	Default:             booldefault.StaticBool(false),
 }
+
+func GetAssumableRolesAttribute(required, optional, computed bool) rschema.SetNestedAttribute {
+	return rschema.SetNestedAttribute{
+		NestedObject: rschema.NestedAttributeObject{
+			Attributes: map[string]rschema.Attribute{
+				"role_arn": rschema.StringAttribute{
+					Required:            true,
+					MarkdownDescription: ASSUMABLE_ROLE_ARN_DESCRIPTION,
+				},
+			},
+		},
+		Optional:            optional,
+		Required:            required,
+		Computed:            computed,
+		MarkdownDescription: ASSUMABLE_ROLES_DESCRIPTION,
+		Validators: []validator.Set{
+			setvalidator.SizeAtLeast(1),
+			validators.UniqueAssumableRoleARNs(),
+		},
+	}
+}
