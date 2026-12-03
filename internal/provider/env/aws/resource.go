@@ -67,8 +67,13 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		return
 	}
 
-	var envName types.String
+	var envName, priorEnvName types.String
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("name"), &envName)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("name"), &priorEnvName)...)
+	// A new name replaces the env, and the new one does not exist yet to collide with.
+	if !envName.Equal(priorEnvName) {
+		return
+	}
 	resp.Diagnostics.Append(r.rejectClickHouseCollisions(ctx, envName.ValueString(), priorClusters, plannedClusters, priorKeepers, plannedKeepers)...)
 }
 

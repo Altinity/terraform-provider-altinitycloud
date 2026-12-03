@@ -2,9 +2,12 @@ package env
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/testutil"
+	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -14,8 +17,14 @@ func TestAWSModifyPlanSpecRevision(t *testing.T) {
 	testutil.AssertModifyPlanSpecRevision(t, &AWSEnvResource{})
 }
 
-func TestAWSModifyPlanClickHouseRemoval(t *testing.T) {
+func TestAWSModifyPlanClickHouse(t *testing.T) {
 	cfg := awsSchema(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected API call: %s %s", r.Method, r.URL)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	t.Cleanup(srv.Close)
+	res := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
 
 	entries := func(names ...string) func(tftypes.Type) tftypes.Value {
 		return func(at tftypes.Type) tftypes.Value {
@@ -34,9 +43,9 @@ func TestAWSModifyPlanClickHouseRemoval(t *testing.T) {
 			return tftypes.NewValue(mapType, elems)
 		}
 	}
-	env := func(force bool, clusters, keepers func(tftypes.Type) tftypes.Value) tftypes.Value {
+	env := func(name string, force bool, clusters, keepers func(tftypes.Type) tftypes.Value) tftypes.Value {
 		return buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
-			"name":                   func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+			"name":                   func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, name) },
 			"force_destroy_clusters": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, force) },
 			"clickhouse_clusters":    clusters,
 			"clickhouse_keepers":     keepers,
@@ -44,30 +53,37 @@ func TestAWSModifyPlanClickHouseRemoval(t *testing.T) {
 	}
 	run := func(state, plan tftypes.Value) *resource.ModifyPlanResponse {
 		resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Raw: plan, Schema: cfg.Schema}}
-		(&AWSEnvResource{}).ModifyPlan(context.Background(), resource.ModifyPlanRequest{
+		res.ModifyPlan(context.Background(), resource.ModifyPlanRequest{
 			Config: tfsdk.Config{Raw: plan, Schema: cfg.Schema},
 			State:  tfsdk.State{Raw: state, Schema: cfg.Schema},
 			Plan:   tfsdk.Plan{Raw: plan, Schema: cfg.Schema},
 		}, resp)
 		return resp
 	}
-	state := env(false, entries("ch", "other"), entries("keeper"))
+	state := env("env", false, entries("ch", "other"), entries("keeper"))
 
 	t.Run("removing a cluster or keeper without the flag fails", func(t *testing.T) {
-		resp := run(state, env(false, entries("other"), entries()))
+		resp := run(state, env("env", false, entries("other"), entries()))
 		if got := len(resp.Diagnostics.Errors()); got != 2 {
 			t.Fatalf("expected 2 errors, got %v", resp.Diagnostics.Errors())
 		}
 	})
 
 	t.Run("force_destroy_clusters set in the same plan allows it", func(t *testing.T) {
-		if resp := run(state, env(true, entries("other"), entries())); resp.Diagnostics.HasError() {
+		if resp := run(state, env("env", true, entries("other"), entries())); resp.Diagnostics.HasError() {
 			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
 		}
 	})
 
 	t.Run("keeping every entry passes without the flag", func(t *testing.T) {
-		if resp := run(state, env(false, entries("ch", "other"), entries("keeper"))); resp.Diagnostics.HasError() {
+		if resp := run(state, env("env", false, entries("ch", "other"), entries("keeper"))); resp.Diagnostics.HasError() {
+			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+	})
+
+	t.Run("a rename adding the first cluster does not look up the new name", func(t *testing.T) {
+		none := func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, nil) }
+		if resp := run(env("env", false, none, none), env("renamed", false, entries("ch"), none)); resp.Diagnostics.HasError() {
 			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
 		}
 	})
