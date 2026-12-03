@@ -101,8 +101,11 @@ resource "altinitycloud_env_aws" "this" {
       ]
       users = {
         app = {
-          profile   = "default"
-          quota     = "default"
+          profile = "default"
+          quota   = "default"
+          networks = {
+            ips = ["10.0.0.0/8"]
+          }
           databases = ["analytics"]
           password = {
             type      = "SHA256_HEX"
