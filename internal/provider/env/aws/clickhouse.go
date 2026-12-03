@@ -113,18 +113,15 @@ func clickHouseExtraDisksToModel(prior map[string]AWSEnvClickHouseNamedDiskModel
 
 // Platform-injected users can never be declared, so keeping them would diverge state from plan.
 func clickHouseUsersToModel(prior map[string]AWSEnvClickHouseUserModel, users []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users) map[string]AWSEnvClickHouseUserModel {
-	var models map[string]AWSEnvClickHouseUserModel
+	models := make(map[string]AWSEnvClickHouseUserModel, len(users))
 	for _, u := range users {
 		if u == nil || slices.Contains(reservedClickHouseUsers, u.Name) {
 			continue
 		}
-		if models == nil {
-			models = make(map[string]AWSEnvClickHouseUserModel, len(users))
-		}
 		models[u.Name] = clickHouseUserToModel(prior[u.Name], u)
 	}
 
-	if models == nil {
+	if len(models) == 0 {
 		return common.EmptyMapLike(prior)
 	}
 	return models
