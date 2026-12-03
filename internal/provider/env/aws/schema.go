@@ -475,22 +475,6 @@ func getIcebergAttribute(required, optional, computed bool) rschema.SingleNested
 							Optional:            true,
 							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_TABLE_BUCKET_ARN_DESCRIPTION,
 						},
-						"region": rschema.StringAttribute{
-							Optional:            true,
-							MarkdownDescription: common.ICEBERG_CATALOG_AWS_REGION_DESCRIPTION,
-						},
-						"role_arn": rschema.StringAttribute{
-							Optional:            true,
-							MarkdownDescription: common.ICEBERG_CATALOG_ROLE_ARN_DESCRIPTION,
-						},
-						"assume_role_arn_rw": rschema.StringAttribute{
-							Optional:            true,
-							MarkdownDescription: common.ICEBERG_CATALOG_ASSUME_ROLE_ARN_RW_DESCRIPTION,
-						},
-						"assume_role_arn_ro": rschema.StringAttribute{
-							Optional:            true,
-							MarkdownDescription: common.ICEBERG_CATALOG_ASSUME_ROLE_ARN_RO_DESCRIPTION,
-						},
 						"anonymous_access_enabled": rschema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,

@@ -15,10 +15,6 @@ func TestAWSEnvModel_RoundTripsIcebergCatalog(t *testing.T) {
 			CustomS3Bucket:         str("bucket"),
 			CustomS3BucketPath:     str("path"),
 			CustomS3TableBucketArn: str("arn:aws:s3tables:us-east-1:123456789012:bucket/t"),
-			AWSRegion:              str("us-east-1"),
-			RoleArn:                str("arn:aws:iam::123456789012:role/byok"),
-			AssumeRoleArnrw:        str("arn:aws:iam::123456789012:role/rw"),
-			AssumeRoleArnro:        str("arn:aws:iam::123456789012:role/ro"),
 		}}},
 	}
 
@@ -36,10 +32,6 @@ func TestAWSEnvModel_RoundTripsIcebergCatalog(t *testing.T) {
 		"customS3Bucket":         {c.CustomS3Bucket, got.CustomS3Bucket},
 		"customS3BucketPath":     {c.CustomS3BucketPath, got.CustomS3BucketPath},
 		"customS3TableBucketARN": {c.CustomS3TableBucketArn, got.CustomS3TableBucketArn},
-		"awsRegion":              {c.AWSRegion, got.AWSRegion},
-		"roleARN":                {c.RoleArn, got.RoleArn},
-		"assumeRoleARNRW":        {c.AssumeRoleArnrw, got.AssumeRoleArnrw},
-		"assumeRoleARNRO":        {c.AssumeRoleArnro, got.AssumeRoleArnro},
 	} {
 		if pair[1] == nil || *pair[1] != *pair[0] {
 			t.Errorf("iceberg catalog %s = %v, want %q", name, pair[1], *pair[0])

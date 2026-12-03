@@ -137,10 +137,6 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
       customS3Bucket
       customS3BucketPath
       customS3TableBucketARN
-      awsRegion
-      roleARN
-      assumeRoleARNRW
-      assumeRoleARNRO
       anonymousAccessEnabled
       maintenance {
         enabled

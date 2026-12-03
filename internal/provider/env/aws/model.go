@@ -118,10 +118,6 @@ type AWSEnvIcebergCatalogModel struct {
 	CustomS3Bucket         types.String                          `tfsdk:"custom_s3_bucket"`
 	CustomS3BucketPath     types.String                          `tfsdk:"custom_s3_bucket_path"`
 	CustomS3TableBucketArn types.String                          `tfsdk:"custom_s3_table_bucket_arn"`
-	Region                 types.String                          `tfsdk:"region"`
-	RoleArn                types.String                          `tfsdk:"role_arn"`
-	AssumeRoleArnRW        types.String                          `tfsdk:"assume_role_arn_rw"`
-	AssumeRoleArnRO        types.String                          `tfsdk:"assume_role_arn_ro"`
 	AnonymousAccessEnabled types.Bool                            `tfsdk:"anonymous_access_enabled"`
 	Maintenance            *AWSEnvIcebergCatalogMaintenanceModel `tfsdk:"maintenance"`
 	Watches                []AWSEnvIcebergCatalogWatchModel      `tfsdk:"watches"`
@@ -563,11 +559,7 @@ func icebergCatalogsToSDK(input []AWSEnvIcebergCatalogModel) []*sdk.IcebergCatal
 			CustomS3Bucket:         c.CustomS3Bucket.ValueStringPointer(),
 			CustomS3BucketPath:     c.CustomS3BucketPath.ValueStringPointer(),
 			CustomS3TableBucketArn: c.CustomS3TableBucketArn.ValueStringPointer(),
-			AWSRegion:              c.Region.ValueStringPointer(),
 			AnonymousAccessEnabled: c.AnonymousAccessEnabled.ValueBoolPointer(),
-			RoleArn:                c.RoleArn.ValueStringPointer(),
-			AssumeRoleArnrw:        c.AssumeRoleArnRW.ValueStringPointer(),
-			AssumeRoleArnro:        c.AssumeRoleArnRO.ValueStringPointer(),
 		}
 
 		if c.Maintenance != nil {
@@ -651,10 +643,6 @@ func icebergToModel(iceberg *sdk.AWSEnvSpecFragment_Iceberg) *AWSEnvIcebergModel
 			CustomS3Bucket:         types.StringPointerValue(c.CustomS3Bucket),
 			CustomS3BucketPath:     types.StringPointerValue(c.CustomS3BucketPath),
 			CustomS3TableBucketArn: types.StringPointerValue(c.CustomS3TableBucketArn),
-			Region:                 types.StringPointerValue(c.AWSRegion),
-			RoleArn:                types.StringPointerValue(c.RoleArn),
-			AssumeRoleArnRW:        types.StringPointerValue(c.AssumeRoleArnrw),
-			AssumeRoleArnRO:        types.StringPointerValue(c.AssumeRoleArnro),
 			AnonymousAccessEnabled: types.BoolPointerValue(c.AnonymousAccessEnabled),
 		}
 
