@@ -442,23 +442,24 @@ func (t *AzureEnvSpecFragment) GetMfa() bool {
 }
 
 type GCPEnvSpecFragment struct {
-	LoadBalancers           GCPEnvSpecFragment_LoadBalancers         "json:\"loadBalancers\" graphql:\"loadBalancers\""
-	LoadBalancingStrategy   LoadBalancingStrategy                    "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
-	CustomDomain            *string                                  "json:\"customDomain,omitempty\" graphql:\"customDomain\""
-	CustomDomains           []string                                 "json:\"customDomains\" graphql:\"customDomains\""
-	NodeGroups              []*GCPEnvSpecFragment_NodeGroups         "json:\"nodeGroups\" graphql:\"nodeGroups\""
-	MaintenanceWindows      []*GCPEnvSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
-	PeeringConnections      []*GCPEnvSpecFragment_PeeringConnections "json:\"peeringConnections\" graphql:\"peeringConnections\""
-	PrivateServiceConsumers []string                                 "json:\"privateServiceConsumers\" graphql:\"privateServiceConsumers\""
-	Region                  string                                   "json:\"region\" graphql:\"region\""
-	Zones                   []string                                 "json:\"zones\" graphql:\"zones\""
-	Cidr                    string                                   "json:\"cidr\" graphql:\"cidr\""
-	GCPProjectID            string                                   "json:\"gcpProjectId\" graphql:\"gcpProjectId\""
-	CloudConnect            bool                                     "json:\"cloudConnect\" graphql:\"cloudConnect\""
-	Labels                  []*GCPEnvSpecFragment_Labels             "json:\"labels\" graphql:\"labels\""
-	MetricsEndpoint         GCPEnvSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
-	Datadog                 GCPEnvSpecFragment_Datadog               "json:\"datadog\" graphql:\"datadog\""
-	Mfa                     bool                                     "json:\"mfa\" graphql:\"mfa\""
+	LoadBalancers             GCPEnvSpecFragment_LoadBalancers                "json:\"loadBalancers\" graphql:\"loadBalancers\""
+	LoadBalancingStrategy     LoadBalancingStrategy                           "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
+	CustomDomain              *string                                         "json:\"customDomain,omitempty\" graphql:\"customDomain\""
+	CustomDomains             []string                                        "json:\"customDomains\" graphql:\"customDomains\""
+	NodeGroups                []*GCPEnvSpecFragment_NodeGroups                "json:\"nodeGroups\" graphql:\"nodeGroups\""
+	MaintenanceWindows        []*GCPEnvSpecFragment_MaintenanceWindows        "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
+	PeeringConnections        []*GCPEnvSpecFragment_PeeringConnections        "json:\"peeringConnections\" graphql:\"peeringConnections\""
+	PrivateServiceConsumers   []string                                        "json:\"privateServiceConsumers\" graphql:\"privateServiceConsumers\""
+	PrivateServiceConnections []*GCPEnvSpecFragment_PrivateServiceConnections "json:\"privateServiceConnections\" graphql:\"privateServiceConnections\""
+	Region                    string                                          "json:\"region\" graphql:\"region\""
+	Zones                     []string                                        "json:\"zones\" graphql:\"zones\""
+	Cidr                      string                                          "json:\"cidr\" graphql:\"cidr\""
+	GCPProjectID              string                                          "json:\"gcpProjectId\" graphql:\"gcpProjectId\""
+	CloudConnect              bool                                            "json:\"cloudConnect\" graphql:\"cloudConnect\""
+	Labels                    []*GCPEnvSpecFragment_Labels                    "json:\"labels\" graphql:\"labels\""
+	MetricsEndpoint           GCPEnvSpecFragment_MetricsEndpoint              "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
+	Datadog                   GCPEnvSpecFragment_Datadog                      "json:\"datadog\" graphql:\"datadog\""
+	Mfa                       bool                                            "json:\"mfa\" graphql:\"mfa\""
 }
 
 func (t *GCPEnvSpecFragment) GetLoadBalancers() *GCPEnvSpecFragment_LoadBalancers {
@@ -508,6 +509,12 @@ func (t *GCPEnvSpecFragment) GetPrivateServiceConsumers() []string {
 		t = &GCPEnvSpecFragment{}
 	}
 	return t.PrivateServiceConsumers
+}
+func (t *GCPEnvSpecFragment) GetPrivateServiceConnections() []*GCPEnvSpecFragment_PrivateServiceConnections {
+	if t == nil {
+		t = &GCPEnvSpecFragment{}
+	}
+	return t.PrivateServiceConnections
 }
 func (t *GCPEnvSpecFragment) GetRegion() string {
 	if t == nil {
@@ -1938,6 +1945,31 @@ func (t *GCPEnvSpecFragment_PeeringConnections) GetProjectID() *string {
 		t = &GCPEnvSpecFragment_PeeringConnections{}
 	}
 	return t.ProjectID
+}
+
+type GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
 }
 
 type GCPEnvSpecFragment_Labels struct {
@@ -6459,6 +6491,31 @@ func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) GetProject
 	return t.ProjectID
 }
 
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
 type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
 	Key   string "json:\"key\" graphql:\"key\""
 	Value string "json:\"value\" graphql:\"value\""
@@ -6770,6 +6827,31 @@ func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) G
 	return t.ProjectID
 }
 
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
 type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
 	Key   string "json:\"key\" graphql:\"key\""
 	Value string "json:\"value\" graphql:\"value\""
@@ -7011,6 +7093,31 @@ func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) G
 		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections{}
 	}
 	return t.ProjectID
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
 }
 
 type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
@@ -10779,6 +10886,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
@@ -10894,6 +11006,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
@@ -10976,6 +11093,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
