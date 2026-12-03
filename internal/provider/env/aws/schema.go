@@ -50,6 +50,7 @@ func (r *AWSEnvResource) Schema(ctx context.Context, req resource.SchemaRequest,
 			"permissions_boundary_policy_arn": getPermissionsBoundaryPolicyArnAttribute(false, true, false),
 			"kms_key_arn":                     getKmsKeyArnAttribute(false, true, false),
 			"external_buckets":                getExternalBucketsAttribute(false, true, false),
+			"assumable_roles":                 common.GetAssumableRolesAttribute(false, true, false),
 			"backups":                         getBackupStorageAttribute(false, true, false),
 			"iceberg":                         getIcebergAttribute(false, true, false),
 			"metrics_endpoint":                common.GetMetricsEndpointAttribute(false, true, true),
@@ -97,6 +98,7 @@ func (d *AWSEnvDataSource) Schema(ctx context.Context, req datasource.SchemaRequ
 			"kms_key_arn":                     getKmsKeyArnAttribute(false, false, true),
 			"resource_prefix":                 getResourcePrefixAttribute(false, false, true),
 			"external_buckets":                getExternalBucketsAttribute(false, false, true),
+			"assumable_roles":                 common.GetAssumableRolesAttribute(false, false, true),
 			"backups":                         getBackupStorageAttribute(false, false, true),
 			"iceberg":                         getIcebergAttribute(false, false, true),
 			"metrics_endpoint":                common.GetMetricsEndpointAttribute(false, false, true),
@@ -462,6 +464,34 @@ func getIcebergAttribute(required, optional, computed bool) rschema.SingleNested
 									"S3_TABLE",
 								),
 							},
+						},
+						"custom_s3_bucket": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_BUCKET_DESCRIPTION,
+						},
+						"custom_s3_bucket_path": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_BUCKET_PATH_DESCRIPTION,
+						},
+						"custom_s3_table_bucket_arn": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_TABLE_BUCKET_ARN_DESCRIPTION,
+						},
+						"region": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_AWS_REGION_DESCRIPTION,
+						},
+						"role_arn": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_ROLE_ARN_DESCRIPTION,
+						},
+						"assume_role_arn_rw": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_ASSUME_ROLE_ARN_RW_DESCRIPTION,
+						},
+						"assume_role_arn_ro": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_ASSUME_ROLE_ARN_RO_DESCRIPTION,
 						},
 						"anonymous_access_enabled": rschema.BoolAttribute{
 							Optional:            true,

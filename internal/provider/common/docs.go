@@ -148,6 +148,8 @@ const EXTERNAL_BUCKET_DESCRIPTION = `List of external S3 buckets to allow access
 
 		See the "AWS environment with external S3 buckets" example.
 `
+const ASSUMABLE_ROLES_DESCRIPTION = "IAM roles that ClickHouse workloads can assume."
+const ASSUMABLE_ROLE_ARN_DESCRIPTION = "ARN of the target IAM role."
 const EXTERNAL_BUCKET_NAME_DESCRIPTION = "External bucket name."
 const EXTERNAL_BUCKET_KMS_KEY_ARN_DESCRIPTION = "Optional ARN of a customer-managed KMS key used to encrypt this bucket. When set, the ClickHouse IRSA role is granted KMS decrypt/encrypt permissions on the key so SSE-KMS-encrypted objects in the bucket can be read and written (e.g. when the bucket backs a ClickHouse external disk). The key is owned by the customer; bucket-level encryption is not managed by Altinity. The env-region constraint that applies to the env-level KMS key does not apply here — the key may be in any region from the env's perspective. S3 still requires the key to be in the bucket's region (or to be a KMS multi-region key with a replica in the bucket's region); that is the customer's responsibility and is not validated here."
 const PEERING_CONNECTION_DESCRIPTION = "AWS environment VPC peering configuration."
@@ -202,9 +204,15 @@ const HCLOUD_NODE_GROUP_NODE_TYPE_DESCRIPTION = `Server type ([docs](https://doc
 		- "ccx23"
 `
 const GCP_PROJECT_ID_DESCRIPTION = "ID of the GCP project ([docs](https://support.google.com/googleapi/answer/7014113?hl=en#:~:text=The%20project%20ID%20is%20a,ID%20or%20create%20your%20own.)) in which to provision GCP resources. **[IMMUTABLE]**"
+const AZURE_AKS_SUPPORT_POLICY_DESCRIPTION = "AKS Kubernetes support policy: `STANDARD` (default) or `EXTENDED`. `EXTENDED` requires `aks_sku_tier = \"PREMIUM\"`."
+const AZURE_AKS_SKU_TIER_DESCRIPTION = "AKS SKU tier: `FREE` (default) or `PREMIUM`."
 const GCP_PEERING_CONNECTION_DESCRIPTION = "Network peering configuration."
 const GCP_PEERING_CONNECTION_PROJECT_ID_DESCRIPTION = "Target network's project ID."
 const GCP_PEERING_CONNECTION_NETWORK_NAME_DESCRIPTION = "Target network name."
+const GCP_PRIVATE_SERVICE_CONNECTIONS_DESCRIPTION = "List of private service connections."
+const GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection."
+const GCP_PRIVATE_SERVICE_CONNECTION_TARGET_DESCRIPTION = "GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`)."
+const GCP_PRIVATE_SERVICE_CONNECTION_ALIAS_DESCRIPTION = "Alias of the private service connection."
 const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "List of project IDs representing the network's private service consumers."
 const GCP_LABELS_DESCRIPTION = "Labels to apply to GCP resources."
 
@@ -300,6 +308,9 @@ const ICEBERG_CATALOG_CUSTOM_S3_BUCKET_DESCRIPTION = "Custom S3 bucket name."
 const ICEBERG_CATALOG_CUSTOM_S3_BUCKET_PATH_DESCRIPTION = "Path within the custom S3 bucket."
 const ICEBERG_CATALOG_CUSTOM_S3_TABLE_BUCKET_ARN_DESCRIPTION = "ARN of the S3 Tables bucket."
 const ICEBERG_CATALOG_AWS_REGION_DESCRIPTION = "AWS region for the catalog."
+const ICEBERG_CATALOG_ROLE_ARN_DESCRIPTION = "IAM role ARN for BYOK environments."
+const ICEBERG_CATALOG_ASSUME_ROLE_ARN_RW_DESCRIPTION = "IAM role ARN to assume for read-write access."
+const ICEBERG_CATALOG_ASSUME_ROLE_ARN_RO_DESCRIPTION = "IAM role ARN to assume for read-only access."
 const ICEBERG_CATALOG_ANONYMOUS_ACCESS_ENABLED_DESCRIPTION = "Whether anonymous access is enabled (default `false`)."
 const ICEBERG_CATALOG_MAINTENANCE_DESCRIPTION = "Maintenance configuration for the catalog."
 const ICEBERG_CATALOG_MAINTENANCE_ENABLED_DESCRIPTION = "Whether maintenance is enabled (default `true`)."

@@ -18,19 +18,20 @@ type GCPEnvModel struct {
 	CustomDomains types.List               `tfsdk:"custom_domains"`
 	NodeGroups    []common.NodeGroupsModel `tfsdk:"node_groups"`
 
-	Region                  types.String                    `tfsdk:"region"`
-	CIDR                    types.String                    `tfsdk:"cidr"`
-	GCPProjectID            types.String                    `tfsdk:"gcp_project_id"`
-	Zones                   types.List                      `tfsdk:"zones"`
-	LoadBalancers           *LoadBalancersModel             `tfsdk:"load_balancers"`
-	LoadBalancingStrategy   types.String                    `tfsdk:"load_balancing_strategy"`
-	MaintenanceWindows      []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
-	PeeringConnections      []GCPEnvPeeringConnectionModel  `tfsdk:"peering_connections"`
-	PrivateServiceConsumers types.List                      `tfsdk:"private_service_consumers"`
-	Labels                  []common.KeyValueModel          `tfsdk:"labels"`
-	MetricsEndpoint         *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
-	Datadog                 *common.DatadogModel            `tfsdk:"datadog"`
-	MFA                     types.Bool                      `tfsdk:"mfa"`
+	Region                    types.String                          `tfsdk:"region"`
+	CIDR                      types.String                          `tfsdk:"cidr"`
+	GCPProjectID              types.String                          `tfsdk:"gcp_project_id"`
+	Zones                     types.List                            `tfsdk:"zones"`
+	LoadBalancers             *LoadBalancersModel                   `tfsdk:"load_balancers"`
+	LoadBalancingStrategy     types.String                          `tfsdk:"load_balancing_strategy"`
+	MaintenanceWindows        []common.MaintenanceWindowModel       `tfsdk:"maintenance_windows"`
+	PeeringConnections        []GCPEnvPeeringConnectionModel        `tfsdk:"peering_connections"`
+	PrivateServiceConsumers   types.List                            `tfsdk:"private_service_consumers"`
+	PrivateServiceConnections []GCPEnvPrivateServiceConnectionModel `tfsdk:"private_service_connections"`
+	Labels                    []common.KeyValueModel                `tfsdk:"labels"`
+	MetricsEndpoint           *common.MetricsEndpointModel          `tfsdk:"metrics_endpoint"`
+	Datadog                   *common.DatadogModel                  `tfsdk:"datadog"`
+	MFA                       types.Bool                            `tfsdk:"mfa"`
 
 	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
 	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
@@ -69,6 +70,12 @@ type GCPEnvPeeringConnectionModel struct {
 	NetworkName types.String `tfsdk:"network_name"`
 }
 
+type GCPEnvPrivateServiceConnectionModel struct {
+	Name   types.String `tfsdk:"name"`
+	Target types.String `tfsdk:"target"`
+	Alias  types.String `tfsdk:"alias"`
+}
+
 func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.UpdateGCPEnvInput, diag.Diagnostics) {
 	var zones []string
 	var allDiags diag.Diagnostics
@@ -104,6 +111,15 @@ func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.Upda
 		})
 	}
 
+	var privateServiceConnections []*sdk.GCPEnvPrivateServiceConnectionSpecInput
+	for _, c := range e.PrivateServiceConnections {
+		privateServiceConnections = append(privateServiceConnections, &sdk.GCPEnvPrivateServiceConnectionSpecInput{
+			Name:   c.Name.ValueString(),
+			Target: c.Target.ValueString(),
+			Alias:  c.Alias.ValueStringPointer(),
+		})
+	}
+
 	var privateServiceConsumers []string
 	if !e.PrivateServiceConsumers.IsUnknown() && !e.PrivateServiceConsumers.IsNull() {
 		diags := e.PrivateServiceConsumers.ElementsAs(ctx, &privateServiceConsumers, false)
@@ -113,23 +129,24 @@ func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.Upda
 	create := sdk.CreateGCPEnvInput{
 		Name: e.Name.ValueString(),
 		Spec: &sdk.CreateGCPEnvSpecInput{
-			CustomDomain:            customDomain,
-			CustomDomains:           customDomains,
-			NodeGroups:              nodeGroups,
-			GCPProjectID:            e.GCPProjectID.ValueString(),
-			Region:                  e.Region.ValueString(),
-			Cidr:                    e.CIDR.ValueString(),
-			Zones:                   zones,
-			LoadBalancingStrategy:   loadBalancingStrategy,
-			LoadBalancers:           LoadBalancers,
-			MaintenanceWindows:      maintenanceWindows,
-			CloudConnect:            &cloudConnect,
-			PeeringConnections:      peeringConnections,
-			PrivateServiceConsumers: privateServiceConsumers,
-			Labels:                  labels,
-			MetricsEndpoint:         metricsEndpoint,
-			Datadog:                 datadog,
-			Mfa:                     e.MFA.ValueBoolPointer(),
+			CustomDomain:              customDomain,
+			CustomDomains:             customDomains,
+			NodeGroups:                nodeGroups,
+			GCPProjectID:              e.GCPProjectID.ValueString(),
+			Region:                    e.Region.ValueString(),
+			Cidr:                      e.CIDR.ValueString(),
+			Zones:                     zones,
+			LoadBalancingStrategy:     loadBalancingStrategy,
+			LoadBalancers:             LoadBalancers,
+			MaintenanceWindows:        maintenanceWindows,
+			CloudConnect:              &cloudConnect,
+			PeeringConnections:        peeringConnections,
+			PrivateServiceConsumers:   privateServiceConsumers,
+			PrivateServiceConnections: privateServiceConnections,
+			Labels:                    labels,
+			MetricsEndpoint:           metricsEndpoint,
+			Datadog:                   datadog,
+			Mfa:                       e.MFA.ValueBoolPointer(),
 		},
 	}
 
@@ -138,19 +155,20 @@ func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.Upda
 		Name:           e.Name.ValueString(),
 		UpdateStrategy: &strategy,
 		Spec: &sdk.UpdateGCPEnvSpecInput{
-			CustomDomain:            customDomain,
-			CustomDomains:           customDomains,
-			NodeGroups:              nodeGroups,
-			Zones:                   zones,
-			LoadBalancingStrategy:   loadBalancingStrategy,
-			LoadBalancers:           LoadBalancers,
-			MaintenanceWindows:      maintenanceWindows,
-			PeeringConnections:      peeringConnections,
-			PrivateServiceConsumers: privateServiceConsumers,
-			Labels:                  labels,
-			MetricsEndpoint:         metricsEndpoint,
-			Datadog:                 datadog,
-			Mfa:                     e.MFA.ValueBoolPointer(),
+			CustomDomain:              customDomain,
+			CustomDomains:             customDomains,
+			NodeGroups:                nodeGroups,
+			Zones:                     zones,
+			LoadBalancingStrategy:     loadBalancingStrategy,
+			LoadBalancers:             LoadBalancers,
+			MaintenanceWindows:        maintenanceWindows,
+			PeeringConnections:        peeringConnections,
+			PrivateServiceConsumers:   privateServiceConsumers,
+			PrivateServiceConnections: privateServiceConnections,
+			Labels:                    labels,
+			MetricsEndpoint:           metricsEndpoint,
+			Datadog:                   datadog,
+			Mfa:                       e.MFA.ValueBoolPointer(),
 		},
 	}
 
@@ -182,6 +200,10 @@ func (model *GCPEnvModel) toModel(env sdk.GetGCPEnv_GCPEnv) diag.Diagnostics {
 	env.Spec.PeeringConnections = common.ReorderByKey(model.PeeringConnections, env.Spec.PeeringConnections,
 		func(m GCPEnvPeeringConnectionModel) string { return m.NetworkName.ValueString() },
 		func(s *sdk.GCPEnvSpecFragment_PeeringConnections) string { return s.NetworkName },
+	)
+	env.Spec.PrivateServiceConnections = common.ReorderByKey(model.PrivateServiceConnections, env.Spec.PrivateServiceConnections,
+		func(m GCPEnvPrivateServiceConnectionModel) string { return m.Name.ValueString() },
+		func(s *sdk.GCPEnvSpecFragment_PrivateServiceConnections) string { return s.Name },
 	)
 	env.Spec.Labels = common.ReorderByKey(model.Labels, env.Spec.Labels,
 		func(m common.KeyValueModel) string { return m.Key.ValueString() },
@@ -217,6 +239,16 @@ func (model *GCPEnvModel) toModel(env sdk.GetGCPEnv_GCPEnv) diag.Diagnostics {
 		})
 	}
 	model.PeeringConnections = peeringConnections
+
+	var privateServiceConnections []GCPEnvPrivateServiceConnectionModel
+	for _, c := range env.Spec.PrivateServiceConnections {
+		privateServiceConnections = append(privateServiceConnections, GCPEnvPrivateServiceConnectionModel{
+			Name:   types.StringValue(c.Name),
+			Target: types.StringValue(c.Target),
+			Alias:  types.StringPointerValue(c.Alias),
+		})
+	}
+	model.PrivateServiceConnections = privateServiceConnections
 	model.SpecRevision = types.Int64Value(env.SpecRevision)
 	model.MFA = types.BoolValue(env.Spec.Mfa)
 	return allDiags

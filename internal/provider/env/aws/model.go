@@ -32,6 +32,7 @@ type AWSEnvModel struct {
 	CloudConnect                 types.Bool                      `tfsdk:"cloud_connect"`
 	MaintenanceWindows           []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
 	ExternalBuckets              []AWSEnvExternalBucketModel     `tfsdk:"external_buckets"`
+	AssumableRoles               []common.AssumableRoleModel     `tfsdk:"assumable_roles"`
 	Backups                      *AWSEnvBackupsModel             `tfsdk:"backups"`
 	Iceberg                      *AWSEnvIcebergModel             `tfsdk:"iceberg"`
 	MetricsEndpoint              *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
@@ -115,6 +116,13 @@ type AWSEnvIcebergModel struct {
 type AWSEnvIcebergCatalogModel struct {
 	Name                   types.String                          `tfsdk:"name"`
 	Type                   types.String                          `tfsdk:"type"`
+	CustomS3Bucket         types.String                          `tfsdk:"custom_s3_bucket"`
+	CustomS3BucketPath     types.String                          `tfsdk:"custom_s3_bucket_path"`
+	CustomS3TableBucketArn types.String                          `tfsdk:"custom_s3_table_bucket_arn"`
+	Region                 types.String                          `tfsdk:"region"`
+	RoleArn                types.String                          `tfsdk:"role_arn"`
+	AssumeRoleArnRW        types.String                          `tfsdk:"assume_role_arn_rw"`
+	AssumeRoleArnRO        types.String                          `tfsdk:"assume_role_arn_ro"`
 	AnonymousAccessEnabled types.Bool                            `tfsdk:"anonymous_access_enabled"`
 	Maintenance            *AWSEnvIcebergCatalogMaintenanceModel `tfsdk:"maintenance"`
 	Watches                []AWSEnvIcebergCatalogWatchModel      `tfsdk:"watches"`
@@ -171,6 +179,11 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 		})
 	}
 
+	var assumableRoles []*sdk.AWSEnvAssumableRoleSpecInput
+	for _, r := range e.AssumableRoles {
+		assumableRoles = append(assumableRoles, &sdk.AWSEnvAssumableRoleSpecInput{RoleArn: r.RoleArn.ValueString()})
+	}
+
 	var eksAccessEntries []*sdk.AWSEnvEKSAccessEntrySpecInput
 	for _, a := range e.EksAccessEntries {
 		eksAccessEntries = append(eksAccessEntries, &sdk.AWSEnvEKSAccessEntrySpecInput{
@@ -215,6 +228,7 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 			ResourcePrefix:               e.ResourcePrefix.ValueStringPointer(),
 			KmsKeyArn:                    e.KmsKeyArn.ValueStringPointer(),
 			ExternalBuckets:              externalBuckets,
+			AssumableRoles:               assumableRoles,
 			Backups:                      backups,
 			Iceberg:                      iceberg,
 			MetricsEndpoint:              metricsEndpoint,
@@ -243,6 +257,7 @@ func (e AWSEnvModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvInput, sdk.Upda
 			Tags:                  tags,
 			MaintenanceWindows:    maintenanceWindows,
 			ExternalBuckets:       externalBuckets,
+			AssumableRoles:        assumableRoles,
 			Backups:               backups,
 			Iceberg:               icebergUpdate,
 			MetricsEndpoint:       metricsEndpoint,
@@ -293,6 +308,10 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 		func(m AWSEnvExternalBucketModel) string { return m.Name.ValueString() },
 		func(s *sdk.AWSEnvSpecFragment_ExternalBuckets) string { return s.Name },
 	)
+	env.Spec.AssumableRoles = common.ReorderByKey(model.AssumableRoles, env.Spec.AssumableRoles,
+		func(m common.AssumableRoleModel) string { return m.RoleArn.ValueString() },
+		func(s *sdk.AWSEnvSpecFragment_AssumableRoles) string { return s.RoleArn },
+	)
 	model.MaintenanceWindows = common.MaintenanceWindowsToModel(env.Spec.MaintenanceWindows)
 	zones, diags := common.ListToModel(env.Spec.Zones)
 	allDiags.Append(diags...)
@@ -335,6 +354,11 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 		})
 	}
 
+	var assumableRoles []common.AssumableRoleModel
+	for _, r := range env.Spec.AssumableRoles {
+		assumableRoles = append(assumableRoles, common.AssumableRoleModel{RoleArn: types.StringValue(r.RoleArn)})
+	}
+
 	var eksAccessEntries []AWSEnvEKSAccessEntryModel
 	for _, a := range env.Spec.EksAccessEntries {
 		eksAccessEntries = append(eksAccessEntries, AWSEnvEKSAccessEntryModel{
@@ -351,6 +375,7 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 	model.Tags = tags
 	model.Endpoints = endpoints
 	model.ExternalBuckets = externalBuckets
+	model.AssumableRoles = assumableRoles
 	model.Backups = backups
 	model.Iceberg = iceberg
 	model.PeeringConnections = peeringConnections
@@ -537,53 +562,30 @@ func icebergToSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergInputSpec {
 	if iceberg == nil {
 		return nil
 	}
-
-	var catalogs []*sdk.IcebergCatalogInputSpec
-	for _, c := range iceberg.Catalogs {
-		catalog := &sdk.IcebergCatalogInputSpec{
-			Name:                   c.Name.ValueStringPointer(),
-			Type:                   sdk.IcebergCatalogTypeSpec(c.Type.ValueString()),
-			AnonymousAccessEnabled: c.AnonymousAccessEnabled.ValueBoolPointer(),
-		}
-
-		if c.Maintenance != nil {
-			catalog.Maintenance = &sdk.IcebergCatalogMaintenanceInputSpec{
-				Enabled: c.Maintenance.Enabled.ValueBool(),
-			}
-		}
-
-		var watches []*sdk.IcebergCatalogWatchInputSpec
-		for _, w := range c.Watches {
-			var paths []string
-			for _, p := range w.PathsRelativeToTableLocation {
-				paths = append(paths, p.ValueString())
-			}
-			watches = append(watches, &sdk.IcebergCatalogWatchInputSpec{
-				Table:                        w.Table.ValueString(),
-				PathsRelativeToTableLocation: paths,
-			})
-		}
-		catalog.Watches = watches
-
-		catalogs = append(catalogs, catalog)
-	}
-
-	return &sdk.IcebergInputSpec{
-		Catalogs: catalogs,
-	}
+	return &sdk.IcebergInputSpec{Catalogs: icebergCatalogsToSDK(iceberg.Catalogs)}
 }
 
 func icebergToUpdateSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergUpdateInputSpec {
 	if iceberg == nil {
 		return nil
 	}
+	return &sdk.IcebergUpdateInputSpec{Catalogs: icebergCatalogsToSDK(iceberg.Catalogs)}
+}
 
+func icebergCatalogsToSDK(input []AWSEnvIcebergCatalogModel) []*sdk.IcebergCatalogInputSpec {
 	var catalogs []*sdk.IcebergCatalogInputSpec
-	for _, c := range iceberg.Catalogs {
+	for _, c := range input {
 		catalog := &sdk.IcebergCatalogInputSpec{
 			Name:                   c.Name.ValueStringPointer(),
 			Type:                   sdk.IcebergCatalogTypeSpec(c.Type.ValueString()),
+			CustomS3Bucket:         c.CustomS3Bucket.ValueStringPointer(),
+			CustomS3BucketPath:     c.CustomS3BucketPath.ValueStringPointer(),
+			CustomS3TableBucketArn: c.CustomS3TableBucketArn.ValueStringPointer(),
+			AWSRegion:              c.Region.ValueStringPointer(),
 			AnonymousAccessEnabled: c.AnonymousAccessEnabled.ValueBoolPointer(),
+			RoleArn:                c.RoleArn.ValueStringPointer(),
+			AssumeRoleArnrw:        c.AssumeRoleArnRW.ValueStringPointer(),
+			AssumeRoleArnro:        c.AssumeRoleArnRO.ValueStringPointer(),
 		}
 
 		if c.Maintenance != nil {
@@ -607,10 +609,7 @@ func icebergToUpdateSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergUpdateInputSpec
 
 		catalogs = append(catalogs, catalog)
 	}
-
-	return &sdk.IcebergUpdateInputSpec{
-		Catalogs: catalogs,
-	}
+	return catalogs
 }
 
 func ptrString(s *string) string {
@@ -667,6 +666,13 @@ func icebergToModel(iceberg *sdk.AWSEnvSpecFragment_Iceberg) *AWSEnvIcebergModel
 		catalog := AWSEnvIcebergCatalogModel{
 			Name:                   types.StringPointerValue(c.Name),
 			Type:                   types.StringValue(string(c.Type)),
+			CustomS3Bucket:         types.StringPointerValue(c.CustomS3Bucket),
+			CustomS3BucketPath:     types.StringPointerValue(c.CustomS3BucketPath),
+			CustomS3TableBucketArn: types.StringPointerValue(c.CustomS3TableBucketArn),
+			Region:                 types.StringPointerValue(c.AWSRegion),
+			RoleArn:                types.StringPointerValue(c.RoleArn),
+			AssumeRoleArnRW:        types.StringPointerValue(c.AssumeRoleArnrw),
+			AssumeRoleArnRO:        types.StringPointerValue(c.AssumeRoleArnro),
 			AnonymousAccessEnabled: types.BoolPointerValue(c.AnonymousAccessEnabled),
 		}
 

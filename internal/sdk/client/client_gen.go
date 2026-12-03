@@ -36,6 +36,7 @@ type AWSEnvSpecFragment struct {
 	Tags                         []*AWSEnvSpecFragment_Tags               "json:\"tags\" graphql:\"tags\""
 	CloudConnect                 bool                                     "json:\"cloudConnect\" graphql:\"cloudConnect\""
 	ExternalBuckets              []*AWSEnvSpecFragment_ExternalBuckets    "json:\"externalBuckets\" graphql:\"externalBuckets\""
+	AssumableRoles               []*AWSEnvSpecFragment_AssumableRoles     "json:\"assumableRoles\" graphql:\"assumableRoles\""
 	Backups                      *AWSEnvSpecFragment_Backups              "json:\"backups,omitempty\" graphql:\"backups\""
 	Iceberg                      *AWSEnvSpecFragment_Iceberg              "json:\"iceberg,omitempty\" graphql:\"iceberg\""
 	EksLogging                   bool                                     "json:\"eksLogging\" graphql:\"eksLogging\""
@@ -159,6 +160,12 @@ func (t *AWSEnvSpecFragment) GetExternalBuckets() []*AWSEnvSpecFragment_External
 	}
 	return t.ExternalBuckets
 }
+func (t *AWSEnvSpecFragment) GetAssumableRoles() []*AWSEnvSpecFragment_AssumableRoles {
+	if t == nil {
+		t = &AWSEnvSpecFragment{}
+	}
+	return t.AssumableRoles
+}
 func (t *AWSEnvSpecFragment) GetBackups() *AWSEnvSpecFragment_Backups {
 	if t == nil {
 		t = &AWSEnvSpecFragment{}
@@ -214,6 +221,7 @@ type AWSEnvHostedSpecFragment struct {
 	MaintenanceWindows []*AWSEnvHostedSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
 	Endpoints          []*AWSEnvHostedSpecFragment_Endpoints          "json:\"endpoints\" graphql:\"endpoints\""
 	ExternalBuckets    []*AWSEnvHostedSpecFragment_ExternalBuckets    "json:\"externalBuckets\" graphql:\"externalBuckets\""
+	AssumableRoles     []*AWSEnvHostedSpecFragment_AssumableRoles     "json:\"assumableRoles\" graphql:\"assumableRoles\""
 	Backups            *AWSEnvHostedSpecFragment_Backups              "json:\"backups,omitempty\" graphql:\"backups\""
 	Iceberg            *AWSEnvHostedSpecFragment_Iceberg              "json:\"iceberg,omitempty\" graphql:\"iceberg\""
 	MetricsEndpoint    AWSEnvHostedSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
@@ -287,6 +295,12 @@ func (t *AWSEnvHostedSpecFragment) GetExternalBuckets() []*AWSEnvHostedSpecFragm
 	}
 	return t.ExternalBuckets
 }
+func (t *AWSEnvHostedSpecFragment) GetAssumableRoles() []*AWSEnvHostedSpecFragment_AssumableRoles {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment{}
+	}
+	return t.AssumableRoles
+}
 func (t *AWSEnvHostedSpecFragment) GetBackups() *AWSEnvHostedSpecFragment_Backups {
 	if t == nil {
 		t = &AWSEnvHostedSpecFragment{}
@@ -321,6 +335,8 @@ func (t *AWSEnvHostedSpecFragment) GetMfa() bool {
 type AzureEnvSpecFragment struct {
 	LoadBalancers         AzureEnvSpecFragment_LoadBalancers         "json:\"loadBalancers\" graphql:\"loadBalancers\""
 	LoadBalancingStrategy LoadBalancingStrategy                      "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
+	AksSupportPolicy      AKSSupportPolicy                           "json:\"aksSupportPolicy\" graphql:\"aksSupportPolicy\""
+	AksSKUTier            AKSSKUTier                                 "json:\"aksSKUTier\" graphql:\"aksSKUTier\""
 	CustomDomain          *string                                    "json:\"customDomain,omitempty\" graphql:\"customDomain\""
 	CustomDomains         []string                                   "json:\"customDomains\" graphql:\"customDomains\""
 	NodeGroups            []*AzureEnvSpecFragment_NodeGroups         "json:\"nodeGroups\" graphql:\"nodeGroups\""
@@ -349,6 +365,18 @@ func (t *AzureEnvSpecFragment) GetLoadBalancingStrategy() *LoadBalancingStrategy
 		t = &AzureEnvSpecFragment{}
 	}
 	return &t.LoadBalancingStrategy
+}
+func (t *AzureEnvSpecFragment) GetAksSupportPolicy() *AKSSupportPolicy {
+	if t == nil {
+		t = &AzureEnvSpecFragment{}
+	}
+	return &t.AksSupportPolicy
+}
+func (t *AzureEnvSpecFragment) GetAksSKUTier() *AKSSKUTier {
+	if t == nil {
+		t = &AzureEnvSpecFragment{}
+	}
+	return &t.AksSKUTier
 }
 func (t *AzureEnvSpecFragment) GetCustomDomain() *string {
 	if t == nil {
@@ -442,23 +470,24 @@ func (t *AzureEnvSpecFragment) GetMfa() bool {
 }
 
 type GCPEnvSpecFragment struct {
-	LoadBalancers           GCPEnvSpecFragment_LoadBalancers         "json:\"loadBalancers\" graphql:\"loadBalancers\""
-	LoadBalancingStrategy   LoadBalancingStrategy                    "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
-	CustomDomain            *string                                  "json:\"customDomain,omitempty\" graphql:\"customDomain\""
-	CustomDomains           []string                                 "json:\"customDomains\" graphql:\"customDomains\""
-	NodeGroups              []*GCPEnvSpecFragment_NodeGroups         "json:\"nodeGroups\" graphql:\"nodeGroups\""
-	MaintenanceWindows      []*GCPEnvSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
-	PeeringConnections      []*GCPEnvSpecFragment_PeeringConnections "json:\"peeringConnections\" graphql:\"peeringConnections\""
-	PrivateServiceConsumers []string                                 "json:\"privateServiceConsumers\" graphql:\"privateServiceConsumers\""
-	Region                  string                                   "json:\"region\" graphql:\"region\""
-	Zones                   []string                                 "json:\"zones\" graphql:\"zones\""
-	Cidr                    string                                   "json:\"cidr\" graphql:\"cidr\""
-	GCPProjectID            string                                   "json:\"gcpProjectId\" graphql:\"gcpProjectId\""
-	CloudConnect            bool                                     "json:\"cloudConnect\" graphql:\"cloudConnect\""
-	Labels                  []*GCPEnvSpecFragment_Labels             "json:\"labels\" graphql:\"labels\""
-	MetricsEndpoint         GCPEnvSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
-	Datadog                 GCPEnvSpecFragment_Datadog               "json:\"datadog\" graphql:\"datadog\""
-	Mfa                     bool                                     "json:\"mfa\" graphql:\"mfa\""
+	LoadBalancers             GCPEnvSpecFragment_LoadBalancers                "json:\"loadBalancers\" graphql:\"loadBalancers\""
+	LoadBalancingStrategy     LoadBalancingStrategy                           "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
+	CustomDomain              *string                                         "json:\"customDomain,omitempty\" graphql:\"customDomain\""
+	CustomDomains             []string                                        "json:\"customDomains\" graphql:\"customDomains\""
+	NodeGroups                []*GCPEnvSpecFragment_NodeGroups                "json:\"nodeGroups\" graphql:\"nodeGroups\""
+	MaintenanceWindows        []*GCPEnvSpecFragment_MaintenanceWindows        "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
+	PeeringConnections        []*GCPEnvSpecFragment_PeeringConnections        "json:\"peeringConnections\" graphql:\"peeringConnections\""
+	PrivateServiceConsumers   []string                                        "json:\"privateServiceConsumers\" graphql:\"privateServiceConsumers\""
+	PrivateServiceConnections []*GCPEnvSpecFragment_PrivateServiceConnections "json:\"privateServiceConnections\" graphql:\"privateServiceConnections\""
+	Region                    string                                          "json:\"region\" graphql:\"region\""
+	Zones                     []string                                        "json:\"zones\" graphql:\"zones\""
+	Cidr                      string                                          "json:\"cidr\" graphql:\"cidr\""
+	GCPProjectID              string                                          "json:\"gcpProjectId\" graphql:\"gcpProjectId\""
+	CloudConnect              bool                                            "json:\"cloudConnect\" graphql:\"cloudConnect\""
+	Labels                    []*GCPEnvSpecFragment_Labels                    "json:\"labels\" graphql:\"labels\""
+	MetricsEndpoint           GCPEnvSpecFragment_MetricsEndpoint              "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
+	Datadog                   GCPEnvSpecFragment_Datadog                      "json:\"datadog\" graphql:\"datadog\""
+	Mfa                       bool                                            "json:\"mfa\" graphql:\"mfa\""
 }
 
 func (t *GCPEnvSpecFragment) GetLoadBalancers() *GCPEnvSpecFragment_LoadBalancers {
@@ -508,6 +537,12 @@ func (t *GCPEnvSpecFragment) GetPrivateServiceConsumers() []string {
 		t = &GCPEnvSpecFragment{}
 	}
 	return t.PrivateServiceConsumers
+}
+func (t *GCPEnvSpecFragment) GetPrivateServiceConnections() []*GCPEnvSpecFragment_PrivateServiceConnections {
+	if t == nil {
+		t = &GCPEnvSpecFragment{}
+	}
+	return t.PrivateServiceConnections
 }
 func (t *GCPEnvSpecFragment) GetRegion() string {
 	if t == nil {
@@ -678,6 +713,8 @@ type K8SEnvSpecFragment struct {
 	MaintenanceWindows    []*K8SEnvSpecFragment_MaintenanceWindows "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
 	Metrics               K8SEnvSpecFragment_Metrics               "json:\"metrics\" graphql:\"metrics\""
 	Logs                  K8SEnvSpecFragment_Logs                  "json:\"logs\" graphql:\"logs\""
+	MetricsEndpoint       K8SEnvSpecFragment_MetricsEndpoint       "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
+	Datadog               K8SEnvSpecFragment_Datadog               "json:\"datadog\" graphql:\"datadog\""
 	Mfa                   bool                                     "json:\"mfa\" graphql:\"mfa\""
 }
 
@@ -746,6 +783,18 @@ func (t *K8SEnvSpecFragment) GetLogs() *K8SEnvSpecFragment_Logs {
 		t = &K8SEnvSpecFragment{}
 	}
 	return &t.Logs
+}
+func (t *K8SEnvSpecFragment) GetMetricsEndpoint() *K8SEnvSpecFragment_MetricsEndpoint {
+	if t == nil {
+		t = &K8SEnvSpecFragment{}
+	}
+	return &t.MetricsEndpoint
+}
+func (t *K8SEnvSpecFragment) GetDatadog() *K8SEnvSpecFragment_Datadog {
+	if t == nil {
+		t = &K8SEnvSpecFragment{}
+	}
+	return &t.Datadog
 }
 func (t *K8SEnvSpecFragment) GetMfa() bool {
 	if t == nil {
@@ -1000,6 +1049,17 @@ func (t *AWSEnvSpecFragment_ExternalBuckets) GetName() string {
 	return t.Name
 }
 
+type AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -1067,9 +1127,15 @@ func (t *AWSEnvSpecFragment_Iceberg_Catalogs_Watches) GetTable() string {
 
 type AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                           "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	AssumeRoleArnro        *string                                         "json:\"assumeRoleARNRO,omitempty\" graphql:\"assumeRoleARNRO\""
+	AssumeRoleArnrw        *string                                         "json:\"assumeRoleARNRW,omitempty\" graphql:\"assumeRoleARNRW\""
+	AWSRegion              *string                                         "json:\"awsRegion,omitempty\" graphql:\"awsRegion\""
+	CustomS3Bucket         *string                                         "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                         "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                         "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                         "json:\"name,omitempty\" graphql:\"name\""
+	RoleArn                *string                                         "json:\"roleARN,omitempty\" graphql:\"roleARN\""
 	Type                   IcebergCatalogTypeSpec                          "json:\"type\" graphql:\"type\""
 	Watches                []*AWSEnvSpecFragment_Iceberg_Catalogs_Watches  "json:\"watches\" graphql:\"watches\""
 }
@@ -1079,6 +1145,36 @@ func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetAnonymousAccessEnabled() *bool 
 		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnro() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnro
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnrw() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnrw
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetAWSRegion() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AWSRegion
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -1097,6 +1193,12 @@ func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetName() *string {
 		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.Name
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetRoleArn() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.RoleArn
 }
 func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetType() *IcebergCatalogTypeSpec {
 	if t == nil {
@@ -1370,6 +1472,17 @@ func (t *AWSEnvHostedSpecFragment_ExternalBuckets) GetName() string {
 		t = &AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -1924,6 +2037,31 @@ func (t *GCPEnvSpecFragment_PeeringConnections) GetProjectID() *string {
 		t = &GCPEnvSpecFragment_PeeringConnections{}
 	}
 	return t.ProjectID
+}
+
+type GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
 }
 
 type GCPEnvSpecFragment_Labels struct {
@@ -2552,6 +2690,56 @@ func (t *K8SEnvSpecFragment_Logs) GetStorage() *K8SEnvSpecFragment_Logs_Storage 
 	return &t.Storage
 }
 
+type K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_LoadBalancers_Public struct {
 	CrossZone      bool     "json:\"crossZone\" graphql:\"crossZone\""
 	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
@@ -2798,6 +2986,17 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetName() str
 	return t.Name
 }
 
+type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -2865,9 +3064,15 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watches) GetT
 
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                 "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	AssumeRoleArnro        *string                                                               "json:\"assumeRoleARNRO,omitempty\" graphql:\"assumeRoleARNRO\""
+	AssumeRoleArnrw        *string                                                               "json:\"assumeRoleARNRW,omitempty\" graphql:\"assumeRoleARNRW\""
+	AWSRegion              *string                                                               "json:\"awsRegion,omitempty\" graphql:\"awsRegion\""
+	CustomS3Bucket         *string                                                               "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                               "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                               "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                               "json:\"name,omitempty\" graphql:\"name\""
+	RoleArn                *string                                                               "json:\"roleARN,omitempty\" graphql:\"roleARN\""
 	Type                   IcebergCatalogTypeSpec                                                "json:\"type\" graphql:\"type\""
 	Watches                []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watches  "json:\"watches\" graphql:\"watches\""
 }
@@ -2877,6 +3082,36 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAnonymous
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnro() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnro
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnrw() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnrw
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAWSRegion() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AWSRegion
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -2895,6 +3130,12 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetName() *s
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.Name
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetRoleArn() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.RoleArn
 }
 func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetType() *IcebergCatalogTypeSpec {
 	if t == nil {
@@ -3413,6 +3654,17 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetN
 	return t.Name
 }
 
+type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -3480,9 +3732,15 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watc
 
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                          "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	AssumeRoleArnro        *string                                                                        "json:\"assumeRoleARNRO,omitempty\" graphql:\"assumeRoleARNRO\""
+	AssumeRoleArnrw        *string                                                                        "json:\"assumeRoleARNRW,omitempty\" graphql:\"assumeRoleARNRW\""
+	AWSRegion              *string                                                                        "json:\"awsRegion,omitempty\" graphql:\"awsRegion\""
+	CustomS3Bucket         *string                                                                        "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                                        "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                                        "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                                        "json:\"name,omitempty\" graphql:\"name\""
+	RoleArn                *string                                                                        "json:\"roleARN,omitempty\" graphql:\"roleARN\""
 	Type                   IcebergCatalogTypeSpec                                                         "json:\"type\" graphql:\"type\""
 	Watches                []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watches  "json:\"watches\" graphql:\"watches\""
 }
@@ -3492,6 +3750,36 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnro() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnro
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnrw() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnrw
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAWSRegion() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AWSRegion
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -3510,6 +3798,12 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.Name
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetRoleArn() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.RoleArn
 }
 func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetType() *IcebergCatalogTypeSpec {
 	if t == nil {
@@ -3874,6 +4168,17 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ExternalBuckets) GetN
 	return t.Name
 }
 
+type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -3941,9 +4246,15 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watc
 
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                          "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	AssumeRoleArnro        *string                                                                        "json:\"assumeRoleARNRO,omitempty\" graphql:\"assumeRoleARNRO\""
+	AssumeRoleArnrw        *string                                                                        "json:\"assumeRoleARNRW,omitempty\" graphql:\"assumeRoleARNRW\""
+	AWSRegion              *string                                                                        "json:\"awsRegion,omitempty\" graphql:\"awsRegion\""
+	CustomS3Bucket         *string                                                                        "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                                        "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                                        "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                                        "json:\"name,omitempty\" graphql:\"name\""
+	RoleArn                *string                                                                        "json:\"roleARN,omitempty\" graphql:\"roleARN\""
 	Type                   IcebergCatalogTypeSpec                                                         "json:\"type\" graphql:\"type\""
 	Watches                []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watches  "json:\"watches\" graphql:\"watches\""
 }
@@ -3953,6 +4264,36 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnro() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnro
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAssumeRoleArnrw() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AssumeRoleArnrw
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAWSRegion() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.AWSRegion
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -3971,6 +4312,12 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.Name
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetRoleArn() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.RoleArn
 }
 func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetType() *IcebergCatalogTypeSpec {
 	if t == nil {
@@ -4287,6 +4634,17 @@ func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuck
 		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -4786,6 +5144,17 @@ func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Ext
 	return t.Name
 }
 
+type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
+}
+
 type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
 	Name    string "json:\"name\" graphql:\"name\""
 	Region  string "json:\"region\" graphql:\"region\""
@@ -5184,6 +5553,17 @@ func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Ext
 		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ExternalBuckets{}
 	}
 	return t.Name
+}
+
+type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles struct {
+	RoleArn string "json:\"roleARN\" graphql:\"roleARN\""
+}
+
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles) GetRoleArn() string {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_AssumableRoles{}
+	}
+	return t.RoleArn
 }
 
 type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Backups_CustomBucket struct {
@@ -6395,6 +6775,31 @@ func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) GetProject
 	return t.ProjectID
 }
 
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
 type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
 	Key   string "json:\"key\" graphql:\"key\""
 	Value string "json:\"value\" graphql:\"value\""
@@ -6706,6 +7111,31 @@ func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) G
 	return t.ProjectID
 }
 
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
 type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
 	Key   string "json:\"key\" graphql:\"key\""
 	Value string "json:\"value\" graphql:\"value\""
@@ -6947,6 +7377,31 @@ func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections) G
 		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PeeringConnections{}
 	}
 	return t.ProjectID
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections struct {
+	Alias  *string "json:\"alias,omitempty\" graphql:\"alias\""
+	Name   string  "json:\"name\" graphql:\"name\""
+	Target string  "json:\"target\" graphql:\"target\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetAlias() *string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Alias
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
 }
 
 type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_Labels struct {
@@ -8193,6 +8648,56 @@ func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *GetK8SEnv_
 	return &t.Storage
 }
 
+type GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &GetK8SEnv_K8sEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
 type GetK8SEnv_K8sEnv struct {
 	Name         string              "json:\"name\" graphql:\"name\""
 	Spec         *K8SEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -8637,6 +9142,56 @@ func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *C
 	return &t.Storage
 }
 
+type CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &CreateK8SEnv_CreateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
 type CreateK8SEnv_CreateK8SEnv struct {
 	MutationID   string              "json:\"mutationId\" graphql:\"mutationId\""
 	Spec         *K8SEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -9011,6 +9566,56 @@ func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Logs) GetStorage() *U
 		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Logs{}
 	}
 	return &t.Storage
+}
+
+type UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &UpdateK8SEnv_UpdateK8SEnv_Spec_K8SEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
 }
 
 type UpdateK8SEnv_UpdateK8SEnv struct {
@@ -9454,6 +10059,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -9465,7 +10073,13 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
+			awsRegion
+			roleARN
+			assumeRoleARNRW
+			assumeRoleARNRO
 			anonymousAccessEnabled
 			maintenance {
 				enabled
@@ -9627,6 +10241,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -9638,7 +10255,13 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
+			awsRegion
+			roleARN
+			assumeRoleARNRW
+			assumeRoleARNRO
 			anonymousAccessEnabled
 			maintenance {
 				enabled
@@ -9753,6 +10376,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -9764,7 +10390,13 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
+			awsRegion
+			roleARN
+			assumeRoleARNRW
+			assumeRoleARNRO
 			anonymousAccessEnabled
 			maintenance {
 				enabled
@@ -9885,6 +10517,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 	externalBuckets {
 		name
 		kmsKeyARN
+	}
+	assumableRoles {
+		roleARN
 	}
 	backups {
 		customBucket {
@@ -10030,6 +10665,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -10136,6 +10774,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		name
 		kmsKeyARN
 	}
+	assumableRoles {
+		roleARN
+	}
 	backups {
 		customBucket {
 			name
@@ -10238,6 +10879,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
@@ -10357,6 +11000,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
@@ -10438,6 +11083,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
@@ -10565,6 +11212,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
@@ -10680,6 +11332,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
@@ -10762,6 +11419,11 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		networkName
 	}
 	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+		alias
+	}
 	region
 	zones
 	cidr
@@ -11194,6 +11856,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 			}
 		}
 	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
 	mfa
 }
 `
@@ -11326,6 +11998,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 			}
 		}
 	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
 	mfa
 }
 `
@@ -11424,6 +12106,16 @@ fragment K8SEnvSpecFragment on K8SEnvSpec {
 				bucketName
 			}
 		}
+	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
 	}
 	mfa
 }

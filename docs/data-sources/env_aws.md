@@ -28,6 +28,7 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 ### Read-Only
 
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
+- `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `aws_account_id` (String) ID of the AWS account ([docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/console_account-alias.html#ViewYourAWSId)) in which to provision AWS resources. **[IMMUTABLE]**
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `cidr` (String) VPC CIDR block from the private IPv4 address ranges as specified in RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). At least /21 required. **[IMMUTABLE]**
@@ -106,6 +107,14 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		Examples:
 		- ["us-east-1a", "us-east-1b"]
 		- ["sa-east-1c", "sa-east-1d"]
+
+<a id="nestedatt--assumable_roles"></a>
+### Nested Schema for `assumable_roles`
+
+Required:
+
+- `role_arn` (String) ARN of the target IAM role.
+
 
 <a id="nestedatt--backups"></a>
 ### Nested Schema for `backups`
@@ -192,8 +201,15 @@ Required:
 Optional:
 
 - `anonymous_access_enabled` (Boolean) Whether anonymous access is enabled (default `false`).
+- `assume_role_arn_ro` (String) IAM role ARN to assume for read-only access.
+- `assume_role_arn_rw` (String) IAM role ARN to assume for read-write access.
+- `custom_s3_bucket` (String) Custom S3 bucket name.
+- `custom_s3_bucket_path` (String) Path within the custom S3 bucket.
+- `custom_s3_table_bucket_arn` (String) ARN of the S3 Tables bucket.
 - `maintenance` (Attributes) Maintenance configuration for the catalog. (see [below for nested schema](#nestedatt--iceberg--catalogs--maintenance))
 - `name` (String) Catalog name. Empty name represents the default catalog.
+- `region` (String) AWS region for the catalog.
+- `role_arn` (String) IAM role ARN for BYOK environments.
 - `watches` (Attributes List) Table watch configurations. (see [below for nested schema](#nestedatt--iceberg--catalogs--watches))
 
 <a id="nestedatt--iceberg--catalogs--maintenance"></a>
