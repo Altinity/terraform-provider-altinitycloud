@@ -20,6 +20,10 @@ type NodeGroupsModel struct {
 	Reservations    types.Set    `tfsdk:"reservations"`
 }
 
+type AssumableRoleModel struct {
+	RoleArn types.String `tfsdk:"role_arn"`
+}
+
 type MetricsEndpointModel struct {
 	Enabled        types.Bool     `tfsdk:"enabled"`
 	SourceIPRanges []types.String `tfsdk:"source_ip_ranges"`

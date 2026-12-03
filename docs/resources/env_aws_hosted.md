@@ -517,6 +517,7 @@ data "altinitycloud_env_aws_hosted_status" "this" {
 ### Optional
 
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
+- `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `custom_domains` (List of String) Custom domains.
 
@@ -583,6 +584,14 @@ Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
 - `zone_ids` (List of String) Availability zone ids the node group spans. Defaults to the environment zone ids.
+
+
+<a id="nestedatt--assumable_roles"></a>
+### Nested Schema for `assumable_roles`
+
+Required:
+
+- `role_arn` (String) ARN of the target IAM role.
 
 
 <a id="nestedatt--backups"></a>

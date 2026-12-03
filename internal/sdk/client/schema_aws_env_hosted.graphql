@@ -96,6 +96,9 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
     name
     kmsKeyARN
   }
+  assumableRoles {
+    roleARN
+  }
   backups {
     customBucket {
       name
