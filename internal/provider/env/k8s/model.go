@@ -24,6 +24,8 @@ type K8SEnvModel struct {
 	Logs                  *LogsModel                      `tfsdk:"logs"`
 	Metrics               *MetricsModel                   `tfsdk:"metrics"`
 	MaintenanceWindows    []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
+	MetricsEndpoint       *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
+	Datadog               *common.DatadogModel            `tfsdk:"datadog"`
 	MFA                   types.Bool                      `tfsdk:"mfa"`
 
 	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
@@ -121,6 +123,8 @@ func (e K8SEnvModel) toSDK(ctx context.Context) (client.CreateK8SEnvInput, clien
 	maintenanceWindows := common.MaintenanceWindowsToSDK(e.MaintenanceWindows)
 	loadBalancingStrategy := (*client.LoadBalancingStrategy)(e.LoadBalancingStrategy.ValueStringPointer())
 	metrics := metricsToSDK(e.Metrics)
+	metricsEndpoint := common.MetricsEndpointToSDK(e.MetricsEndpoint)
+	datadog := common.DatadogToSDK(e.Datadog)
 	distribution := client.K8SDistribution(e.Distribution.ValueString())
 	customDomain, customDomains, diags := common.CustomDomainsToSDK(ctx, e.CustomDomain, e.CustomDomains)
 	allDiags.Append(diags...)
@@ -139,7 +143,8 @@ func (e K8SEnvModel) toSDK(ctx context.Context) (client.CreateK8SEnvInput, clien
 			Logs:                  logs,
 			Metrics:               metrics,
 			MaintenanceWindows:    maintenanceWindows,
-			MetricsEndpoint:       nil,
+			MetricsEndpoint:       metricsEndpoint,
+			Datadog:               datadog,
 			Mfa:                   e.MFA.ValueBoolPointer(),
 		},
 	}
@@ -159,7 +164,8 @@ func (e K8SEnvModel) toSDK(ctx context.Context) (client.CreateK8SEnvInput, clien
 			Logs:                  logs,
 			Metrics:               metrics,
 			MaintenanceWindows:    maintenanceWindows,
-			MetricsEndpoint:       nil,
+			MetricsEndpoint:       metricsEndpoint,
+			Datadog:               datadog,
 			Mfa:                   e.MFA.ValueBoolPointer(),
 		},
 	}
@@ -198,6 +204,8 @@ func (model *K8SEnvModel) toModel(name string, specRevision int64, spec client.K
 	)
 	model.MaintenanceWindows = common.MaintenanceWindowsToModel(spec.MaintenanceWindows)
 	model.Metrics = metricsToModel(spec.Metrics)
+	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, spec.MetricsEndpoint.Enabled, spec.MetricsEndpoint.SourceIPRanges)
+	model.Datadog = common.DatadogToModel(model.Datadog, spec.Datadog.Enabled, spec.Datadog.Domain, spec.Datadog.LogsEnabled, spec.Datadog.MetricsEnabled)
 	model.Distribution = types.StringValue(string(spec.Distribution))
 	model.SpecRevision = types.Int64Value(specRevision)
 	model.MFA = types.BoolValue(spec.Mfa)
