@@ -116,6 +116,9 @@ type AWSEnvIcebergModel struct {
 type AWSEnvIcebergCatalogModel struct {
 	Name                   types.String                          `tfsdk:"name"`
 	Type                   types.String                          `tfsdk:"type"`
+	CustomS3Bucket         types.String                          `tfsdk:"custom_s3_bucket"`
+	CustomS3BucketPath     types.String                          `tfsdk:"custom_s3_bucket_path"`
+	CustomS3TableBucketArn types.String                          `tfsdk:"custom_s3_table_bucket_arn"`
 	AnonymousAccessEnabled types.Bool                            `tfsdk:"anonymous_access_enabled"`
 	Maintenance            *AWSEnvIcebergCatalogMaintenanceModel `tfsdk:"maintenance"`
 	Watches                []AWSEnvIcebergCatalogWatchModel      `tfsdk:"watches"`
@@ -555,52 +558,25 @@ func icebergToSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergInputSpec {
 	if iceberg == nil {
 		return nil
 	}
-
-	var catalogs []*sdk.IcebergCatalogInputSpec
-	for _, c := range iceberg.Catalogs {
-		catalog := &sdk.IcebergCatalogInputSpec{
-			Name:                   c.Name.ValueStringPointer(),
-			Type:                   sdk.IcebergCatalogTypeSpec(c.Type.ValueString()),
-			AnonymousAccessEnabled: c.AnonymousAccessEnabled.ValueBoolPointer(),
-		}
-
-		if c.Maintenance != nil {
-			catalog.Maintenance = &sdk.IcebergCatalogMaintenanceInputSpec{
-				Enabled: c.Maintenance.Enabled.ValueBool(),
-			}
-		}
-
-		var watches []*sdk.IcebergCatalogWatchInputSpec
-		for _, w := range c.Watches {
-			var paths []string
-			for _, p := range w.PathsRelativeToTableLocation {
-				paths = append(paths, p.ValueString())
-			}
-			watches = append(watches, &sdk.IcebergCatalogWatchInputSpec{
-				Table:                        w.Table.ValueString(),
-				PathsRelativeToTableLocation: paths,
-			})
-		}
-		catalog.Watches = watches
-
-		catalogs = append(catalogs, catalog)
-	}
-
-	return &sdk.IcebergInputSpec{
-		Catalogs: catalogs,
-	}
+	return &sdk.IcebergInputSpec{Catalogs: icebergCatalogsToSDK(iceberg.Catalogs)}
 }
 
 func icebergToUpdateSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergUpdateInputSpec {
 	if iceberg == nil {
 		return nil
 	}
+	return &sdk.IcebergUpdateInputSpec{Catalogs: icebergCatalogsToSDK(iceberg.Catalogs)}
+}
 
+func icebergCatalogsToSDK(input []AWSEnvIcebergCatalogModel) []*sdk.IcebergCatalogInputSpec {
 	var catalogs []*sdk.IcebergCatalogInputSpec
-	for _, c := range iceberg.Catalogs {
+	for _, c := range input {
 		catalog := &sdk.IcebergCatalogInputSpec{
 			Name:                   c.Name.ValueStringPointer(),
 			Type:                   sdk.IcebergCatalogTypeSpec(c.Type.ValueString()),
+			CustomS3Bucket:         c.CustomS3Bucket.ValueStringPointer(),
+			CustomS3BucketPath:     c.CustomS3BucketPath.ValueStringPointer(),
+			CustomS3TableBucketArn: c.CustomS3TableBucketArn.ValueStringPointer(),
 			AnonymousAccessEnabled: c.AnonymousAccessEnabled.ValueBoolPointer(),
 		}
 
@@ -625,10 +601,7 @@ func icebergToUpdateSDK(iceberg *AWSEnvIcebergModel) *sdk.IcebergUpdateInputSpec
 
 		catalogs = append(catalogs, catalog)
 	}
-
-	return &sdk.IcebergUpdateInputSpec{
-		Catalogs: catalogs,
-	}
+	return catalogs
 }
 
 func ptrString(s *string) string {
@@ -685,6 +658,9 @@ func icebergToModel(iceberg *sdk.AWSEnvSpecFragment_Iceberg) *AWSEnvIcebergModel
 		catalog := AWSEnvIcebergCatalogModel{
 			Name:                   types.StringPointerValue(c.Name),
 			Type:                   types.StringValue(string(c.Type)),
+			CustomS3Bucket:         types.StringPointerValue(c.CustomS3Bucket),
+			CustomS3BucketPath:     types.StringPointerValue(c.CustomS3BucketPath),
+			CustomS3TableBucketArn: types.StringPointerValue(c.CustomS3TableBucketArn),
 			AnonymousAccessEnabled: types.BoolPointerValue(c.AnonymousAccessEnabled),
 		}
 
