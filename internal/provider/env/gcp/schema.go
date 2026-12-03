@@ -6,8 +6,10 @@ import (
 	"github.com/MakeNowJust/heredoc/v2"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/modifiers"
+	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/validators"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -154,8 +156,8 @@ func getPeeringConnectionsAttribute(required, optional, computed bool) rschema.L
 	}
 }
 
-func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rschema.ListNestedAttribute {
-	return rschema.ListNestedAttribute{
+func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rschema.SetNestedAttribute {
+	return rschema.SetNestedAttribute{
 		NestedObject: rschema.NestedAttributeObject{
 			Attributes: map[string]rschema.Attribute{
 				"name": rschema.StringAttribute{
@@ -176,8 +178,9 @@ func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rs
 		Required:            required,
 		Computed:            computed,
 		MarkdownDescription: common.GCP_PRIVATE_SERVICE_CONNECTIONS_DESCRIPTION,
-		Validators: []validator.List{
-			listvalidator.SizeAtLeast(1),
+		Validators: []validator.Set{
+			setvalidator.SizeAtLeast(1),
+			validators.UniquePrivateServiceConnectionNames(),
 		},
 	}
 }

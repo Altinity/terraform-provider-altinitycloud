@@ -74,7 +74,7 @@ Bring Your Own Cloud (BYOC) GCP environment data source.
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
 - `peering_connections` (Attributes List) Network peering configuration. (see [below for nested schema](#nestedatt--peering_connections))
-- `private_service_connections` (Attributes List) List of private service connections. (see [below for nested schema](#nestedatt--private_service_connections))
+- `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
 - `private_service_consumers` (List of String) List of project IDs representing the network's private service consumers.
 - `region` (String) GCP region ([docs](https://cloud.google.com/about/locations)). **[IMMUTABLE]**
 
