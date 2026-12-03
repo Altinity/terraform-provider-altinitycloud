@@ -64,35 +64,6 @@ func StringListToSDK(ctx context.Context, list types.List) ([]string, diag.Diagn
 	return values, diags
 }
 
-// A pointer method maps only null to nil: on unknown it returns a pointer to "" or 0.
-func KnownStringPointer(value types.String) *string {
-	if value.IsUnknown() {
-		return nil
-	}
-	return value.ValueStringPointer()
-}
-
-func KnownInt64Pointer(value types.Int64) *int64 {
-	if value.IsUnknown() {
-		return nil
-	}
-	return value.ValueInt64Pointer()
-}
-
-func KnownBoolPointer(value types.Bool) *bool {
-	if value.IsUnknown() {
-		return nil
-	}
-	return value.ValueBoolPointer()
-}
-
-func knownFloat64Pointer(value types.Float64) *float64 {
-	if value.IsUnknown() {
-		return nil
-	}
-	return value.ValueFloat64Pointer()
-}
-
 // Terraform has no unsigned type, so quota limits ride Int64 with a non-negative validator.
 func knownUint64Pointer(value types.Int64) *uint64 {
 	if value.IsNull() || value.IsUnknown() {
