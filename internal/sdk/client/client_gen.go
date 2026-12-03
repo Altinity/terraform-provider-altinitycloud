@@ -321,6 +321,8 @@ func (t *AWSEnvHostedSpecFragment) GetMfa() bool {
 type AzureEnvSpecFragment struct {
 	LoadBalancers         AzureEnvSpecFragment_LoadBalancers         "json:\"loadBalancers\" graphql:\"loadBalancers\""
 	LoadBalancingStrategy LoadBalancingStrategy                      "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
+	AksSupportPolicy      AKSSupportPolicy                           "json:\"aksSupportPolicy\" graphql:\"aksSupportPolicy\""
+	AksSKUTier            AKSSKUTier                                 "json:\"aksSKUTier\" graphql:\"aksSKUTier\""
 	CustomDomain          *string                                    "json:\"customDomain,omitempty\" graphql:\"customDomain\""
 	CustomDomains         []string                                   "json:\"customDomains\" graphql:\"customDomains\""
 	NodeGroups            []*AzureEnvSpecFragment_NodeGroups         "json:\"nodeGroups\" graphql:\"nodeGroups\""
@@ -349,6 +351,18 @@ func (t *AzureEnvSpecFragment) GetLoadBalancingStrategy() *LoadBalancingStrategy
 		t = &AzureEnvSpecFragment{}
 	}
 	return &t.LoadBalancingStrategy
+}
+func (t *AzureEnvSpecFragment) GetAksSupportPolicy() *AKSSupportPolicy {
+	if t == nil {
+		t = &AzureEnvSpecFragment{}
+	}
+	return &t.AksSupportPolicy
+}
+func (t *AzureEnvSpecFragment) GetAksSKUTier() *AKSSKUTier {
+	if t == nil {
+		t = &AzureEnvSpecFragment{}
+	}
+	return &t.AksSKUTier
 }
 func (t *AzureEnvSpecFragment) GetCustomDomain() *string {
 	if t == nil {
@@ -10238,6 +10252,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
@@ -10357,6 +10373,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
@@ -10438,6 +10456,8 @@ fragment AzureEnvSpecFragment on AzureEnvSpec {
 		}
 	}
 	loadBalancingStrategy
+	aksSupportPolicy
+	aksSKUTier
 	customDomain
 	customDomains
 	nodeGroups {
