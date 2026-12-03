@@ -402,6 +402,26 @@ func TestClickHouseClustersToModel(t *testing.T) {
 			t.Errorf("expected one out-of-range error, got %v", diags)
 		}
 	})
+
+	t.Run("an unmanaged cluster's quota does not fail the read", func(t *testing.T) {
+		overflows := uint64(math.MaxInt64) + 1
+		console := minimalClusterFragment("console")
+		console.Quotas = []*sdk.ClickHouseQuotaSpecFragment{{
+			Name:      "q",
+			Intervals: []*sdk.ClickHouseQuotaSpecFragment_Intervals{{Duration: 3600, ReadRows: &overflows}},
+		}}
+		clusters := []*sdk.AWSEnvSpecFragment_ClickHouseClusters{minimalClusterFragment("mine"), console}
+
+		if got := chClustersToModel(t, map[string]AWSEnvClickHouseClusterModel{"mine": {}}, clusters...); len(got) != 1 {
+			t.Errorf("expected only the managed cluster, got %#v", got)
+		}
+		if _, diags := adoptClickHouseClusters(clusters); len(diags.Errors()) != 1 {
+			t.Errorf("import adopts the cluster, so it must still reject its quota, got %v", diags)
+		}
+		if _, diags := clickHouseClustersToDataSourceModel(clusters); len(diags.Errors()) != 1 {
+			t.Errorf("the data source exposes the cluster, so it must still reject its quota, got %v", diags)
+		}
+	})
 }
 
 func TestClickHouseUsersToModel(t *testing.T) {

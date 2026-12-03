@@ -12,7 +12,7 @@ import (
 
 func clickHouseClustersToModel(prior map[string]AWSEnvClickHouseClusterModel, clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) (map[string]AWSEnvClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseOwnedToModel(prior, clusters, (*sdk.AWSEnvSpecFragment_ClickHouseClusters).GetName, clickHouseClusterToModel)
-	return models, validateClickHouseQuotaLimits(clusters)
+	return models, validateClickHouseQuotaLimits(models, clusters)
 }
 
 func clickHouseKeepersToModel(prior map[string]AWSEnvClickHouseKeeperModel, keepers []*sdk.AWSEnvSpecFragment_ClickHouseKeepers) map[string]AWSEnvClickHouseKeeperModel {
@@ -22,7 +22,7 @@ func clickHouseKeepersToModel(prior map[string]AWSEnvClickHouseKeeperModel, keep
 // Import is the one read that takes ownership of every cluster and Keeper the environment has.
 func adoptClickHouseClusters(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) (map[string]AWSEnvClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseAllToModel(clusters, (*sdk.AWSEnvSpecFragment_ClickHouseClusters).GetName, clickHouseClusterToModel)
-	return models, validateClickHouseQuotaLimits(clusters)
+	return models, validateClickHouseQuotaLimits(models, clusters)
 }
 
 func adoptClickHouseKeepers(keepers []*sdk.AWSEnvSpecFragment_ClickHouseKeepers) map[string]AWSEnvClickHouseKeeperModel {
@@ -37,13 +37,14 @@ func clickHouseClustersToDataSourceModel(clusters []*sdk.AWSEnvSpecFragment_Clic
 			model.Users = clickHouseAllUsersToModel(c.Users)
 			return model
 		})
-	return models, validateClickHouseQuotaLimits(clusters)
+	return models, validateClickHouseQuotaLimits(models, clusters)
 }
 
-func validateClickHouseQuotaLimits(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) diag.Diagnostics {
+// Only clusters kept in the model are checked, so one Terraform does not manage cannot fail the read.
+func validateClickHouseQuotaLimits(models map[string]AWSEnvClickHouseClusterModel, clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, c := range clusters {
-		if c != nil {
+		if _, kept := models[c.GetName()]; c != nil && kept {
 			diags.Append(common.ValidateClickHouseQuotaLimits(c.Name, c.Quotas)...)
 		}
 	}
