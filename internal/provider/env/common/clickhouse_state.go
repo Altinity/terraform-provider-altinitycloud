@@ -83,7 +83,7 @@ func EmptyMapLike[M any](prior map[string]M) map[string]M {
 }
 
 func ClickHouseQuotasToModel(prior map[string]ClickHouseQuotaModel, quotas []*sdk.ClickHouseQuotaSpecFragment) map[string]ClickHouseQuotaModel {
-	var models map[string]ClickHouseQuotaModel
+	models := make(map[string]ClickHouseQuotaModel, len(quotas))
 	for _, q := range quotas {
 		if q == nil {
 			continue
@@ -115,9 +115,6 @@ func ClickHouseQuotasToModel(prior map[string]ClickHouseQuotaModel, quotas []*sd
 			})
 		}
 
-		if models == nil {
-			models = make(map[string]ClickHouseQuotaModel, len(quotas))
-		}
 		models[q.Name] = ClickHouseQuotaModel{
 			KeyedBy:        types.StringValue(string(q.KeyedBy)),
 			IPv4PrefixBits: types.Int64PointerValue(q.Ipv4PrefixBits),
@@ -126,7 +123,7 @@ func ClickHouseQuotasToModel(prior map[string]ClickHouseQuotaModel, quotas []*sd
 		}
 	}
 
-	if models == nil {
+	if len(models) == 0 {
 		return EmptyMapLike(prior)
 	}
 	return models
