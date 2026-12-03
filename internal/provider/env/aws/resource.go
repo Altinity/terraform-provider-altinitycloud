@@ -50,9 +50,9 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		return
 	}
 
-	plannedClusters, priorClusters, removedClusters, diags := readClickHouse[common.ClickHouseClusterModel](ctx, req, "clickhouse_clusters")
+	plannedClusters, priorClusters, removedClusters, diags := readClickHouse[AWSEnvClickHouseClusterModel](ctx, req, "clickhouse_clusters")
 	resp.Diagnostics.Append(diags...)
-	plannedKeepers, priorKeepers, removedKeepers, diags := readClickHouse[common.ClickHouseKeeperModel](ctx, req, "clickhouse_keepers")
+	plannedKeepers, priorKeepers, removedKeepers, diags := readClickHouse[AWSEnvClickHouseKeeperModel](ctx, req, "clickhouse_keepers")
 	resp.Diagnostics.Append(diags...)
 	var forceDestroyClusters types.Bool
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("force_destroy_clusters"), &forceDestroyClusters)...)
@@ -62,7 +62,7 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 
 	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(forceDestroyClusters, removedClusters, removedKeepers)...)
 
-	resp.Diagnostics.Append(common.ValidateClickHouseUserPasswords(path.Root("clickhouse_clusters"), priorClusters, plannedClusters)...)
+	resp.Diagnostics.Append(validateClickHouseUserPasswords(priorClusters, plannedClusters)...)
 	if req.State.Raw.IsNull() {
 		return
 	}
@@ -123,7 +123,7 @@ func (r *AWSEnvResource) Create(ctx context.Context, req resource.CreateRequest,
 	sdkEnv, _, diags := data.toSDK(ctx, nil)
 	resp.Diagnostics.Append(diags...)
 	// User names unknown at plan time skip the ModifyPlan password check.
-	resp.Diagnostics.Append(common.ValidateClickHouseUserPasswords(path.Root("clickhouse_clusters"), nil, data.ClickHouseClusters)...)
+	resp.Diagnostics.Append(validateClickHouseUserPasswords(nil, data.ClickHouseClusters)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -157,10 +157,9 @@ func (r *AWSEnvResource) Create(ctx context.Context, req resource.CreateRequest,
 	resp.Diagnostics.Append(diags...)
 	data.SpecRevision = types.Int64Value(apiResp.CreateAWSEnv.SpecRevision)
 	data.ResourcePrefix = types.StringValue(apiResp.CreateAWSEnv.Spec.ResourcePrefix)
-	clusterSpecs, diags := clickHouseClustersToSpec(apiResp.CreateAWSEnv.Spec.ClickHouseClusters)
+	data.ClickHouseClusters, diags = clickHouseClustersToModel(data.ClickHouseClusters, apiResp.CreateAWSEnv.Spec.ClickHouseClusters)
 	resp.Diagnostics.Append(diags...)
-	data.ClickHouseClusters = common.ClickHouseClustersToModel(data.ClickHouseClusters, clusterSpecs)
-	data.ClickHouseKeepers = common.ClickHouseKeepersToModel(data.ClickHouseKeepers, clickHouseKeepersToSpec(apiResp.CreateAWSEnv.Spec.ClickHouseKeepers))
+	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.CreateAWSEnv.Spec.ClickHouseKeepers)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -226,10 +225,9 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 	adopt, diags := req.Private.GetKey(ctx, adoptClickHouseKey)
 	resp.Diagnostics.Append(diags...)
 	if len(adopt) > 0 {
-		clusterSpecs, diags := clickHouseClustersToSpec(apiResp.AWSEnv.Spec.ClickHouseClusters)
+		data.ClickHouseClusters, diags = adoptClickHouseClusters(apiResp.AWSEnv.Spec.ClickHouseClusters)
 		resp.Diagnostics.Append(diags...)
-		data.ClickHouseClusters = common.AdoptClickHouseClusters(clusterSpecs)
-		data.ClickHouseKeepers = common.AdoptClickHouseKeepers(clickHouseKeepersToSpec(apiResp.AWSEnv.Spec.ClickHouseKeepers))
+		data.ClickHouseKeepers = adoptClickHouseKeepers(apiResp.AWSEnv.Spec.ClickHouseKeepers)
 		resp.Diagnostics.Append(resp.Private.SetKey(ctx, adoptClickHouseKey, nil)...)
 	}
 
@@ -259,7 +257,7 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	_, sdkEnv, diags := data.toSDK(ctx, &state.AWSEnvModel)
 	resp.Diagnostics.Append(diags...)
 	// Names unknown at plan time slip past the ModifyPlan checks, and the env can change between plan and apply.
-	resp.Diagnostics.Append(common.ValidateClickHouseUserPasswords(path.Root("clickhouse_clusters"), state.ClickHouseClusters, data.ClickHouseClusters)...)
+	resp.Diagnostics.Append(validateClickHouseUserPasswords(state.ClickHouseClusters, data.ClickHouseClusters)...)
 	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(data.ForceDestroyClusters,
 		common.ClickHouseNamesToDelete(state.ClickHouseClusters, data.ClickHouseClusters),
 		common.ClickHouseNamesToDelete(state.ClickHouseKeepers, data.ClickHouseKeepers),
@@ -297,10 +295,9 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	resp.Diagnostics.Append(diags...)
 	data.SpecRevision = types.Int64Value(apiResp.UpdateAWSEnv.SpecRevision)
 	data.ResourcePrefix = types.StringValue(apiResp.UpdateAWSEnv.Spec.ResourcePrefix)
-	clusterSpecs, diags := clickHouseClustersToSpec(apiResp.UpdateAWSEnv.Spec.ClickHouseClusters)
+	data.ClickHouseClusters, diags = clickHouseClustersToModel(data.ClickHouseClusters, apiResp.UpdateAWSEnv.Spec.ClickHouseClusters)
 	resp.Diagnostics.Append(diags...)
-	data.ClickHouseClusters = common.ClickHouseClustersToModel(data.ClickHouseClusters, clusterSpecs)
-	data.ClickHouseKeepers = common.ClickHouseKeepersToModel(data.ClickHouseKeepers, clickHouseKeepersToSpec(apiResp.UpdateAWSEnv.Spec.ClickHouseKeepers))
+	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.UpdateAWSEnv.Spec.ClickHouseKeepers)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -311,8 +308,34 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	resp.Diagnostics.Append(diags...)
 }
 
+// The API refuses a new user without a password, and silently ignores a password type change without one.
+func validateClickHouseUserPasswords(prior, planned map[string]AWSEnvClickHouseClusterModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	for clusterName, c := range planned {
+		priorUsers := prior[clusterName].Users
+		for userName, u := range c.Users {
+			if u.Password == nil || !u.Password.EncValue.IsNull() {
+				continue
+			}
+			encValue := path.Root("clickhouse_clusters").AtMapKey(clusterName).AtName("users").AtMapKey(userName).AtName("password").AtName("enc_value")
+			priorUser, exists := priorUsers[userName]
+			switch {
+			case !exists:
+				diags.AddAttributeError(encValue, "Missing ClickHouse User Password",
+					fmt.Sprintf("User %q in cluster %q does not exist yet, and the API requires a password to create it. Set enc_value; it can be omitted later to keep the current password.", userName, clusterName))
+			case priorUser.Password != nil && !priorUser.Password.Type.IsNull() && !u.Password.Type.IsUnknown() && !u.Password.Type.Equal(priorUser.Password.Type):
+				diags.AddAttributeError(encValue, "Missing ClickHouse User Password",
+					fmt.Sprintf("User %q in cluster %q changes its password type from %s to %s, which needs a new password in that form. Set enc_value.", userName, clusterName, priorUser.Password.Type.ValueString(), u.Password.Type.ValueString()))
+			}
+		}
+	}
+
+	return diags
+}
+
 // Patch Replace upserts by name, so a "pure create" plan can overwrite an unmanaged entry.
-func (r *AWSEnvResource) rejectClickHouseCollisions(ctx context.Context, envName string, priorClusters, plannedClusters map[string]common.ClickHouseClusterModel, priorKeepers, plannedKeepers map[string]common.ClickHouseKeeperModel) diag.Diagnostics {
+func (r *AWSEnvResource) rejectClickHouseCollisions(ctx context.Context, envName string, priorClusters, plannedClusters map[string]AWSEnvClickHouseClusterModel, priorKeepers, plannedKeepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 	addedClusters := common.ClickHouseNamesAdded(priorClusters, plannedClusters)
 	addedKeepers := common.ClickHouseNamesAdded(priorKeepers, plannedKeepers)

@@ -11,37 +11,37 @@ import (
 )
 
 type AWSEnvModel struct {
-	Id                           types.String                             `tfsdk:"id"`
-	Name                         types.String                             `tfsdk:"name"`
-	CustomDomain                 types.String                             `tfsdk:"custom_domain"`
-	CustomDomains                types.List                               `tfsdk:"custom_domains"`
-	LoadBalancingStrategy        types.String                             `tfsdk:"load_balancing_strategy"`
-	Region                       types.String                             `tfsdk:"region"`
-	PermissionsBoundaryPolicyArn types.String                             `tfsdk:"permissions_boundary_policy_arn"`
-	ResourcePrefix               types.String                             `tfsdk:"resource_prefix"`
-	KmsKeyArn                    types.String                             `tfsdk:"kms_key_arn"`
-	NAT                          types.Bool                               `tfsdk:"nat"`
-	CIDR                         types.String                             `tfsdk:"cidr"`
-	AWSAccountID                 types.String                             `tfsdk:"aws_account_id"`
-	Zones                        types.List                               `tfsdk:"zones"`
-	LoadBalancers                *LoadBalancersModel                      `tfsdk:"load_balancers"`
-	NodeGroups                   []common.NodeGroupsModel                 `tfsdk:"node_groups"`
-	PeeringConnections           []AWSEnvPeeringConnectionModel           `tfsdk:"peering_connections"`
-	Endpoints                    []AWSEnvEndpointModel                    `tfsdk:"endpoints"`
-	Tags                         []common.KeyValueModel                   `tfsdk:"tags"`
-	CloudConnect                 types.Bool                               `tfsdk:"cloud_connect"`
-	MaintenanceWindows           []common.MaintenanceWindowModel          `tfsdk:"maintenance_windows"`
-	ExternalBuckets              []AWSEnvExternalBucketModel              `tfsdk:"external_buckets"`
-	AssumableRoles               []common.AssumableRoleModel              `tfsdk:"assumable_roles"`
-	Backups                      *AWSEnvBackupsModel                      `tfsdk:"backups"`
-	Iceberg                      *AWSEnvIcebergModel                      `tfsdk:"iceberg"`
-	MetricsEndpoint              *common.MetricsEndpointModel             `tfsdk:"metrics_endpoint"`
-	Datadog                      *common.DatadogModel                     `tfsdk:"datadog"`
-	EksLogging                   types.Bool                               `tfsdk:"eks_logging"`
-	MFA                          types.Bool                               `tfsdk:"mfa"`
-	EksAccessEntries             []AWSEnvEKSAccessEntryModel              `tfsdk:"eks_access_entries"`
-	ClickHouseClusters           map[string]common.ClickHouseClusterModel `tfsdk:"clickhouse_clusters"`
-	ClickHouseKeepers            map[string]common.ClickHouseKeeperModel  `tfsdk:"clickhouse_keepers"`
+	Id                           types.String                            `tfsdk:"id"`
+	Name                         types.String                            `tfsdk:"name"`
+	CustomDomain                 types.String                            `tfsdk:"custom_domain"`
+	CustomDomains                types.List                              `tfsdk:"custom_domains"`
+	LoadBalancingStrategy        types.String                            `tfsdk:"load_balancing_strategy"`
+	Region                       types.String                            `tfsdk:"region"`
+	PermissionsBoundaryPolicyArn types.String                            `tfsdk:"permissions_boundary_policy_arn"`
+	ResourcePrefix               types.String                            `tfsdk:"resource_prefix"`
+	KmsKeyArn                    types.String                            `tfsdk:"kms_key_arn"`
+	NAT                          types.Bool                              `tfsdk:"nat"`
+	CIDR                         types.String                            `tfsdk:"cidr"`
+	AWSAccountID                 types.String                            `tfsdk:"aws_account_id"`
+	Zones                        types.List                              `tfsdk:"zones"`
+	LoadBalancers                *LoadBalancersModel                     `tfsdk:"load_balancers"`
+	NodeGroups                   []common.NodeGroupsModel                `tfsdk:"node_groups"`
+	PeeringConnections           []AWSEnvPeeringConnectionModel          `tfsdk:"peering_connections"`
+	Endpoints                    []AWSEnvEndpointModel                   `tfsdk:"endpoints"`
+	Tags                         []common.KeyValueModel                  `tfsdk:"tags"`
+	CloudConnect                 types.Bool                              `tfsdk:"cloud_connect"`
+	MaintenanceWindows           []common.MaintenanceWindowModel         `tfsdk:"maintenance_windows"`
+	ExternalBuckets              []AWSEnvExternalBucketModel             `tfsdk:"external_buckets"`
+	AssumableRoles               []common.AssumableRoleModel             `tfsdk:"assumable_roles"`
+	Backups                      *AWSEnvBackupsModel                     `tfsdk:"backups"`
+	Iceberg                      *AWSEnvIcebergModel                     `tfsdk:"iceberg"`
+	MetricsEndpoint              *common.MetricsEndpointModel            `tfsdk:"metrics_endpoint"`
+	Datadog                      *common.DatadogModel                    `tfsdk:"datadog"`
+	EksLogging                   types.Bool                              `tfsdk:"eks_logging"`
+	MFA                          types.Bool                              `tfsdk:"mfa"`
+	EksAccessEntries             []AWSEnvEKSAccessEntryModel             `tfsdk:"eks_access_entries"`
+	ClickHouseClusters           map[string]AWSEnvClickHouseClusterModel `tfsdk:"clickhouse_clusters"`
+	ClickHouseKeepers            map[string]AWSEnvClickHouseKeeperModel  `tfsdk:"clickhouse_keepers"`
 
 	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
 	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
@@ -132,6 +132,80 @@ type AWSEnvIcebergCatalogWatchModel struct {
 	PathsRelativeToTableLocation []types.String `tfsdk:"paths_relative_to_table_location"`
 }
 
+// Name-keyed maps: Terraform pairs map entries with prior state by key, where list entries pair by index.
+type AWSEnvClickHouseClusterModel struct {
+	Image          types.String                              `tfsdk:"image"`
+	InstanceType   types.String                              `tfsdk:"instance_type"`
+	Zones          types.List                                `tfsdk:"zones"`
+	Shards         types.Int64                               `tfsdk:"shards"`
+	Replicas       types.Int64                               `tfsdk:"replicas"`
+	Stopped        types.Bool                                `tfsdk:"stopped"`
+	Keeper         types.String                              `tfsdk:"keeper"`
+	Disk           *AWSEnvClickHouseClusterDiskModel         `tfsdk:"disk"`
+	ExtraDisks     map[string]AWSEnvClickHouseNamedDiskModel `tfsdk:"extra_disks"`
+	Users          map[string]AWSEnvClickHouseUserModel      `tfsdk:"users"`
+	Profiles       map[string]AWSEnvClickHouseProfileModel   `tfsdk:"profiles"`
+	Quotas         map[string]common.ClickHouseQuotaModel    `tfsdk:"quotas"`
+	ServerSettings []AWSEnvClickHouseServerSettingModel      `tfsdk:"server_settings"`
+}
+
+type AWSEnvClickHouseKeeperModel struct {
+	InstanceType types.String                     `tfsdk:"instance_type"`
+	Zones        types.List                       `tfsdk:"zones"`
+	Replicas     types.Int64                      `tfsdk:"replicas"`
+	Stopped      types.Bool                       `tfsdk:"stopped"`
+	Disk         *AWSEnvClickHouseKeeperDiskModel `tfsdk:"disk"`
+}
+
+type AWSEnvClickHouseClusterDiskModel struct {
+	SizeGiB        types.Int64 `tfsdk:"size_in_gib"`
+	Iops           types.Int64 `tfsdk:"iops"`
+	ThroughputMiBs types.Int64 `tfsdk:"throughput_in_mibps"`
+}
+
+type AWSEnvClickHouseKeeperDiskModel struct {
+	SizeGiB        types.Int64 `tfsdk:"size_in_gib"`
+	Iops           types.Int64 `tfsdk:"iops"`
+	ThroughputMiBs types.Int64 `tfsdk:"throughput_in_mibps"`
+}
+
+type AWSEnvClickHouseNamedDiskModel struct {
+	SizeGiB        types.Int64 `tfsdk:"size_in_gib"`
+	Iops           types.Int64 `tfsdk:"iops"`
+	ThroughputMiBs types.Int64 `tfsdk:"throughput_in_mibps"`
+}
+
+type AWSEnvClickHouseProfileModel struct {
+	Settings []AWSEnvClickHouseProfileSettingModel `tfsdk:"settings"`
+}
+
+type AWSEnvClickHouseProfileSettingModel struct {
+	Key   types.String `tfsdk:"key"`
+	Value types.String `tfsdk:"value"`
+}
+
+type AWSEnvClickHouseServerSettingModel struct {
+	Key   types.String `tfsdk:"key"`
+	Value types.String `tfsdk:"value"`
+}
+
+type AWSEnvClickHouseUserModel struct {
+	Profile                     types.String                       `tfsdk:"profile"`
+	Quota                       types.String                       `tfsdk:"quota"`
+	AccessManagement            types.Bool                         `tfsdk:"access_management"`
+	NamedCollectionControl      types.Bool                         `tfsdk:"named_collection_control"`
+	ShowNamedCollectionsSecrets types.Bool                         `tfsdk:"show_named_collections_secrets"`
+	Databases                   types.List                         `tfsdk:"databases"`
+	Grants                      types.List                         `tfsdk:"grants"`
+	Password                    *AWSEnvClickHouseUserPasswordModel `tfsdk:"password"`
+}
+
+// `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.
+type AWSEnvClickHouseUserPasswordModel struct {
+	Type     types.String `tfsdk:"type"`
+	EncValue types.String `tfsdk:"enc_value"`
+}
+
 // prior is the state an update starts from: ClickHouse entries it had and the plan dropped are named for deletion.
 func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateAWSEnvInput, sdk.UpdateAWSEnvInput, diag.Diagnostics) {
 	var zones []string
@@ -145,8 +219,8 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateA
 	allDiags.Append(diags...)
 	clickHouseKeepers, diags := clickHouseKeepersToSDK(ctx, e.ClickHouseKeepers)
 	allDiags.Append(diags...)
-	var priorClusters map[string]common.ClickHouseClusterModel
-	var priorKeepers map[string]common.ClickHouseKeeperModel
+	var priorClusters map[string]AWSEnvClickHouseClusterModel
+	var priorKeepers map[string]AWSEnvClickHouseKeeperModel
 	if prior != nil {
 		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
 	}
@@ -391,10 +465,10 @@ func (model *AWSEnvModel) toModel(env sdk.GetAWSEnv_AWSEnv) diag.Diagnostics {
 	model.PeeringConnections = peeringConnections
 	model.SpecRevision = types.Int64Value(env.SpecRevision)
 	model.MFA = types.BoolValue(env.Spec.Mfa)
-	clusterSpecs, diags := clickHouseClustersToSpec(env.Spec.ClickHouseClusters)
+	clickHouseClusters, diags := clickHouseClustersToModel(model.ClickHouseClusters, env.Spec.ClickHouseClusters)
 	allDiags.Append(diags...)
-	model.ClickHouseClusters = common.ClickHouseClustersToModel(model.ClickHouseClusters, clusterSpecs)
-	model.ClickHouseKeepers = common.ClickHouseKeepersToModel(model.ClickHouseKeepers, clickHouseKeepersToSpec(env.Spec.ClickHouseKeepers))
+	model.ClickHouseClusters = clickHouseClusters
+	model.ClickHouseKeepers = clickHouseKeepersToModel(model.ClickHouseKeepers, env.Spec.ClickHouseKeepers)
 	model.CloudConnect = types.BoolValue(env.Spec.CloudConnect)
 	model.EksLogging = types.BoolValue(env.Spec.EksLogging)
 	model.EksAccessEntries = eksAccessEntries

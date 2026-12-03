@@ -207,25 +207,7 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
       }
     }
     quotas {
-      name
-      keyedBy
-      ipv4PrefixBits
-      ipv6PrefixBits
-      intervals {
-        duration
-        queries
-        querySelects
-        queryInserts
-        errors
-        resultRows
-        resultBytes
-        readRows
-        readBytes
-        writtenBytes
-        executionTime
-        failedSequentialAuthentications
-        queriesPerNormalizedHash
-      }
+      ...ClickHouseQuotaSpecFragment
     }
     serverSettings {
       key

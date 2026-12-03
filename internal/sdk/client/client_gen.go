@@ -469,6 +469,45 @@ func (t *AzureEnvSpecFragment) GetMfa() bool {
 	return t.Mfa
 }
 
+type ClickHouseQuotaSpecFragment struct {
+	Name           string                                   "json:\"name\" graphql:\"name\""
+	KeyedBy        ClickHouseQuotaKeyedBy                   "json:\"keyedBy\" graphql:\"keyedBy\""
+	Ipv4PrefixBits *int64                                   "json:\"ipv4PrefixBits,omitempty\" graphql:\"ipv4PrefixBits\""
+	Ipv6PrefixBits *int64                                   "json:\"ipv6PrefixBits,omitempty\" graphql:\"ipv6PrefixBits\""
+	Intervals      []*ClickHouseQuotaSpecFragment_Intervals "json:\"intervals\" graphql:\"intervals\""
+}
+
+func (t *ClickHouseQuotaSpecFragment) GetName() string {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment{}
+	}
+	return t.Name
+}
+func (t *ClickHouseQuotaSpecFragment) GetKeyedBy() *ClickHouseQuotaKeyedBy {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment{}
+	}
+	return &t.KeyedBy
+}
+func (t *ClickHouseQuotaSpecFragment) GetIpv4PrefixBits() *int64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment{}
+	}
+	return t.Ipv4PrefixBits
+}
+func (t *ClickHouseQuotaSpecFragment) GetIpv6PrefixBits() *int64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment{}
+	}
+	return t.Ipv6PrefixBits
+}
+func (t *ClickHouseQuotaSpecFragment) GetIntervals() []*ClickHouseQuotaSpecFragment_Intervals {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment{}
+	}
+	return t.Intervals
+}
+
 type GCPEnvSpecFragment struct {
 	LoadBalancers             GCPEnvSpecFragment_LoadBalancers                "json:\"loadBalancers\" graphql:\"loadBalancers\""
 	LoadBalancingStrategy     LoadBalancingStrategy                           "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
@@ -1432,7 +1471,7 @@ func (t *AWSEnvSpecFragment_ClickHouseClusters_Profiles) GetSettings() []*AWSEnv
 	return t.Settings
 }
 
-type AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals struct {
+type AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
 	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
 	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
 	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
@@ -1448,122 +1487,83 @@ type AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals struct {
 	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
 }
 
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetDuration() uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Duration
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetErrors() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Errors
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetExecutionTime() *float64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ExecutionTime
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetFailedSequentialAuthentications() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.FailedSequentialAuthentications
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueries() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Queries
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueriesPerNormalizedHash
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueryInserts() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueryInserts
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQuerySelects() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QuerySelects
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadBytes() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadBytes
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadRows() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadRows
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultBytes() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultBytes
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultRows() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultRows
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetWrittenBytes() *uint64 {
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
 	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.WrittenBytes
-}
-
-type AWSEnvSpecFragment_ClickHouseClusters_Quotas struct {
-	Intervals      []*AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals "json:\"intervals\" graphql:\"intervals\""
-	Ipv4PrefixBits *int64                                                    "json:\"ipv4PrefixBits,omitempty\" graphql:\"ipv4PrefixBits\""
-	Ipv6PrefixBits *int64                                                    "json:\"ipv6PrefixBits,omitempty\" graphql:\"ipv6PrefixBits\""
-	KeyedBy        ClickHouseQuotaKeyedBy                                    "json:\"keyedBy\" graphql:\"keyedBy\""
-	Name           string                                                    "json:\"name\" graphql:\"name\""
-}
-
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIntervals() []*AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals {
-	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Intervals
-}
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv4PrefixBits() *int64 {
-	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv4PrefixBits
-}
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv6PrefixBits() *int64 {
-	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv6PrefixBits
-}
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetKeyedBy() *ClickHouseQuotaKeyedBy {
-	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return &t.KeyedBy
-}
-func (t *AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetName() string {
-	if t == nil {
-		t = &AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Name
 }
 
 type AWSEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
@@ -1592,7 +1592,7 @@ type AWSEnvSpecFragment_ClickHouseClusters struct {
 	Keeper         string                                                  "json:\"keeper\" graphql:\"keeper\""
 	Name           string                                                  "json:\"name\" graphql:\"name\""
 	Profiles       []*AWSEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
-	Quotas         []*AWSEnvSpecFragment_ClickHouseClusters_Quotas         "json:\"quotas\" graphql:\"quotas\""
+	Quotas         []*ClickHouseQuotaSpecFragment                          "json:\"quotas\" graphql:\"quotas\""
 	Replicas       int64                                                   "json:\"replicas\" graphql:\"replicas\""
 	ServerSettings []*AWSEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
 	Shards         int64                                                   "json:\"shards\" graphql:\"shards\""
@@ -1643,7 +1643,7 @@ func (t *AWSEnvSpecFragment_ClickHouseClusters) GetProfiles() []*AWSEnvSpecFragm
 	}
 	return t.Profiles
 }
-func (t *AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*AWSEnvSpecFragment_ClickHouseClusters_Quotas {
+func (t *AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
 	if t == nil {
 		t = &AWSEnvSpecFragment_ClickHouseClusters{}
 	}
@@ -2352,6 +2352,101 @@ func (t *AzureEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
 		t = &AzureEnvSpecFragment_Datadog{}
 	}
 	return t.MetricsEnabled
+}
+
+type ClickHouseQuotaSpecFragment_Intervals struct {
+	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
+	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
+	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
+	FailedSequentialAuthentications *uint64  "json:\"failedSequentialAuthentications,omitempty\" graphql:\"failedSequentialAuthentications\""
+	Queries                         *uint64  "json:\"queries,omitempty\" graphql:\"queries\""
+	QueriesPerNormalizedHash        *uint64  "json:\"queriesPerNormalizedHash,omitempty\" graphql:\"queriesPerNormalizedHash\""
+	QueryInserts                    *uint64  "json:\"queryInserts,omitempty\" graphql:\"queryInserts\""
+	QuerySelects                    *uint64  "json:\"querySelects,omitempty\" graphql:\"querySelects\""
+	ReadBytes                       *uint64  "json:\"readBytes,omitempty\" graphql:\"readBytes\""
+	ReadRows                        *uint64  "json:\"readRows,omitempty\" graphql:\"readRows\""
+	ResultBytes                     *uint64  "json:\"resultBytes,omitempty\" graphql:\"resultBytes\""
+	ResultRows                      *uint64  "json:\"resultRows,omitempty\" graphql:\"resultRows\""
+	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
+}
+
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Duration
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Errors
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ExecutionTime
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.FailedSequentialAuthentications
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Queries
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueriesPerNormalizedHash
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueryInserts
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QuerySelects
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadBytes
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadRows
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultBytes
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultRows
+}
+func (t *ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
+	if t == nil {
+		t = &ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.WrittenBytes
 }
 
 type GCPEnvSpecFragment_LoadBalancers_Public struct {
@@ -3834,7 +3929,7 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Profiles) G
 	return t.Settings
 }
 
-type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals struct {
+type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
 	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
 	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
 	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
@@ -3850,122 +3945,83 @@ type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Interval
 	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
 }
 
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetDuration() uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Duration
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetErrors() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Errors
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetExecutionTime() *float64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ExecutionTime
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetFailedSequentialAuthentications() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.FailedSequentialAuthentications
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueries() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Queries
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueriesPerNormalizedHash
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueryInserts() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueryInserts
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQuerySelects() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QuerySelects
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadBytes() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadBytes
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadRows() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadRows
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultBytes() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultBytes
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultRows() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultRows
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetWrittenBytes() *uint64 {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
 	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.WrittenBytes
-}
-
-type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas struct {
-	Intervals      []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals "json:\"intervals\" graphql:\"intervals\""
-	Ipv4PrefixBits *int64                                                                          "json:\"ipv4PrefixBits,omitempty\" graphql:\"ipv4PrefixBits\""
-	Ipv6PrefixBits *int64                                                                          "json:\"ipv6PrefixBits,omitempty\" graphql:\"ipv6PrefixBits\""
-	KeyedBy        ClickHouseQuotaKeyedBy                                                          "json:\"keyedBy\" graphql:\"keyedBy\""
-	Name           string                                                                          "json:\"name\" graphql:\"name\""
-}
-
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIntervals() []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals {
-	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Intervals
-}
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv4PrefixBits() *int64 {
-	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv4PrefixBits
-}
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv6PrefixBits() *int64 {
-	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv6PrefixBits
-}
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetKeyedBy() *ClickHouseQuotaKeyedBy {
-	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return &t.KeyedBy
-}
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetName() string {
-	if t == nil {
-		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Name
 }
 
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
@@ -3994,7 +4050,7 @@ type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
 	Keeper         string                                                                        "json:\"keeper\" graphql:\"keeper\""
 	Name           string                                                                        "json:\"name\" graphql:\"name\""
 	Profiles       []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
-	Quotas         []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas         "json:\"quotas\" graphql:\"quotas\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                "json:\"quotas\" graphql:\"quotas\""
 	Replicas       int64                                                                         "json:\"replicas\" graphql:\"replicas\""
 	ServerSettings []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
 	Shards         int64                                                                         "json:\"shards\" graphql:\"shards\""
@@ -4045,7 +4101,7 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetProfile
 	}
 	return t.Profiles
 }
-func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas {
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
 	if t == nil {
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
@@ -4967,7 +5023,7 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Pr
 	return t.Settings
 }
 
-type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals struct {
+type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
 	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
 	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
 	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
@@ -4983,122 +5039,83 @@ type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas
 	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
 }
 
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetDuration() uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Duration
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetErrors() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Errors
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetExecutionTime() *float64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ExecutionTime
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetFailedSequentialAuthentications() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.FailedSequentialAuthentications
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueries() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Queries
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueriesPerNormalizedHash
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueryInserts() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueryInserts
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQuerySelects() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QuerySelects
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadBytes() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadBytes
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadRows() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadRows
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultBytes() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultBytes
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultRows() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultRows
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetWrittenBytes() *uint64 {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
 	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.WrittenBytes
-}
-
-type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas struct {
-	Intervals      []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals "json:\"intervals\" graphql:\"intervals\""
-	Ipv4PrefixBits *int64                                                                                   "json:\"ipv4PrefixBits,omitempty\" graphql:\"ipv4PrefixBits\""
-	Ipv6PrefixBits *int64                                                                                   "json:\"ipv6PrefixBits,omitempty\" graphql:\"ipv6PrefixBits\""
-	KeyedBy        ClickHouseQuotaKeyedBy                                                                   "json:\"keyedBy\" graphql:\"keyedBy\""
-	Name           string                                                                                   "json:\"name\" graphql:\"name\""
-}
-
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIntervals() []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals {
-	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Intervals
-}
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv4PrefixBits() *int64 {
-	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv4PrefixBits
-}
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv6PrefixBits() *int64 {
-	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv6PrefixBits
-}
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetKeyedBy() *ClickHouseQuotaKeyedBy {
-	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return &t.KeyedBy
-}
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetName() string {
-	if t == nil {
-		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Name
 }
 
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
@@ -5127,7 +5144,7 @@ type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct
 	Keeper         string                                                                                 "json:\"keeper\" graphql:\"keeper\""
 	Name           string                                                                                 "json:\"name\" graphql:\"name\""
 	Profiles       []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
-	Quotas         []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas         "json:\"quotas\" graphql:\"quotas\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                         "json:\"quotas\" graphql:\"quotas\""
 	Replicas       int64                                                                                  "json:\"replicas\" graphql:\"replicas\""
 	ServerSettings []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
 	Shards         int64                                                                                  "json:\"shards\" graphql:\"shards\""
@@ -5178,7 +5195,7 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) G
 	}
 	return t.Profiles
 }
-func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas {
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
 	if t == nil {
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
@@ -5946,7 +5963,7 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Pr
 	return t.Settings
 }
 
-type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals struct {
+type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
 	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
 	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
 	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
@@ -5962,122 +5979,83 @@ type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas
 	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
 }
 
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetDuration() uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Duration
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetErrors() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Errors
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetExecutionTime() *float64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ExecutionTime
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetFailedSequentialAuthentications() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.FailedSequentialAuthentications
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueries() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.Queries
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueriesPerNormalizedHash
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQueryInserts() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QueryInserts
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetQuerySelects() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.QuerySelects
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadBytes() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadBytes
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetReadRows() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ReadRows
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultBytes() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultBytes
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetResultRows() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.ResultRows
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals) GetWrittenBytes() *uint64 {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
 	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals{}
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
 	}
 	return t.WrittenBytes
-}
-
-type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas struct {
-	Intervals      []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals "json:\"intervals\" graphql:\"intervals\""
-	Ipv4PrefixBits *int64                                                                                   "json:\"ipv4PrefixBits,omitempty\" graphql:\"ipv4PrefixBits\""
-	Ipv6PrefixBits *int64                                                                                   "json:\"ipv6PrefixBits,omitempty\" graphql:\"ipv6PrefixBits\""
-	KeyedBy        ClickHouseQuotaKeyedBy                                                                   "json:\"keyedBy\" graphql:\"keyedBy\""
-	Name           string                                                                                   "json:\"name\" graphql:\"name\""
-}
-
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIntervals() []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas_Intervals {
-	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Intervals
-}
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv4PrefixBits() *int64 {
-	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv4PrefixBits
-}
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetIpv6PrefixBits() *int64 {
-	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Ipv6PrefixBits
-}
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetKeyedBy() *ClickHouseQuotaKeyedBy {
-	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return &t.KeyedBy
-}
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas) GetName() string {
-	if t == nil {
-		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas{}
-	}
-	return t.Name
 }
 
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
@@ -6106,7 +6084,7 @@ type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct
 	Keeper         string                                                                                 "json:\"keeper\" graphql:\"keeper\""
 	Name           string                                                                                 "json:\"name\" graphql:\"name\""
 	Profiles       []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
-	Quotas         []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas         "json:\"quotas\" graphql:\"quotas\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                         "json:\"quotas\" graphql:\"quotas\""
 	Replicas       int64                                                                                  "json:\"replicas\" graphql:\"replicas\""
 	ServerSettings []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
 	Shards         int64                                                                                  "json:\"shards\" graphql:\"shards\""
@@ -6157,7 +6135,7 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) G
 	}
 	return t.Profiles
 }
-func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Quotas {
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
 	if t == nil {
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
@@ -12003,25 +11981,7 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			}
 		}
 		quotas {
-			name
-			keyedBy
-			ipv4PrefixBits
-			ipv6PrefixBits
-			intervals {
-				duration
-				queries
-				querySelects
-				queryInserts
-				errors
-				resultRows
-				resultBytes
-				readRows
-				readBytes
-				writtenBytes
-				executionTime
-				failedSequentialAuthentications
-				queriesPerNormalizedHash
-			}
+			... ClickHouseQuotaSpecFragment
 		}
 		serverSettings {
 			key
@@ -12039,6 +11999,27 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			iops
 			throughputInMiBps
 		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
 	}
 }
 `
@@ -12259,25 +12240,7 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			}
 		}
 		quotas {
-			name
-			keyedBy
-			ipv4PrefixBits
-			ipv6PrefixBits
-			intervals {
-				duration
-				queries
-				querySelects
-				queryInserts
-				errors
-				resultRows
-				resultBytes
-				readRows
-				readBytes
-				writtenBytes
-				executionTime
-				failedSequentialAuthentications
-				queriesPerNormalizedHash
-			}
+			... ClickHouseQuotaSpecFragment
 		}
 		serverSettings {
 			key
@@ -12295,6 +12258,27 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			iops
 			throughputInMiBps
 		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
 	}
 }
 `
@@ -12468,25 +12452,7 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			}
 		}
 		quotas {
-			name
-			keyedBy
-			ipv4PrefixBits
-			ipv6PrefixBits
-			intervals {
-				duration
-				queries
-				querySelects
-				queryInserts
-				errors
-				resultRows
-				resultBytes
-				readRows
-				readBytes
-				writtenBytes
-				executionTime
-				failedSequentialAuthentications
-				queriesPerNormalizedHash
-			}
+			... ClickHouseQuotaSpecFragment
 		}
 		serverSettings {
 			key
@@ -12504,6 +12470,27 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			iops
 			throughputInMiBps
 		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
 	}
 }
 `
