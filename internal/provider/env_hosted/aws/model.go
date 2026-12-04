@@ -105,15 +105,10 @@ type IcebergCatalogWatchModel struct {
 func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvHostedInput, sdk.UpdateAWSEnvHostedInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 
-	var zoneIDs []string
-	if !e.ZoneIDs.IsUnknown() && !e.ZoneIDs.IsNull() {
-		allDiags.Append(e.ZoneIDs.ElementsAs(ctx, &zoneIDs, false)...)
-	}
-
-	var customDomains []string
-	if !e.CustomDomains.IsUnknown() && !e.CustomDomains.IsNull() {
-		allDiags.Append(e.CustomDomains.ElementsAs(ctx, &customDomains, false)...)
-	}
+	zoneIDs, diags := hosted.OptionalListToSDK(ctx, e.ZoneIDs)
+	allDiags.Append(diags...)
+	customDomains, diags := hosted.OptionalListToSDK(ctx, e.CustomDomains)
+	allDiags.Append(diags...)
 
 	var endpoints []*sdk.AWSEnvHostedEndpointSpecInput
 	for _, endpoint := range e.Endpoints {
@@ -318,10 +313,8 @@ func nodeGroupsToSDK(ctx context.Context, nodeGroups []hosted.NodeGroupsModel) (
 			allDiags.Append(ng.Reservations.ElementsAs(ctx, &reservations, false)...)
 		}
 
-		var zoneIDs []string
-		if !ng.ZoneIDs.IsUnknown() && !ng.ZoneIDs.IsNull() {
-			allDiags.Append(ng.ZoneIDs.ElementsAs(ctx, &zoneIDs, false)...)
-		}
+		zoneIDs, diags := hosted.OptionalListToSDK(ctx, ng.ZoneIDs)
+		allDiags.Append(diags...)
 
 		sdkNodeGroups = append(sdkNodeGroups, &sdk.AWSEnvHostedNodeGroupSpecInput{
 			Name:            ng.Name.ValueStringPointer(),

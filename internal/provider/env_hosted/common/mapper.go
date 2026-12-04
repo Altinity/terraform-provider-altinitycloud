@@ -1,6 +1,8 @@
 package hosted_env
 
 import (
+	"context"
+
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -13,6 +15,16 @@ func OptionalListToModel(prior types.List, spec []string) (types.List, diag.Diag
 	}
 
 	return common.ListToModel(spec)
+}
+
+func OptionalListToSDK(ctx context.Context, list types.List) ([]string, diag.Diagnostics) {
+	if list.IsUnknown() || list.IsNull() {
+		return nil, nil
+	}
+
+	var out []string
+	diags := list.ElementsAs(ctx, &out, false)
+	return out, diags
 }
 
 // The API only guarantees uniqueness on name; fall back to node_type while the computed name is still unknown.

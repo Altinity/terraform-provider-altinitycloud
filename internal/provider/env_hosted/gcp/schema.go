@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -32,7 +31,7 @@ func (r *GCPEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"region":                      common.GetRegionAttribute(true, false, false, common.GCP_REGION_DESCRIPTION),
 			"cidr":                        getCIDRAttribute(),
 			"zones":                       hosted.GetZoneIDsAttribute(true, false, false, common.HOSTED_GCP_ZONES_DESCRIPTION),
-			"custom_domains":              getCustomDomainsAttribute(false, true, false),
+			"custom_domains":              hosted.GetCustomDomainsAttribute(false, true, false),
 			"load_balancers":              getLoadBalancersAttribute(false, true, true),
 			"node_groups":                 common.GetNodeGroupsAttribute(true, false, false, common.GCP_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows":         common.GetMaintenanceWindowAttribute(false, true, false),
@@ -65,7 +64,7 @@ func (d *GCPEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"region":                      common.GetRegionAttribute(false, false, true, common.GCP_REGION_DESCRIPTION),
 			"cidr":                        getCIDRAttribute(),
 			"zones":                       hosted.GetZoneIDsAttribute(false, false, true, common.HOSTED_GCP_ZONES_DESCRIPTION),
-			"custom_domains":              getCustomDomainsAttribute(false, false, true),
+			"custom_domains":              hosted.GetCustomDomainsAttribute(false, false, true),
 			"load_balancers":              getLoadBalancersAttribute(false, false, true),
 			"node_groups":                 common.GetNodeGroupsAttribute(false, false, true, common.GCP_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows":         common.GetMaintenanceWindowAttribute(false, false, true),
@@ -91,27 +90,6 @@ func getCIDRAttribute() rschema.StringAttribute {
 		Computed:            true,
 		MarkdownDescription: common.HOSTED_GCP_CIDR_DESCRIPTION,
 	}
-}
-
-func getCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
-	attribute := rschema.ListAttribute{
-		ElementType:         types.StringType,
-		Required:            required,
-		Optional:            optional,
-		Computed:            computed,
-		MarkdownDescription: common.CUSTOM_DOMAINS_DESCRIPTION,
-	}
-
-	if optional || required {
-		attribute.Validators = []validator.List{
-			listvalidator.SizeAtLeast(1),
-			listvalidator.ValueStringsAre(
-				stringvalidator.RegexMatches(common.DomainRegex, "invalid domain format"),
-			),
-		}
-	}
-
-	return attribute
 }
 
 func getLoadBalancersAttribute(required, optional, computed bool) rschema.SingleNestedAttribute {

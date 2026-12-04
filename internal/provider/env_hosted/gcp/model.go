@@ -61,9 +61,12 @@ type PrivateServiceConnectionModel struct {
 func (e GCPEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvHostedInput, sdk.UpdateGCPEnvHostedInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 
-	zones := listToSDK(ctx, e.Zones, &allDiags)
-	customDomains := listToSDK(ctx, e.CustomDomains, &allDiags)
-	privateServiceConsumers := listToSDK(ctx, e.PrivateServiceConsumers, &allDiags)
+	zones, diags := hosted.OptionalListToSDK(ctx, e.Zones)
+	allDiags.Append(diags...)
+	customDomains, diags := hosted.OptionalListToSDK(ctx, e.CustomDomains)
+	allDiags.Append(diags...)
+	privateServiceConsumers, diags := hosted.OptionalListToSDK(ctx, e.PrivateServiceConsumers)
+	allDiags.Append(diags...)
 
 	var privateServiceConnections []*sdk.GCPEnvHostedPrivateServiceConnectionSpecInput
 	for _, c := range e.PrivateServiceConnections {
@@ -171,16 +174,6 @@ func (model *GCPEnvHostedModel) applySpec(ctx context.Context, name string, spec
 	return allDiags
 }
 
-func listToSDK(ctx context.Context, list types.List, allDiags *diag.Diagnostics) []string {
-	if list.IsUnknown() || list.IsNull() {
-		return nil
-	}
-
-	var out []string
-	allDiags.Append(list.ElementsAs(ctx, &out, false)...)
-	return out
-}
-
 func loadBalancersToSDK(loadBalancers *LoadBalancersModel) *sdk.GCPEnvHostedLoadBalancersSpecInput {
 	if loadBalancers == nil {
 		return nil
@@ -215,10 +208,13 @@ func nodeGroupsToSDK(ctx context.Context, nodeGroups []common.NodeGroupsModel) (
 			allDiags.Append(ng.Reservations.ElementsAs(ctx, &reservations, false)...)
 		}
 
+		zones, diags := hosted.OptionalListToSDK(ctx, ng.Zones)
+		allDiags.Append(diags...)
+
 		sdkNodeGroups = append(sdkNodeGroups, &sdk.GCPEnvHostedNodeGroupSpecInput{
 			Name:            ng.Name.ValueStringPointer(),
 			NodeType:        ng.NodeType.ValueString(),
-			Zones:           listToSDK(ctx, ng.Zones, &allDiags),
+			Zones:           zones,
 			Reservations:    reservations,
 			CapacityPerZone: ng.CapacityPerZone.ValueInt64(),
 		})

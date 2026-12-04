@@ -35,7 +35,7 @@ func (r *AWSEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"zone_ids":            hosted.GetZoneIDsAttribute(true, false, false, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, true, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, true, false),
-			"custom_domains":      getCustomDomainsAttribute(false, true, false),
+			"custom_domains":      hosted.GetCustomDomainsAttribute(false, true, false),
 			"load_balancers":      getLoadBalancersAttribute(false, true, true),
 			"node_groups":         hosted.GetNodeGroupsAttribute(true, false, false, common.AWS_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows": common.GetMaintenanceWindowAttribute(false, true, false),
@@ -73,7 +73,7 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"zone_ids":            hosted.GetZoneIDsAttribute(false, false, true, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, false, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, false, true),
-			"custom_domains":      getCustomDomainsAttribute(false, false, true),
+			"custom_domains":      hosted.GetCustomDomainsAttribute(false, false, true),
 			"load_balancers":      getLoadBalancersAttribute(false, false, true),
 			"node_groups":         hosted.GetNodeGroupsAttribute(false, false, true, common.AWS_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows": common.GetMaintenanceWindowAttribute(false, false, true),
@@ -127,27 +127,6 @@ func getKmsKeyArnAttribute(required, optional, computed bool) rschema.StringAttr
 			modifiers.ImmutableString(),
 		},
 	}
-}
-
-func getCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
-	attribute := rschema.ListAttribute{
-		ElementType:         types.StringType,
-		Required:            required,
-		Optional:            optional,
-		Computed:            computed,
-		MarkdownDescription: common.CUSTOM_DOMAINS_DESCRIPTION,
-	}
-
-	if optional || required {
-		attribute.Validators = []validator.List{
-			listvalidator.SizeAtLeast(1),
-			listvalidator.ValueStringsAre(
-				stringvalidator.RegexMatches(common.DomainRegex, "invalid domain format"),
-			),
-		}
-	}
-
-	return attribute
 }
 
 func getLoadBalancersAttribute(required, optional, computed bool) rschema.SingleNestedAttribute {

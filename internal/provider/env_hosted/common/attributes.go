@@ -4,6 +4,7 @@ import (
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -63,6 +64,27 @@ func GetZoneIDsAttribute(required, optional, computed bool, description string) 
 	if optional || required {
 		attribute.Validators = []validator.List{
 			listvalidator.SizeAtLeast(2),
+		}
+	}
+
+	return attribute
+}
+
+func GetCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
+	attribute := rschema.ListAttribute{
+		ElementType:         types.StringType,
+		Required:            required,
+		Optional:            optional,
+		Computed:            computed,
+		MarkdownDescription: common.CUSTOM_DOMAINS_DESCRIPTION,
+	}
+
+	if optional || required {
+		attribute.Validators = []validator.List{
+			listvalidator.SizeAtLeast(1),
+			listvalidator.ValueStringsAre(
+				stringvalidator.RegexMatches(common.DomainRegex, "invalid domain format"),
+			),
 		}
 	}
 
