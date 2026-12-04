@@ -183,7 +183,7 @@ func TestApplySpec_ImportSurfacesRemoteConsumersAndDomains(t *testing.T) {
 	}
 }
 
-func TestApplySpec_RoundTripsPrivateServiceSettingsInConfigOrder(t *testing.T) {
+func TestApplySpec_RoundTripsPrivateServiceSettings(t *testing.T) {
 	model := minimalModel()
 	model.PrivateServiceConsumers = stringList("project2=5", "project1")
 	model.PrivateServiceConnections = []PrivateServiceConnectionModel{
@@ -205,8 +205,12 @@ func TestApplySpec_RoundTripsPrivateServiceSettingsInConfigOrder(t *testing.T) {
 	if got := firstString(t, model.PrivateServiceConsumers); got != "project2=5" {
 		t.Errorf("private_service_consumers[0] = %q, want project2=5", got)
 	}
-	if got := model.PrivateServiceConnections[0].Name.ValueString(); got != "b" {
-		t.Errorf("private_service_connections[0].name = %q, want b", got)
+	connections := map[string]string{}
+	for _, c := range model.PrivateServiceConnections {
+		connections[c.Name.ValueString()] = c.Target.ValueString()
+	}
+	if want := map[string]string{"a": "ta", "b": "tb"}; !reflect.DeepEqual(connections, want) {
+		t.Errorf("private_service_connections = %v, want %v", connections, want)
 	}
 }
 

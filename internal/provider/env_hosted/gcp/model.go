@@ -142,10 +142,6 @@ func (model *GCPEnvHostedModel) applySpec(ctx context.Context, name string, spec
 		func(m common.MaintenanceWindowModel) string { return m.Name.ValueString() },
 		func(s *sdk.GCPEnvHostedSpecFragment_MaintenanceWindows) string { return s.Name },
 	)
-	spec.PrivateServiceConnections = common.ReorderByKey(model.PrivateServiceConnections, spec.PrivateServiceConnections,
-		func(m PrivateServiceConnectionModel) string { return m.Name.ValueString() },
-		func(s *sdk.GCPEnvHostedSpecFragment_PrivateServiceConnections) string { return s.Name },
-	)
 
 	zones, diags := common.ReorderList(ctx, model.Zones, spec.Zones)
 	allDiags.Append(diags...)
