@@ -50,6 +50,7 @@ func (d *K8SEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		return
 	}
 
+	data.MetricsEndpoint, data.Datadog = common.DataSourceBlocks()
 	diags = data.toModel(apiResp.K8sEnv.Name, apiResp.K8sEnv.SpecRevision, *apiResp.K8sEnv.Spec)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -57,8 +58,8 @@ func (d *K8SEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	}
 	data.CustomDomain, data.CustomDomains, diags = common.DataSourceCustomDomainsToModel(apiResp.K8sEnv.Spec.CustomDomain, apiResp.K8sEnv.Spec.CustomDomains)
 	resp.Diagnostics.Append(diags...)
-	data.StorageClasses = dataSourceStorageClassesToModel(apiResp.K8sEnv.Spec.StorageClasses)
 	data.Id = data.Name
+	common.EmptyNilSlices(&data)
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)

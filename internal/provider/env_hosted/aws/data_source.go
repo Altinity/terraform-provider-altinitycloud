@@ -49,6 +49,7 @@ func (d *AWSEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 		return
 	}
 
+	data.MetricsEndpoint, data.Datadog = common.DataSourceBlocks()
 	resp.Diagnostics.Append(data.applySpec(ctx, apiResp.AWSEnvHosted.Name, apiResp.AWSEnvHosted.Spec, apiResp.AWSEnvHosted.SpecRevision)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -59,6 +60,7 @@ func (d *AWSEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 	resp.Diagnostics.Append(diags...)
 	data.CustomDomains = customDomains
 	data.Id = data.Name
+	common.EmptyNilSlices(&data)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

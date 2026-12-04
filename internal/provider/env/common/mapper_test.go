@@ -602,3 +602,31 @@ func assertDays(t *testing.T, index int, expected []string, got []types.String) 
 		}
 	}
 }
+
+func TestEmptyNilSlices(t *testing.T) {
+	type nested struct {
+		Ranges []types.String
+		List   types.List
+	}
+	type model struct {
+		Windows []MaintenanceWindowModel
+		Kept    []types.String
+		Block   *nested
+		Absent  *nested
+		Items   []nested
+	}
+
+	m := model{
+		Kept:  []types.String{types.StringValue("a")},
+		Block: &nested{List: types.ListNull(types.StringType)},
+		Items: []nested{{}},
+	}
+	EmptyNilSlices(&m)
+
+	if m.Windows == nil || m.Block.Ranges == nil || m.Items[0].Ranges == nil {
+		t.Errorf("nil slices not emptied: %+v", m)
+	}
+	if len(m.Kept) != 1 || m.Absent != nil || !m.Block.List.IsNull() {
+		t.Errorf("populated slice, nil block or framework value changed: %+v", m)
+	}
+}
