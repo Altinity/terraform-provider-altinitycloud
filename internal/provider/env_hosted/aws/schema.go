@@ -31,7 +31,7 @@ func (r *AWSEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"id":                  common.IDAttribute,
 			"name":                common.NameAttribute,
 			"region":              common.GetRegionAttribute(true, false, false, common.AWS_REGION_DESCRIPTION),
-			"cidr":                getCIDRAttribute(),
+			"cidr":                hosted.GetCIDRAttribute(common.HOSTED_AWS_CIDR_DESCRIPTION),
 			"zone_ids":            hosted.GetZoneIDsAttribute(true, false, false, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, true, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, true, false),
@@ -69,7 +69,7 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"id":                  common.IDAttribute,
 			"name":                common.NameAttribute,
 			"region":              common.GetRegionAttribute(false, false, true, common.AWS_REGION_DESCRIPTION),
-			"cidr":                getCIDRAttribute(),
+			"cidr":                hosted.GetCIDRAttribute(common.HOSTED_AWS_CIDR_DESCRIPTION),
 			"zone_ids":            hosted.GetZoneIDsAttribute(false, false, true, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, false, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, false, true),
@@ -94,14 +94,6 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, false, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, false, true),
 		},
-	}
-}
-
-// The API assigns the VPC CIDR; there is no create/update input for it.
-func getCIDRAttribute() rschema.StringAttribute {
-	return rschema.StringAttribute{
-		Computed:            true,
-		MarkdownDescription: common.HOSTED_AWS_CIDR_DESCRIPTION,
 	}
 }
 

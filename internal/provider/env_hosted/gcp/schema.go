@@ -29,7 +29,7 @@ func (r *GCPEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"id":                          common.IDAttribute,
 			"name":                        common.NameAttribute,
 			"region":                      common.GetRegionAttribute(true, false, false, common.GCP_REGION_DESCRIPTION),
-			"cidr":                        getCIDRAttribute(),
+			"cidr":                        hosted.GetCIDRAttribute(common.HOSTED_GCP_CIDR_DESCRIPTION),
 			"zones":                       hosted.GetZoneIDsAttribute(true, false, false, common.HOSTED_GCP_ZONES_DESCRIPTION),
 			"custom_domains":              hosted.GetCustomDomainsAttribute(false, true, false),
 			"load_balancers":              getLoadBalancersAttribute(false, true, true),
@@ -62,7 +62,7 @@ func (d *GCPEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"id":                          common.IDAttribute,
 			"name":                        common.NameAttribute,
 			"region":                      common.GetRegionAttribute(false, false, true, common.GCP_REGION_DESCRIPTION),
-			"cidr":                        getCIDRAttribute(),
+			"cidr":                        hosted.GetCIDRAttribute(common.HOSTED_GCP_CIDR_DESCRIPTION),
 			"zones":                       hosted.GetZoneIDsAttribute(false, false, true, common.HOSTED_GCP_ZONES_DESCRIPTION),
 			"custom_domains":              hosted.GetCustomDomainsAttribute(false, false, true),
 			"load_balancers":              getLoadBalancersAttribute(false, false, true),
@@ -81,14 +81,6 @@ func (d *GCPEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, false, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, false, true),
 		},
-	}
-}
-
-// The API assigns the network CIDR; there is no create/update input for it.
-func getCIDRAttribute() rschema.StringAttribute {
-	return rschema.StringAttribute{
-		Computed:            true,
-		MarkdownDescription: common.HOSTED_GCP_CIDR_DESCRIPTION,
 	}
 }
 

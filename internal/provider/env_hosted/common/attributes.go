@@ -70,6 +70,14 @@ func GetZoneIDsAttribute(required, optional, computed bool, description string) 
 	return attribute
 }
 
+// The API assigns the network CIDR; there is no create/update input for it.
+func GetCIDRAttribute(description string) rschema.StringAttribute {
+	return rschema.StringAttribute{
+		Computed:            true,
+		MarkdownDescription: description,
+	}
+}
+
 func GetCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
 	attribute := rschema.ListAttribute{
 		ElementType:         types.StringType,
