@@ -128,7 +128,7 @@ const AWS_ZONES_DESCRIPTION = `Explicit list of AWS availability zones. At least
 		- ["us-east-1a", "us-east-1b"]
 		- ["sa-east-1c", "sa-east-1d"]
 `
-const AWS_LOAD_BALANCER_CROSS_ZONE_DESCRIPTION = "`true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `true`)."
+const AWS_LOAD_BALANCER_CROSS_ZONE_DESCRIPTION = "`true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `false`)."
 const AWS_LOAD_BALANCER_ENDPOINT_SERVICE_ALLOWED_PRINCIPALS_DESCRIPTION = `ARNs for AWS principals that are allowed to create VPC endpoints.
 
 		Examples:
