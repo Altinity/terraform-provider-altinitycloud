@@ -83,13 +83,13 @@ func GetCIDRAttribute(description string) rschema.StringAttribute {
 	}
 }
 
-func GetCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
+func GetCustomDomainsAttribute(required, optional, computed bool, description string) rschema.ListAttribute {
 	attribute := rschema.ListAttribute{
 		ElementType:         types.StringType,
 		Required:            required,
 		Optional:            optional,
 		Computed:            computed,
-		MarkdownDescription: common.CUSTOM_DOMAINS_DESCRIPTION,
+		MarkdownDescription: description,
 	}
 
 	if optional || required {

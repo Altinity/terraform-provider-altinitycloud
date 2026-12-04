@@ -55,6 +55,16 @@ Altinity-hosted GCP environment data source.
 
 		- `CNAME *.example.com. _.$env_name.altinity.cloud.`
 		- `CNAME *.foo.bar.com. _.$env_name.altinity.cloud.`
+
+		The domain itself can point to the public load balancer too:
+
+		- `CNAME <custom_domain>. _.$env_name.altinity.cloud.`
+
+		When Private Service Connect is used (`private_service_consumers`), also create these records for each custom domain:
+
+		- `CNAME _acme-challenge.psc.<custom_domain>. psc.$env_name.altinity.cloud.`
+		- `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.`
+		- `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.`
 - `datadog` (Attributes) Datadog agent configuration. (see [below for nested schema](#nestedatt--datadog))
 - `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
 - `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.

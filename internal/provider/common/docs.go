@@ -360,6 +360,17 @@ const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 req
 		- ["us-west1-a", "us-west1-b"]
 `
 const HOSTED_GCP_CIDR_DESCRIPTION = "Network CIDR block assigned to the environment."
+const HOSTED_GCP_CUSTOM_DOMAINS_DESCRIPTION = CUSTOM_DOMAINS_DESCRIPTION + `
+		The domain itself can point to the public load balancer too:
+
+		- ` + "`" + `CNAME <custom_domain>. _.$env_name.altinity.cloud.` + "`" + `
+
+		When Private Service Connect is used (` + "`" + `private_service_consumers` + "`" + `), also create these records for each custom domain:
+
+		- ` + "`" + `CNAME _acme-challenge.psc.<custom_domain>. psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+`
 const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
 const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
 const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."
