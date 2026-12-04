@@ -438,15 +438,6 @@ func storageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageCl
 	return modelStorageClasses
 }
 
-// Data sources have no omitted attribute to stay consistent with, so the API's empty list is exposed as-is.
-func dataSourceStorageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageClasses) []StorageClassModel {
-	if model := storageClassesToModel(storageClasses); model != nil {
-		return model
-	}
-
-	return []StorageClassModel{}
-}
-
 func logsToSDK(logs *LogsModel) *client.K8SEnvLogsSpecInput {
 	if logs == nil {
 		return nil

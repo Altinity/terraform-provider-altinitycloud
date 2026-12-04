@@ -49,6 +49,7 @@ func (d *GCPEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 		return
 	}
 
+	data.MetricsEndpoint, data.Datadog = common.DataSourceBlocks()
 	resp.Diagnostics.Append(data.applySpec(ctx, apiResp.GCPEnvHosted.Name, apiResp.GCPEnvHosted.Spec, apiResp.GCPEnvHosted.SpecRevision)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -62,6 +63,7 @@ func (d *GCPEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 	resp.Diagnostics.Append(diags...)
 	data.PrivateServiceConsumers = consumers
 	data.Id = data.Name
+	common.EmptyNilSlices(&data)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

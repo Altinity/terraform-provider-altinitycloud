@@ -50,6 +50,7 @@ func (d *GCPEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		return
 	}
 
+	data.MetricsEndpoint, data.Datadog = common.DataSourceBlocks()
 	diags = data.toModel(*apiResp.GCPEnv)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -58,6 +59,7 @@ func (d *GCPEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	data.CustomDomain, data.CustomDomains, diags = common.DataSourceCustomDomainsToModel(apiResp.GCPEnv.Spec.CustomDomain, apiResp.GCPEnv.Spec.CustomDomains)
 	resp.Diagnostics.Append(diags...)
 	data.Id = data.Name
+	common.EmptyNilSlices(&data)
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
