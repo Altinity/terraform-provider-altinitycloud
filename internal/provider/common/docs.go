@@ -104,6 +104,7 @@ const FORCE_DESTROY_CLUSTERS_DESCRIPTION = "By default, the destroy operation wi
 const SKIP_PROVISIONING_ON_DESTROY_DESCRIPTION = "Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`)."
 const ALLOW_DELETE_WHILE_DISCONNECTED_DESCRIPTION = "Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`)."
 const STATUS_SPEC_REVISION_DESCRIPTION = "Spec revision"
+const STATUS_DATA_SOURCE_WAIT_DESCRIPTION = "When `wait_for_applied_spec_revision` is set, it polls the status until `applied_spec_revision` reaches that revision. Use this data source to wait until the environment is fully provisioned."
 const STATUS_APPLIED_SPEC_REVISION_DESCRIPTION = "Applied spec revision"
 const STATUS_WAIT_FOR_APPLIED_SPEC_REVISION_DESCRIPTION = "Use this attribute to wait for the environment to be fully provisioned. It will long pull environment status until it matches the applied spec revision."
 const STATUS_PENDING_DELETE_DESCRIPTION = "`true` indicates that environment is pending deletion"

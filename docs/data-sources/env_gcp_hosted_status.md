@@ -2,13 +2,13 @@
 page_title: "altinitycloud_env_gcp_hosted_status Data Source - terraform-provider-altinitycloud"
 subcategory: ""
 description: |-
-  Altinity-hosted GCP environment status data source. It will long pool the status until matching_spec is true. Use this data source to wait for the environment is fully provisioned.
+  Altinity-hosted GCP environment status data source. When wait_for_applied_spec_revision is set, it polls the status until applied_spec_revision reaches that revision. Use this data source to wait until the environment is fully provisioned.
   ~> Note: Altinity-hosted environments are disabled by default. Contact Altinity support to have them enabled for your account.
 ---
 
 # altinitycloud_env_gcp_hosted_status (Data Source)
 
-Altinity-hosted GCP environment status data source. It will long pool the status until `matching_spec` is `true`. Use this data source to wait for the environment is fully provisioned.
+Altinity-hosted GCP environment status data source. When `wait_for_applied_spec_revision` is set, it polls the status until `applied_spec_revision` reaches that revision. Use this data source to wait until the environment is fully provisioned.
 
 ~> **Note:** Altinity-hosted environments are disabled by default. Contact Altinity support to have them enabled for your account.
 
