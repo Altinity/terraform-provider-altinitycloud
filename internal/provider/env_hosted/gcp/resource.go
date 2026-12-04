@@ -7,9 +7,7 @@ import (
 	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
@@ -31,19 +29,7 @@ func (r *GCPEnvHostedResource) Metadata(ctx context.Context, req resource.Metada
 }
 
 func (r *GCPEnvHostedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	// Read only datadog: a full Config.Get panics on unknown nested struct-pointer attrs.
-	var datadogObj types.Object
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("datadog"), &datadogObj)...)
-	if resp.Diagnostics.HasError() || datadogObj.IsNull() || datadogObj.IsUnknown() {
-		return
-	}
-
-	var datadog *common.DatadogModel
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("datadog"), &datadog)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(common.ValidateDatadog(datadog)...)
+	resp.Diagnostics.Append(common.ValidateDatadogConfig(ctx, req.Config)...)
 }
 
 func (r *GCPEnvHostedResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

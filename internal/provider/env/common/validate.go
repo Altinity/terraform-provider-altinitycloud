@@ -1,9 +1,33 @@
 package env
 
 import (
+	"context"
+
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
+
+// Reads only datadog: a full Config.Get panics on unknown nested struct-pointer attrs.
+func ValidateDatadogConfig(ctx context.Context, config tfsdk.Config) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	var datadogObj types.Object
+	diags.Append(config.GetAttribute(ctx, path.Root("datadog"), &datadogObj)...)
+	if diags.HasError() || datadogObj.IsNull() || datadogObj.IsUnknown() {
+		return diags
+	}
+
+	var datadog *DatadogModel
+	diags.Append(config.GetAttribute(ctx, path.Root("datadog"), &datadog)...)
+	if diags.HasError() {
+		return diags
+	}
+
+	diags.Append(ValidateDatadog(datadog)...)
+	return diags
+}
 
 // ValidateDatadog enforces that enc_api_key is provided when the Datadog agent
 // is enabled. Unknown values are skipped: enc_api_key commonly references a
