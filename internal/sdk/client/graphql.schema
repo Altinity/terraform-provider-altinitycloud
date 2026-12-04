@@ -323,7 +323,7 @@ type AWSEnvNodeGroupSpec {
   """
   capacityPerZone: Int!
   """
-  Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+  Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
   """
   reservations: [NodeReservation!]!
 }
@@ -611,6 +611,8 @@ type AWSEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AWSEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: AWSEnvClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -666,6 +668,8 @@ input AWSEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AWSEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: AWSEnvClickHouseBackupSpecInput
 }
 
 input AWSEnvClickHouseClustersPatchInput {
@@ -729,6 +733,28 @@ input AWSEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [AWSEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AWSEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: AWSEnvClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type AWSEnvClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input AWSEnvClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input AWSEnvClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type AWSEnvClickHouseClusterDiskSpec {
@@ -1599,7 +1625,7 @@ type CreateAWSEnvResult {
 }
 extend type Mutation {
   """
-  Marks AWS environment for removal (if exists; noop otherwise).
+  Marks AWS environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned AWS resources.
@@ -1741,11 +1767,6 @@ type AWSEnvHostedSpec {
   Public load balancer (if used):
   - example.com.                        → _.$env_name.altinity.cloud.
   - *.example.com.                      → _.$env_name.altinity.cloud.
-
-  Internal load balancer (if used):
-  - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-  - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-  - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
 
   VPC endpoint (if used):
   - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
@@ -1893,7 +1914,7 @@ type AWSEnvHostedNodeGroupSpec {
   """
   capacityPerZone: Int!
   """
-  Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+  Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
   """
   reservations: [NodeReservation!]!
 }
@@ -2085,6 +2106,8 @@ type AWSEnvHostedClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: AWSEnvHostedClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -2140,6 +2163,8 @@ input AWSEnvHostedClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: AWSEnvHostedClickHouseBackupSpecInput
 }
 
 input AWSEnvHostedClickHouseClustersPatchInput {
@@ -2203,6 +2228,28 @@ input AWSEnvHostedClickHouseClusterUpdateSpecInput {
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AWSEnvHostedClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: AWSEnvHostedClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type AWSEnvHostedClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input AWSEnvHostedClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input AWSEnvHostedClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type AWSEnvHostedClickHouseClusterDiskSpec {
@@ -2700,11 +2747,6 @@ input CreateAWSEnvHostedSpecInput {
   - example.com.                        → _.$env_name.altinity.cloud.
   - *.example.com.                      → _.$env_name.altinity.cloud.
 
-  Internal load balancer (if used):
-  - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-  - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-  - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
-
   VPC endpoint (if used):
   - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
   - vpce.example.com.                   → _.vpce.$env_name.altinity.cloud.
@@ -2958,7 +3000,7 @@ type CreateAWSEnvHostedResult {
 }
 extend type Mutation {
   """
-  Marks Altinity-hosted AWS environment for removal (if exists; noop otherwise).
+  Marks Altinity-hosted AWS environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned AWS resources.
@@ -3252,11 +3294,6 @@ input AWSEnvHostedUpdateSpecInput {
   Public load balancer (if used):
   - example.com.                        → _.$env_name.altinity.cloud.
   - *.example.com.                      → _.$env_name.altinity.cloud.
-
-  Internal load balancer (if used):
-  - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-  - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-  - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
 
   VPC endpoint (if used):
   - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
@@ -3763,7 +3800,7 @@ type AzureEnvNodeGroupSpec {
   """
   capacityPerZone: Int!
   """
-  Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+  Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
   """
   reservations: [NodeReservation!]!
 }
@@ -3886,6 +3923,8 @@ type AzureEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [AzureEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: AzureEnvClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -3941,6 +3980,8 @@ input AzureEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [AzureEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: AzureEnvClickHouseBackupSpecInput
 }
 
 input AzureEnvClickHouseClustersPatchInput {
@@ -4004,6 +4045,28 @@ input AzureEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [AzureEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: AzureEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: AzureEnvClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type AzureEnvClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input AzureEnvClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input AzureEnvClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type AzureEnvClickHouseClusterDiskSpec {
@@ -4669,7 +4732,7 @@ type CreateAzureEnvResult {
 }
 extend type Mutation {
   """
-  Marks Azure environment for removal (if exists; noop otherwise).
+  Marks Azure environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned Azure resources.
@@ -5621,7 +5684,8 @@ type GCPEnvSpec {
   """
   peeringConnections: [GCPEnvPeeringConnectionSpec!]!
   """
-  List of project IDs + connection limits [projectID=connectionLimit] representing the network's private service consumers. Connection limits are optional, will be set to 1 if not specified.
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
 
   Example: ["project1", "project2=5"]
   """
@@ -5858,6 +5922,8 @@ type GCPEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [GCPEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: GCPEnvClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -5913,6 +5979,8 @@ input GCPEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [GCPEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: GCPEnvClickHouseBackupSpecInput
 }
 
 input GCPEnvClickHouseClustersPatchInput {
@@ -5976,6 +6044,28 @@ input GCPEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [GCPEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: GCPEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: GCPEnvClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type GCPEnvClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input GCPEnvClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input GCPEnvClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type GCPEnvClickHouseClusterDiskSpec {
@@ -6489,7 +6579,8 @@ input CreateGCPEnvSpecInput {
   """
   peeringConnections: [GCPEnvPeeringConnectionSpecInput!]
   """
-  List of project IDs + connection limits [projectID=connectionLimit] representing the network's private service consumers. Connection limits are optional, will be set to 1 if not specified.
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
 
   Example: ["project1", "project2=5"]
   """
@@ -6656,7 +6747,7 @@ type CreateGCPEnvResult {
 }
 extend type Mutation {
   """
-  Marks GCP environment for removal (if exists; noop otherwise).
+  Marks GCP environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned GCP resources.
@@ -6695,6 +6786,1230 @@ type DeleteGCPEnvResult {
   """
   mutationId: ID!
   pendingMFA: Boolean!
+}
+extend type Query {
+  """
+  List Altinity-hosted GCP environments.
+  """
+  gcpEnvsHosted(filter: GCPEnvHostedFilter): [GCPEnvHosted!]!
+  """
+  Look up Altinity-hosted GCP environment.
+  This query returns null when the environment is not found.
+  """
+  gcpEnvHosted(name: String!): GCPEnvHosted
+}
+
+"""
+GCP environments query filter.
+"""
+input GCPEnvHostedFilter {
+  """
+  Names of the environments to return.
+  Names that don't match any of the existing environments are ignored.
+  """
+  names: [String!]
+}
+
+"""
+GCP environment.
+"""
+type GCPEnvHosted {
+  """
+  A globally-unique environment identifier.
+  """
+  name: String!
+  """
+  Environment spec.
+  """
+  spec: GCPEnvHostedSpec!
+  """
+  Spec revision (monotonically-increasing).
+  """
+  specRevision: Int!
+  """
+  Environment status.
+  """
+  status: GCPEnvHostedStatus!
+}
+
+"""
+GCP environment configuration.
+"""
+type GCPEnvHostedSpec {
+  """
+  Network CIDR block.
+
+  Immutable.
+  """
+  cidr: String!
+  """
+  GCP region (https://cloud.google.com/about/locations).
+
+  Example: "us-west1".
+
+  Immutable.
+  """
+  region: String!
+  """
+  Explicit list of GCP zones.
+  At least 2 required.
+
+  Example: ["us-west1-a", "us-west1-b"]
+  """
+  zones: [String!]!
+  """
+  Load balancers configuration.
+  """
+  loadBalancers: GCPEnvHostedLoadBalancersSpec!
+  """
+  List of node groups.
+  At least one required.
+  """
+  nodeGroups: [GCPEnvHostedNodeGroupSpec!]!
+  """
+  List of maintenance windows during which automatic maintenance is permitted.
+  By default updates are applied as soon as they are available.
+  """
+  maintenanceWindows: [MaintenanceWindowSpec!]!
+  """
+  Custom domains for TLS certificates.
+
+  Order is preserved.
+
+  Examples:
+  - ["example.com"]
+  - ["example.com", "foo.bar.com"]
+
+  Before specifying custom domains, create the following DNS CNAME records
+  (replace example.com with your domain):
+
+  Required:
+  - _acme-challenge.example.com. → $env_name.altinity.cloud.
+
+  Public load balancer (if used):
+  - example.com.                        → _.$env_name.altinity.cloud.
+  - *.example.com.                      → _.$env_name.altinity.cloud.
+
+  PSC (if used):
+  - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+  - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+  - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+  """
+  customDomains: [String!]!
+  """
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
+
+  Example: ["project1", "project2=5"]
+  """
+  privateServiceConsumers: [String!]!
+  """
+  List of private service connections.
+  """
+  privateServiceConnections: [GCPEnvHostedPrivateServiceConnectionSpec!]!
+  """
+  Metrics endpoint configuration.
+  """
+  metricsEndpoint: MetricsEndpointSpec!
+  """
+  Datadog agent configuration.
+  """
+  datadog: DatadogSpec!
+  """
+  ClickHouse clusters.
+  """
+  clickHouseClusters: [GCPEnvHostedClickHouseClusterSpec!]!
+  """
+  ClickHouse Keepers.
+  """
+  clickHouseKeepers: [GCPEnvHostedClickHouseKeeperSpec!]!
+  """
+  MFA destructive operations.
+  True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+  """
+  mfa: Boolean!
+}
+
+"""
+GCP environment load balancers configuration.
+"""
+type GCPEnvHostedLoadBalancersSpec {
+  """
+  Public load balancer configuration.
+
+  Accessible via *.$env_name.altinity.cloud.
+  """
+  public: GCPEnvHostedLoadBalancerPublicSpec!
+}
+
+"""
+GCP environment public load balancer configuration.
+"""
+type GCPEnvHostedLoadBalancerPublicSpec {
+  """
+  True if load balancer is enabled,
+  false otherwise.
+  """
+  enabled: Boolean!
+  """
+  IP addresses/blocks to allow traffic from.
+
+  0.0.0.0/0 by default.
+  """
+  sourceIPRanges: [String!]!
+}
+
+"""
+GCP environment node group configuration.
+"""
+type GCPEnvHostedNodeGroupSpec {
+  """
+  Unique (among environment node groups) node group identifier.
+  """
+  name: String!
+  """
+  Machine type (https://cloud.google.com/compute/docs/machine-resource).
+
+  Example: "e2-standard-2"
+  """
+  nodeType: String!
+  """
+  GCP zones.
+  """
+  zones: [String!]!
+  """
+  Maximum number of instances per zone.
+  """
+  capacityPerZone: Int!
+  """
+  Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
+  """
+  reservations: [NodeReservation!]!
+}
+
+"""
+GCP environment Private Service connection configuration.
+"""
+type GCPEnvHostedPrivateServiceConnectionSpec {
+  """
+  Name of the private service connection.
+  Each such connection gets assigned $this_name.$env_name.altinity.cloud DNS record.
+  """
+  name: String!
+  """
+  GCP service attachment resource name.
+
+  Example: "projects/my-service-project/regions/us-central1/serviceAttachments/my-service"
+  """
+  target: String!
+}
+
+"""
+GCP environment status.
+"""
+type GCPEnvHostedStatus {
+  """
+  Applied spec revision (monotonically-increasing).
+  """
+  appliedSpecRevision: Int!
+  """
+  Private Service Connect (PSC) service attachment URI
+  (requires at least one spec.privateServiceConsumers to be enabled).
+  """
+  privateServiceAttachmentURI: String!
+  """
+  Status of ClickHouse clusters.
+  """
+  clickHouseClusters: [GCPEnvHostedClickHouseClusterStatus!]!
+  """
+  True indicates that environment is pending deletion.
+  """
+  pendingDelete: Boolean!
+  """
+  Status errors.
+  """
+  errors: [EnvStatusError!]!
+}
+
+type GCPEnvHostedClickHouseClusterStatus {
+  name: String!
+  endpoints: [GCPEnvHostedClickHouseEndpoint!]!
+}
+
+type GCPEnvHostedClickHouseEndpoint {
+  protocol: GCPEnvHostedClickHouseProtocol!
+  """Host, including port."""
+  host: String!
+  type: GCPEnvHostedClickHouseEndpointType
+}
+
+enum GCPEnvHostedClickHouseEndpointType {
+  PUBLIC
+  PSC
+}
+
+enum GCPEnvHostedClickHouseProtocol {
+  HTTPS
+  NATIVE_TLS
+  MYSQL
+}
+"""ClickHouse cluster configuration."""
+type GCPEnvHostedClickHouseClusterSpec {
+  """Cluster name."""
+  name: String!
+  """
+  Server image.
+  e.g. altinity/clickhouse-server:25.8.16.10002.altinitystable
+  """
+  image: String!
+  """GCP machine type used by the nodes."""
+  machineType: String!
+  """GCP zones used by the nodes."""
+  zones: [String!]!
+  """Number of shards."""
+  shards: Int!
+  """Number of replicas per shard."""
+  replicas: Int!
+  """Whether the cluster is stopped."""
+  stopped: Boolean!
+  """Main data volume."""
+  disk: GCPEnvHostedClickHouseClusterDiskSpec!
+  """
+  Extra data volumes added to the default ClickHouse storage policy.
+  Each replica receives one volume per entry.
+
+  By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+
+  A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+  other names are mounted at `/var/lib/clickhouse<name>`.
+  """
+  extraDisks: [GCPEnvHostedClickHouseNamedDiskSpec!]!
+  """Name of the Keeper this cluster coordinates through. Empty when no Keeper configured."""
+  keeper: String!
+  """ClickHouse users."""
+  users: [GCPEnvHostedClickHouseUserSpec!]!
+  """Settings profiles users can be assigned to."""
+  profiles: [GCPEnvHostedClickHouseProfileSpec!]!
+  """Resource usage quotas users can be assigned to."""
+  quotas: [ClickHouseQuotaSpec!]!
+  """Server configuration settings."""
+  serverSettings: [GCPEnvHostedClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: GCPEnvHostedClickHouseBackupSpec!
+}
+
+"""ClickHouse cluster."""
+input GCPEnvHostedClickHouseClusterSpecInput {
+  """
+  Cluster name.
+  Must be 2-15 characters long, containing only lowercase letters, numbers, and hyphens
+  (cannot start or end with a hyphen).
+  Immutable.
+  """
+  name: String!
+  """
+  Server image.
+  e.g. altinity/clickhouse-server:25.8.16.10002.altinitystable
+  """
+  image: String
+  """
+  GCP machine type.
+  Must match a node group with a `CLICKHOUSE` reservation.
+  """
+  machineType: String!
+  """
+  GCP zones.
+  Defaults to environment's zones.
+  Immutable.
+  """
+  zones: [String!]
+  """Number of shards."""
+  shards: Int
+  """Number of replicas per shard."""
+  replicas: Int
+  """Whether the cluster should be stopped."""
+  stopped: Boolean
+  """Name of the Keeper this cluster coordinates through."""
+  keeper: String
+  """Main data volume."""
+  disk: GCPEnvHostedClickHouseClusterDiskSpecInput!
+  """
+  Extra data volumes added to the default ClickHouse storage policy.
+  Each replica receives one volume per entry.
+
+  By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+
+  A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+  other names are mounted at `/var/lib/clickhouse<name>`.
+  """
+  extraDisks: [GCPEnvHostedClickHouseNamedDiskSpecInput!]
+  """ClickHouse users."""
+  users: [GCPEnvHostedClickHouseUserSpecInput!]
+  """Settings profiles users can be assigned to."""
+  profiles: [GCPEnvHostedClickHouseProfileSpecInput!]
+  """Resource usage quotas users can be assigned to."""
+  quotas: [ClickHouseQuotaSpecInput!]
+  """Server configuration settings."""
+  serverSettings: [GCPEnvHostedClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: GCPEnvHostedClickHouseBackupSpecInput
+}
+
+input GCPEnvHostedClickHouseClustersPatchInput {
+  """Clusters to add or replace."""
+  replace: [GCPEnvHostedClickHouseClusterSpecInput!]
+  """Updates to existing clusters (unspecified fields are kept untouched)."""
+  update: [GCPEnvHostedClickHouseClusterUpdateSpecInput!]
+  """Clusters to delete. Missing clusters are ignored."""
+  delete: [String!]
+}
+
+"""ClickHouse cluster update."""
+input GCPEnvHostedClickHouseClusterUpdateSpecInput {
+  """Cluster identifier."""
+  name: String!
+  """
+  Server image, tag included.
+  Altinity-hosted environments only accept `altinity/clickhouse-server` and `clickhouse/clickhouse-server` images.
+  """
+  image: String
+  """
+  GCP machine type.
+  Must match a node group with a `CLICKHOUSE` reservation.
+  """
+  machineType: String
+  """Number of shards."""
+  shards: Int
+  """Number of replicas per shard."""
+  replicas: Int
+  """Whether the cluster should be stopped."""
+  stopped: Boolean
+  """Name of the Keeper this cluster coordinates through."""
+  keeper: String
+  """Main data volume."""
+  disk: GCPEnvHostedClickHouseClusterDiskUpdateSpecInput
+  """
+  Extra data volumes added to the default ClickHouse storage policy.
+  Each replica receives one volume per entry.
+
+  By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+
+  A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+  other names are mounted at `/var/lib/clickhouse<name>`.
+  """
+  extraDisks: [GCPEnvHostedClickHouseNamedDiskSpecInput!]
+  """Partial extraDisks update."""
+  extraDisksPatch: GCPEnvHostedClickHouseNamedDisksPatchInput
+  """ClickHouse users."""
+  users: [GCPEnvHostedClickHouseUserSpecInput!]
+  """Partial users update."""
+  usersPatch: GCPEnvHostedClickHouseUsersPatchInput
+  """Settings profiles users can be assigned to."""
+  profiles: [GCPEnvHostedClickHouseProfileSpecInput!]
+  """Partial profiles update."""
+  profilesPatch: GCPEnvHostedClickHouseProfilesPatchInput
+  """Resource usage quotas users can be assigned to."""
+  quotas: [ClickHouseQuotaSpecInput!]
+  """Partial quotas update."""
+  quotasPatch: ClickHouseQuotaSpecsPatchInput
+  """Server configuration settings."""
+  serverSettings: [GCPEnvHostedClickHouseServerSettingSpecInput!]
+  """Partial serverSettings update."""
+  serverSettingsPatch: GCPEnvHostedClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: GCPEnvHostedClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type GCPEnvHostedClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input GCPEnvHostedClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input GCPEnvHostedClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
+}
+"""ClickHouse cluster data volume."""
+type GCPEnvHostedClickHouseClusterDiskSpec {
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse cluster data volume."""
+input GCPEnvHostedClickHouseClusterDiskSpecInput {
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse cluster data volume update."""
+input GCPEnvHostedClickHouseClusterDiskUpdateSpecInput {
+  """
+  Size in GiB.
+  The size of the volume cannot be decreased.
+  """
+  sizeInGiB: Int
+}
+
+"""ClickHouse Keeper data volume."""
+type GCPEnvHostedClickHouseKeeperDiskSpec {
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse Keeper data volume."""
+input GCPEnvHostedClickHouseKeeperDiskSpecInput {
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse Keeper data volume update."""
+input GCPEnvHostedClickHouseKeeperDiskUpdateSpecInput {
+  """
+  Size in GiB.
+  The size of the volume cannot be decreased.
+  """
+  sizeInGiB: Int
+}
+
+"""ClickHouse named data volume."""
+type GCPEnvHostedClickHouseNamedDiskSpec {
+  """Volume name."""
+  name: String!
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse named data volume."""
+input GCPEnvHostedClickHouseNamedDiskSpecInput {
+  """
+  Volume name.
+  Must start with `disk`; 16 characters max.
+  Immutable.
+  """
+  name: String!
+  """Size in GiB."""
+  sizeInGiB: Int!
+}
+
+"""ClickHouse named data volume patch."""
+input GCPEnvHostedClickHouseNamedDisksPatchInput {
+  """Volumes to add or replace."""
+  replace: [GCPEnvHostedClickHouseNamedDiskSpecInput!]
+  """Updates to existing volumes."""
+  update: [GCPEnvHostedClickHouseNamedDiskUpdateSpecInput!]
+  """Volumes to delete."""
+  delete: [String!]
+}
+
+"""ClickHouse named data volume update. Omitted fields retain their values."""
+input GCPEnvHostedClickHouseNamedDiskUpdateSpecInput {
+  """Volume name."""
+  name: String!
+  """
+  Size in GiB.
+  The size of the volume cannot be decreased.
+  """
+  sizeInGiB: Int
+}
+"""ClickHouse Keeper configuration."""
+type GCPEnvHostedClickHouseKeeperSpec {
+  """Keeper cluster name."""
+  name: String!
+  """GCP machine type the Keeper nodes run on."""
+  machineType: String!
+  """GCP zones the Keeper is spread across. Keeper replicas are distributed across these locations."""
+  zones: [String!]!
+  """Number of Keeper replicas."""
+  replicas: Int!
+  """Whether the Keeper is stopped."""
+  stopped: Boolean!
+  """Data volume."""
+  disk: GCPEnvHostedClickHouseKeeperDiskSpec!
+}
+
+"""ClickHouse Keeper configuration."""
+input GCPEnvHostedClickHouseKeeperSpecInput {
+  """
+  Keeper cluster name.
+  Must be 2-15 characters long, containing only lowercase letters, numbers, and hyphens
+  (cannot start or end with a hyphen).
+  Immutable.
+  """
+  name: String!
+  """
+  GCP machine type.
+  Must match a node group with a `ZOOKEEPER` reservation.
+  """
+  machineType: String!
+  """GCP zones. Defaults to all environment zones. Immutable."""
+  zones: [String!]
+  """Number of Keeper replicas. Defaults to 1. Set to 3 for high availability."""
+  replicas: Int
+  """Whether the Keeper should be stopped."""
+  stopped: Boolean
+  """Data volume."""
+  disk: GCPEnvHostedClickHouseKeeperDiskSpecInput!
+}
+
+input GCPEnvHostedClickHouseKeepersPatchInput {
+  """Keepers to add or replace."""
+  replace: [GCPEnvHostedClickHouseKeeperSpecInput!]
+  """Updates to existing keepers."""
+  update: [GCPEnvHostedClickHouseKeeperUpdateSpecInput!]
+  """Keepers to delete. Missing keepers are ignored."""
+  delete: [String!]
+}
+
+"""ClickHouse Keeper configuration update. Omitted fields retain their values."""
+input GCPEnvHostedClickHouseKeeperUpdateSpecInput {
+  """Keeper cluster name."""
+  name: String!
+  """
+  GCP machine type.
+  Must match a node group with a `ZOOKEEPER` reservation.
+  """
+  machineType: String
+  """Number of Keeper replicas. Cannot be decreased."""
+  replicas: Int
+  """Whether the Keeper should be stopped."""
+  stopped: Boolean
+  """Data volume."""
+  disk: GCPEnvHostedClickHouseKeeperDiskUpdateSpecInput
+}
+"""ClickHouse settings profile."""
+type GCPEnvHostedClickHouseProfileSpec {
+  """Profile name."""
+  name: String!
+  """Settings the profile carries."""
+  settings: [GCPEnvHostedClickHouseProfileSettingSpec!]!
+}
+
+"""ClickHouse settings profile."""
+input GCPEnvHostedClickHouseProfileSpecInput {
+  """Profile name."""
+  name: String!
+  """Settings the profile should carry."""
+  settings: [GCPEnvHostedClickHouseProfileSettingSpecInput!]
+}
+
+input GCPEnvHostedClickHouseProfilesPatchInput {
+  """Profiles to add or replace."""
+  replace: [GCPEnvHostedClickHouseProfileSpecInput!]
+  """Updates to existing profiles."""
+  update: [GCPEnvHostedClickHouseProfileUpdateSpecInput!]
+  """Profiles to delete. Missing profiles are ignored."""
+  delete: [String!]
+}
+
+"""ClickHouse settings profile update. Omitted fields retain their values."""
+input GCPEnvHostedClickHouseProfileUpdateSpecInput {
+  """Profile name."""
+  name: String!
+  """Settings the profile should carry."""
+  settings: [GCPEnvHostedClickHouseProfileSettingSpecInput!]
+  """Settings patch."""
+  settingsPatch: GCPEnvHostedClickHouseProfileSettingsPatchInput
+}
+
+"""A single ClickHouse setting."""
+type GCPEnvHostedClickHouseProfileSettingSpec {
+  """Setting name."""
+  key: String!
+  """Setting value."""
+  value: String!
+}
+
+"""A single ClickHouse setting."""
+input GCPEnvHostedClickHouseProfileSettingSpecInput {
+  """
+  Setting name.
+  https://clickhouse.com/docs/reference/settings/session-settings
+  """
+  key: String!
+  """Setting value."""
+  value: String
+}
+
+input GCPEnvHostedClickHouseProfileSettingsPatchInput {
+  """Settings to add or replace."""
+  replace: [GCPEnvHostedClickHouseProfileSettingSpecInput!]
+  """Settings to delete. Missing settings are ignored."""
+  delete: [String!]
+}
+"""
+ClickHouse server setting.
+"""
+type GCPEnvHostedClickHouseServerSettingSpec {
+  """Setting name."""
+  key: String!
+  """Setting value."""
+  value: String!
+}
+
+"""
+ClickHouse server setting.
+"""
+input GCPEnvHostedClickHouseServerSettingSpecInput {
+  """
+  Setting name.
+  https://clickhouse.com/docs/reference/settings/server-settings/settings
+  """
+  key: String!
+  """Setting value."""
+  value: String
+}
+
+input GCPEnvHostedClickHouseServerSettingsPatchInput {
+  """Settings to add or replace."""
+  replace: [GCPEnvHostedClickHouseServerSettingSpecInput!]
+  """Settings to delete. Missing settings are ignored."""
+  delete: [String!]
+}
+"""ClickHouse user."""
+type GCPEnvHostedClickHouseUserSpec {
+  """User name."""
+  name: String!
+  """Settings profile assigned to the user."""
+  profile: String!
+  """Quota assigned to the user."""
+  quota: String!
+  """Networks the user may connect from."""
+  networks: GCPEnvHostedClickHouseUserNetworksSpec!
+  """Whether the user can manage roles, users, and grants."""
+  accessManagement: Boolean!
+  """Whether the user can create and drop named collections."""
+  namedCollectionControl: Boolean!
+  """Whether the user can read secrets stored in named collections."""
+  showNamedCollectionsSecrets: Boolean!
+  """Databases the user is granted access to. All by default."""
+  databases: [GCPEnvHostedClickHouseUserDatabaseSpec!]!
+  """
+  User grants, e.g. "GRANT SHOW ON *.*".
+  This setting cannot be combined with
+  accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+  """
+  grants: [String!]!
+  """User password."""
+  password: GCPEnvHostedClickHouseUserPasswordSpec!
+}
+
+type GCPEnvHostedClickHouseUserNetworksSpec {
+  """
+  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
+  """
+  ips: [String!]!
+}
+
+input GCPEnvHostedClickHouseUserNetworksSpecInput {
+  """
+  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
+  """
+  ips: [String!]
+}
+
+type GCPEnvHostedClickHouseUserDatabaseSpec {
+  name: String!
+}
+
+input GCPEnvHostedClickHouseUserDatabaseSpecInput {
+  name: String!
+}
+
+type GCPEnvHostedClickHouseUserPasswordSpec {
+  """Password encoding."""
+  type: GCPEnvHostedClickHouseUserPasswordType!
+}
+
+input GCPEnvHostedClickHouseUserPasswordSpecInput {
+  """Password encoding."""
+  type: GCPEnvHostedClickHouseUserPasswordType!
+  """Password value encoded according to `type` and encrypted with the environment public key."""
+  encValue: Sensitive
+}
+
+"""Password encoding."""
+enum GCPEnvHostedClickHouseUserPasswordType {
+  """SHA-256 digest, hex encoded."""
+  SHA256_HEX
+  """
+  Double SHA-1 digest, hex encoded.
+  Use only when you need compatibility with legacy MySQL clients. Otherwise its use is discouraged.
+  """
+  DOUBLE_SHA1_HEX
+}
+
+"""ClickHouse user."""
+input GCPEnvHostedClickHouseUserSpecInput {
+  """User name."""
+  name: String!
+  """Settings profile assigned to the user."""
+  profile: String
+  """Quota assigned to the user."""
+  quota: String
+  """Networks the user may connect from."""
+  networks: GCPEnvHostedClickHouseUserNetworksSpecInput
+  """Whether the user can manage roles, users, and grants."""
+  accessManagement: Boolean
+  """Whether the user can create and drop named collections."""
+  namedCollectionControl: Boolean
+  """Whether the user can read secrets stored in named collections."""
+  showNamedCollectionsSecrets: Boolean
+  """Databases the user is granted access to. All by default."""
+  databases: [GCPEnvHostedClickHouseUserDatabaseSpecInput!]
+  """
+  User grants, e.g. "GRANT SHOW ON *.*".
+  This setting cannot be combined with
+  accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+  """
+  grants: [String!]
+  """Password."""
+  password: GCPEnvHostedClickHouseUserPasswordSpecInput!
+}
+
+input GCPEnvHostedClickHouseUsersPatchInput {
+  """Users to add or replace."""
+  replace: [GCPEnvHostedClickHouseUserSpecInput!]
+  """Updates to existing users."""
+  update: [GCPEnvHostedClickHouseUserUpdateSpecInput!]
+  """Users to delete. Missing users are ignored."""
+  delete: [String!]
+}
+
+"""ClickHouse user update. Omitted fields retain their values."""
+input GCPEnvHostedClickHouseUserUpdateSpecInput {
+  """User name, unique within the cluster."""
+  name: String!
+  """Settings profile assigned to the user."""
+  profile: String
+  """Quota assigned to the user."""
+  quota: String
+  """Networks the user may connect from."""
+  networks: GCPEnvHostedClickHouseUserNetworksSpecInput
+  """Whether the user can manage roles, users, and grants."""
+  accessManagement: Boolean
+  """Whether the user can create and drop named collections."""
+  namedCollectionControl: Boolean
+  """Whether the user can read secrets stored in named collections."""
+  showNamedCollectionsSecrets: Boolean
+  """Databases the user is granted access to. All by default."""
+  databases: [GCPEnvHostedClickHouseUserDatabaseSpecInput!]
+  """
+  User grants, e.g. "GRANT SHOW ON *.*".
+  This setting cannot be combined with
+  accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+  """
+  grants: [String!]
+  """Password."""
+  password: GCPEnvHostedClickHouseUserPasswordSpecInput
+}
+extend type Mutation {
+  """
+  Create Altinity-hosted GCP environment record.
+
+  Possible error codes:
+  - "CONFLICT" if environment name is already taken.
+  """
+  createGCPEnvHosted(input: CreateGCPEnvHostedInput!): CreateGCPEnvHostedResult!
+}
+
+"""
+GCP environment create request input.
+"""
+input CreateGCPEnvHostedInput {
+  """
+  A globally-unique environment identifier.
+
+  Immutable.
+  """
+  name: String!
+  """
+  Environment spec.
+  """
+  spec: CreateGCPEnvHostedSpecInput!
+}
+
+"""
+GCP environment configuration create request input.
+"""
+input CreateGCPEnvHostedSpecInput {
+  """
+  GCP region (https://cloud.google.com/about/locations).
+
+  Example: "us-west1".
+
+  Immutable.
+  """
+  region: String!
+  """
+  Number of GCP zones.
+  At least 2 required.
+
+  This field is optional if "zones" is specified.
+  """
+  numberOfZones: Int
+  """
+  Explicit list of GCP zones.
+  At least 2 required.
+
+  Example: ["us-west1-a", "us-west1-b"]
+
+  This field is optional if "numberOfZones" is specified.
+  """
+  zones: [String!]
+  """
+  Load balancers configuration.
+  """
+  loadBalancers: GCPEnvHostedLoadBalancersSpecInput
+  """
+  List of node groups.
+  At least one required.
+  """
+  nodeGroups: [GCPEnvHostedNodeGroupSpecInput!]!
+  """
+  List of maintenance windows during which automatic maintenance is permitted.
+  By default updates are applied as soon as they are available.
+  """
+  maintenanceWindows: [MaintenanceWindowSpecInput!]
+  """
+  Custom domains for TLS certificates.
+
+  Order is preserved.
+
+  Examples:
+  - ["example.com"]
+  - ["example.com", "foo.bar.com"]
+
+  Before specifying custom domains, create the following DNS CNAME records
+  (replace example.com with your domain):
+
+  Required:
+  - _acme-challenge.example.com. → $env_name.altinity.cloud.
+
+  Public load balancer (if used):
+  - example.com.                        → _.$env_name.altinity.cloud.
+  - *.example.com.                      → _.$env_name.altinity.cloud.
+
+  PSC (if used):
+  - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+  - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+  - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+  """
+  customDomains: [String!]
+  """
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
+
+  Example: ["project1", "project2=5"]
+  """
+  privateServiceConsumers: [String!]
+  """
+  List of private service connections.
+  """
+  privateServiceConnections: [GCPEnvHostedPrivateServiceConnectionSpecInput!]
+  """
+  Metrics endpoint configuration.
+  """
+  metricsEndpoint: MetricsEndpointSpecInput
+  """
+  Datadog monitoring agent configuration.
+  """
+  datadog: DatadogSpecInput
+  """
+  ClickHouse clusters to create.
+  """
+  clickHouseClusters: [GCPEnvHostedClickHouseClusterSpecInput!]
+  """
+  ClickHouse Keepers to create.
+  """
+  clickHouseKeepers: [GCPEnvHostedClickHouseKeeperSpecInput!]
+  """
+  MFA destructive operations.
+  True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+  """
+  mfa: Boolean
+}
+
+"""
+GCP environment load balancers configuration input.
+"""
+input GCPEnvHostedLoadBalancersSpecInput {
+  """
+  Public load balancer configuration.
+
+  Accessible via *.$env_name.altinity.cloud.
+  """
+  public: GCPEnvHostedLoadBalancerPublicSpecInput
+}
+
+"""
+GCP environment public load balancer configuration input.
+"""
+input GCPEnvHostedLoadBalancerPublicSpecInput {
+  """
+  True if load balancer is enabled,
+  false otherwise.
+
+  False by default.
+  """
+  enabled: Boolean
+  """
+  IP addresses/blocks to allow traffic from.
+
+  0.0.0.0/0 by default.
+  """
+  sourceIPRanges: [String!]
+}
+
+"""
+GCP environment node group configuration input.
+"""
+input GCPEnvHostedNodeGroupSpecInput {
+  """
+  Unique (among environment node groups) node group identifier.
+
+  Defaults to $nodeType.
+  """
+  name: String
+  """
+  Machine type (https://cloud.google.com/compute/docs/machine-resource).
+
+  Example: "e2-standard-2"
+  """
+  nodeType: String!
+  """
+  GCP zones.
+
+  Defaults to environment zones.
+  """
+  zones: [String!]
+  """
+  Maximum number of instances per zone.
+  """
+  capacityPerZone: Int!
+  """
+  Types of workloads this group is reserved for.
+  Defaults to all.
+  """
+  reservations: [NodeReservation!]
+}
+
+"""
+GCP environment private service connection configuration input.
+"""
+input GCPEnvHostedPrivateServiceConnectionSpecInput {
+  """
+  Name of the private service connection.
+  Each such connection gets assigned $this_name.$env_name.altinity.cloud DNS record.
+  """
+  name: String!
+  """
+  GCP service attachment resource name.
+
+  Example: "projects/my-service-project/regions/us-central1/serviceAttachments/my-service"
+  """
+  target: String!
+}
+
+"""
+GCP environment create request result.
+"""
+type CreateGCPEnvHostedResult {
+  """
+  Mutation unique identifier.
+  """
+  mutationId: ID!
+  """
+  GCP environment active configuration.
+  """
+  spec: GCPEnvHostedSpec!
+  """
+  Spec revision (monotonically-increasing).
+  """
+  specRevision: Int!
+}
+extend type Mutation {
+  """
+  Marks Altinity-hosted GCP environment for removal (if exists; returns NOT_FOUND otherwise).
+
+  This triggers env deprovisioning which deletes all the data (except for backups),
+  as well as all provisioned GCP resources.
+  """
+  deleteGCPEnvHosted(input: DeleteGCPEnvHostedInput!): DeleteGCPEnvHostedResult!
+}
+
+"""
+GCP environment delete request input.
+"""
+input DeleteGCPEnvHostedInput {
+  """
+  The name of GCP environment to delete.
+  """
+  name: String!
+  """
+  By default, delete mutation does not delete the env but rather marks it to be
+  removed once it's deprovisioned (which may take some time).
+  Set "force" to true to skip deprovisioning.
+  """
+  force: Boolean = false
+  """
+  By default, the delete operation will not delete any provisioned clusters and
+  the deletion will fail until the clusters get removed.
+  Set "forceDestroyClusters" to true remove all provisioned clusters as part of the environment deletion process.
+  """
+  forceDestroyClusters: Boolean = false
+}
+
+"""
+GCP environment delete request result.
+"""
+type DeleteGCPEnvHostedResult {
+  """
+  Mutation unique identifier.
+  """
+  mutationId: ID!
+  pendingMFA: Boolean!
+}
+extend type Mutation {
+  """
+  Update Altinity-hosted GCP environment record.
+  """
+  updateGCPEnvHosted(input: UpdateGCPEnvHostedInput!): UpdateGCPEnvHostedResult!
+}
+
+"""
+GCP environment update request input.
+"""
+input UpdateGCPEnvHostedInput {
+  """
+  Environment name.
+  """
+  name: String!
+  """
+  Environment spec.
+  """
+  spec: UpdateGCPEnvHostedSpecInput!
+  """
+  Environment spec update strategy.
+  MERGE by default.
+  """
+  updateStrategy: UpdateStrategy
+}
+
+"""
+GCP environment configuration update request input.
+"""
+input UpdateGCPEnvHostedSpecInput {
+  """
+  Number of GCP zones.
+  At least 2 required (if specified).
+  """
+  numberOfZones: Int
+  """
+  Explicit list of GCP zones.
+  At least 2 required (if specified).
+
+  Example: ["us-west1-a", "us-west1-b"]
+  """
+  zones: [String!]
+  """
+  Load balancers configuration.
+  """
+  loadBalancers: GCPEnvHostedLoadBalancersSpecInput
+  """
+  List of node groups.
+  At least one required.
+  """
+  nodeGroups: [GCPEnvHostedNodeGroupSpecInput!]
+  """
+  List of maintenance windows during which automatic maintenance is permitted.
+  By default updates are applied as soon as they are available.
+  """
+  maintenanceWindows: [MaintenanceWindowSpecInput!]
+  """
+  Custom domains for TLS certificates.
+
+  Order is preserved.
+
+  Examples:
+  - ["example.com"]
+  - ["example.com", "foo.bar.com"]
+
+  Before specifying custom domains, create the following DNS CNAME records
+  (replace example.com with your domain):
+
+  Required:
+  - _acme-challenge.example.com. → $env_name.altinity.cloud.
+
+  Public load balancer (if used):
+  - example.com.                        → _.$env_name.altinity.cloud.
+  - *.example.com.                      → _.$env_name.altinity.cloud.
+
+  PSC (if used):
+  - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+  - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+  - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+  """
+  customDomains: [String!]
+  """
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
+
+  Example: ["project1", "project2=5"]
+  """
+  privateServiceConsumers: [String!]
+  """
+  List of private service connections.
+  """
+  privateServiceConnections: [GCPEnvHostedPrivateServiceConnectionSpecInput!]
+  """
+  Metrics endpoint configuration.
+  """
+  metricsEndpoint: MetricsEndpointSpecInput
+  """
+  Datadog monitoring agent configuration.
+  """
+  datadog: DatadogSpecInput
+  """Replaces all ClickHouse clusters exposed by this API."""
+  clickHouseClusters: [GCPEnvHostedClickHouseClusterSpecInput!]
+  """Changes ClickHouse clusters exposed by this API. Cannot be combined with clickHouseClusters."""
+  clickHouseClustersPatch: GCPEnvHostedClickHouseClustersPatchInput
+  """Replaces all ClickHouse Keepers exposed by this API."""
+  clickHouseKeepers: [GCPEnvHostedClickHouseKeeperSpecInput!]
+  """Changes ClickHouse Keepers exposed by this API. Cannot be combined with clickHouseKeepers."""
+  clickHouseKeepersPatch: GCPEnvHostedClickHouseKeepersPatchInput
+  """
+  MFA destructive operations.
+  True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+  """
+  mfa: Boolean
+}
+
+"""
+GCP environment update request result.
+"""
+type UpdateGCPEnvHostedResult {
+  """
+  Mutation unique identifier.
+  """
+  mutationId: ID!
+  """
+  GCP environment active configuration.
+  """
+  spec: GCPEnvHostedSpec!
+  """
+  Spec revision (monotonically-increasing).
+  """
+  specRevision: Int!
 }
 extend type Mutation {
   """
@@ -6796,7 +8111,10 @@ input UpdateGCPEnvSpecInput {
   """
   peeringConnections: [GCPEnvPeeringConnectionSpecInput!]
   """
-  List of project IDs representing the network's private service consumers.
+  List of project IDs + connection limits, in projectID=connectionLimit format
+  (where connectionLimit can be omitted in which case it defaults to 1).
+
+  Example: ["project1", "project2=5"]
   """
   privateServiceConsumers: [String!]
   """
@@ -7081,7 +8399,7 @@ type HCloudEnvNodeGroupSpec {
   """
   capacityPerLocation: Int!
   """
-  Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+  Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
   """
   reservations: [NodeReservation!]!
 }
@@ -7197,6 +8515,8 @@ type HCloudEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [HCloudEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: HCloudEnvClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -7252,6 +8572,8 @@ input HCloudEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [HCloudEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: HCloudEnvClickHouseBackupSpecInput
 }
 
 input HCloudEnvClickHouseClustersPatchInput {
@@ -7315,6 +8637,28 @@ input HCloudEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [HCloudEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: HCloudEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: HCloudEnvClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are enabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type HCloudEnvClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input HCloudEnvClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input HCloudEnvClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type HCloudEnvClickHouseClusterDiskSpec {
@@ -7953,7 +9297,7 @@ type CreateHCloudEnvResult {
 }
 extend type Mutation {
   """
-  Marks HCloud environment for removal (if exists; noop otherwise).
+  Marks HCloud environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned HCloud resources.
@@ -8166,6 +9510,8 @@ type K8SEnvClickHouseClusterSpec {
   quotas: [ClickHouseQuotaSpec!]!
   """Server configuration settings."""
   serverSettings: [K8SEnvClickHouseServerSettingSpec!]!
+  """Backup configuration."""
+  backup: K8SEnvClickHouseBackupSpec!
 }
 
 """ClickHouse cluster."""
@@ -8221,6 +9567,8 @@ input K8SEnvClickHouseClusterSpecInput {
   quotas: [ClickHouseQuotaSpecInput!]
   """Server configuration settings."""
   serverSettings: [K8SEnvClickHouseServerSettingSpecInput!]
+  """Backup configuration. When unspecified, the existing configuration is kept."""
+  backup: K8SEnvClickHouseBackupSpecInput
 }
 
 input K8SEnvClickHouseClustersPatchInput {
@@ -8284,6 +9632,28 @@ input K8SEnvClickHouseClusterUpdateSpecInput {
   serverSettings: [K8SEnvClickHouseServerSettingSpecInput!]
   """Partial serverSettings update."""
   serverSettingsPatch: K8SEnvClickHouseServerSettingsPatchInput
+  """Backup configuration update."""
+  backup: K8SEnvClickHouseBackupUpdateSpecInput
+}
+"""
+ClickHouse cluster backup configuration. Backups are disabled by default.
+The backup schedule and retention are managed in the Altinity Cloud Manager.
+"""
+type K8SEnvClickHouseBackupSpec {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration."""
+input K8SEnvClickHouseBackupSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean!
+}
+
+"""ClickHouse cluster backup configuration update (unspecified fields are kept untouched)."""
+input K8SEnvClickHouseBackupUpdateSpecInput {
+  """Whether scheduled backups are enabled."""
+  enabled: Boolean
 }
 """ClickHouse cluster data volume."""
 type K8SEnvClickHouseClusterDiskSpec {
@@ -9477,7 +10847,7 @@ type CreateK8SEnvResult {
 }
 extend type Mutation {
   """
-  Marks Kubernetes environment for removal (if exists; noop otherwise).
+  Marks Kubernetes environment for removal (if exists; returns NOT_FOUND otherwise).
 
   This triggers env deprovisioning which deletes all the data (except for backups),
   as well as all provisioned Kubernetes resources.

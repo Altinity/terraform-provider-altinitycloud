@@ -65,6 +65,25 @@ type AWSEnvBackupsSpecInput struct {
 	CustomBucket *AWSEnvBackupsCustomBucketSpecInput `json:"customBucket,omitempty"`
 }
 
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type AWSEnvClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type AWSEnvClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type AWSEnvClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ClickHouse cluster data volume.
 type AWSEnvClickHouseClusterDiskSpec struct {
 	// Size in GiB.
@@ -132,6 +151,8 @@ type AWSEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *AWSEnvClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -177,6 +198,8 @@ type AWSEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *AWSEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvClickHouseClusterStatus struct {
@@ -230,6 +253,8 @@ type AWSEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AWSEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AWSEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *AWSEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvClickHouseClustersPatchInput struct {
@@ -721,6 +746,25 @@ type AWSEnvHostedBackupsSpecInput struct {
 	CustomBucket *AWSEnvHostedBackupsCustomBucketSpecInput `json:"customBucket,omitempty"`
 }
 
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type AWSEnvHostedClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type AWSEnvHostedClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type AWSEnvHostedClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ClickHouse cluster data volume.
 type AWSEnvHostedClickHouseClusterDiskSpec struct {
 	// Size in GiB.
@@ -789,6 +833,8 @@ type AWSEnvHostedClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *AWSEnvHostedClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -834,6 +880,8 @@ type AWSEnvHostedClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *AWSEnvHostedClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClusterStatus struct {
@@ -887,6 +935,8 @@ type AWSEnvHostedClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AWSEnvHostedClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *AWSEnvHostedClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClustersPatchInput struct {
@@ -1510,7 +1560,7 @@ type AWSEnvHostedNodeGroupSpec struct {
 	ZoneIDs []string `json:"zoneIDs"`
 	// Maximum number of instances per availability zone.
 	CapacityPerZone int64 `json:"capacityPerZone"`
-	// Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+	// Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
 	Reservations []NodeReservation `json:"reservations"`
 }
 
@@ -1575,11 +1625,6 @@ type AWSEnvHostedSpec struct {
 	// Public load balancer (if used):
 	// - example.com.                        → _.$env_name.altinity.cloud.
 	// - *.example.com.                      → _.$env_name.altinity.cloud.
-	//
-	// Internal load balancer (if used):
-	// - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-	// - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-	// - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
 	//
 	// VPC endpoint (if used):
 	// - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
@@ -1662,11 +1707,6 @@ type AWSEnvHostedUpdateSpecInput struct {
 	// Public load balancer (if used):
 	// - example.com.                        → _.$env_name.altinity.cloud.
 	// - *.example.com.                      → _.$env_name.altinity.cloud.
-	//
-	// Internal load balancer (if used):
-	// - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-	// - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-	// - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
 	//
 	// VPC endpoint (if used):
 	// - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
@@ -1834,7 +1874,7 @@ type AWSEnvNodeGroupSpec struct {
 	Zones []string `json:"zones"`
 	// Maximum number of instances per availability zone.
 	CapacityPerZone int64 `json:"capacityPerZone"`
-	// Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+	// Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
 	Reservations []NodeReservation `json:"reservations"`
 }
 
@@ -2131,6 +2171,25 @@ type AzureEnv struct {
 	Status *AzureEnvStatus `json:"status"`
 }
 
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type AzureEnvClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type AzureEnvClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type AzureEnvClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ClickHouse cluster data volume.
 type AzureEnvClickHouseClusterDiskSpec struct {
 	// Size in GiB.
@@ -2186,6 +2245,8 @@ type AzureEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*AzureEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *AzureEnvClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -2231,6 +2292,8 @@ type AzureEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*AzureEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *AzureEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type AzureEnvClickHouseClusterStatus struct {
@@ -2284,6 +2347,8 @@ type AzureEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*AzureEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *AzureEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *AzureEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type AzureEnvClickHouseClustersPatchInput struct {
@@ -2719,7 +2784,7 @@ type AzureEnvNodeGroupSpec struct {
 	Zones []string `json:"zones"`
 	// Maximum number of instances per availability zone.
 	CapacityPerZone int64 `json:"capacityPerZone"`
-	// Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+	// Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
 	Reservations []NodeReservation `json:"reservations"`
 }
 
@@ -3015,11 +3080,6 @@ type CreateAWSEnvHostedSpecInput struct {
 	// Public load balancer (if used):
 	// - example.com.                        → _.$env_name.altinity.cloud.
 	// - *.example.com.                      → _.$env_name.altinity.cloud.
-	//
-	// Internal load balancer (if used):
-	// - _acme-challenge.internal.example.com. → internal.$env_name.altinity.cloud.
-	// - internal.example.com.                 → _.internal.$env_name.altinity.cloud.
-	// - *.internal.example.com.               → _.internal.$env_name.altinity.cloud.
 	//
 	// VPC endpoint (if used):
 	// - _acme-challenge.vpce.example.com.   → vpce.$env_name.altinity.cloud.
@@ -3326,6 +3386,97 @@ type CreateAzureEnvSpecInput struct {
 }
 
 // GCP environment create request input.
+type CreateGCPEnvHostedInput struct {
+	// A globally-unique environment identifier.
+	//
+	// Immutable.
+	Name string `json:"name"`
+	// Environment spec.
+	Spec *CreateGCPEnvHostedSpecInput `json:"spec"`
+}
+
+// GCP environment create request result.
+type CreateGCPEnvHostedResult struct {
+	// Mutation unique identifier.
+	MutationID string `json:"mutationId"`
+	// GCP environment active configuration.
+	Spec *GCPEnvHostedSpec `json:"spec"`
+	// Spec revision (monotonically-increasing).
+	SpecRevision int64 `json:"specRevision"`
+}
+
+// GCP environment configuration create request input.
+type CreateGCPEnvHostedSpecInput struct {
+	// GCP region (https://cloud.google.com/about/locations).
+	//
+	// Example: "us-west1".
+	//
+	// Immutable.
+	Region string `json:"region"`
+	// Number of GCP zones.
+	// At least 2 required.
+	//
+	// This field is optional if "zones" is specified.
+	NumberOfZones *int64 `json:"numberOfZones,omitempty"`
+	// Explicit list of GCP zones.
+	// At least 2 required.
+	//
+	// Example: ["us-west1-a", "us-west1-b"]
+	//
+	// This field is optional if "numberOfZones" is specified.
+	Zones []string `json:"zones,omitempty"`
+	// Load balancers configuration.
+	LoadBalancers *GCPEnvHostedLoadBalancersSpecInput `json:"loadBalancers,omitempty"`
+	// List of node groups.
+	// At least one required.
+	NodeGroups []*GCPEnvHostedNodeGroupSpecInput `json:"nodeGroups"`
+	// List of maintenance windows during which automatic maintenance is permitted.
+	// By default updates are applied as soon as they are available.
+	MaintenanceWindows []*MaintenanceWindowSpecInput `json:"maintenanceWindows,omitempty"`
+	// Custom domains for TLS certificates.
+	//
+	// Order is preserved.
+	//
+	// Examples:
+	// - ["example.com"]
+	// - ["example.com", "foo.bar.com"]
+	//
+	// Before specifying custom domains, create the following DNS CNAME records
+	// (replace example.com with your domain):
+	//
+	// Required:
+	// - _acme-challenge.example.com. → $env_name.altinity.cloud.
+	//
+	// Public load balancer (if used):
+	// - example.com.                        → _.$env_name.altinity.cloud.
+	// - *.example.com.                      → _.$env_name.altinity.cloud.
+	//
+	// PSC (if used):
+	// - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+	// - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+	// - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+	CustomDomains []string `json:"customDomains,omitempty"`
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
+	//
+	// Example: ["project1", "project2=5"]
+	PrivateServiceConsumers []string `json:"privateServiceConsumers,omitempty"`
+	// List of private service connections.
+	PrivateServiceConnections []*GCPEnvHostedPrivateServiceConnectionSpecInput `json:"privateServiceConnections,omitempty"`
+	// Metrics endpoint configuration.
+	MetricsEndpoint *MetricsEndpointSpecInput `json:"metricsEndpoint,omitempty"`
+	// Datadog monitoring agent configuration.
+	Datadog *DatadogSpecInput `json:"datadog,omitempty"`
+	// ClickHouse clusters to create.
+	ClickHouseClusters []*GCPEnvHostedClickHouseClusterSpecInput `json:"clickHouseClusters,omitempty"`
+	// ClickHouse Keepers to create.
+	ClickHouseKeepers []*GCPEnvHostedClickHouseKeeperSpecInput `json:"clickHouseKeepers,omitempty"`
+	// MFA destructive operations.
+	// True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+	Mfa *bool `json:"mfa,omitempty"`
+}
+
+// GCP environment create request input.
 type CreateGCPEnvInput struct {
 	// A globally-unique environment identifier.
 	//
@@ -3427,7 +3578,8 @@ type CreateGCPEnvSpecInput struct {
 	Labels []*KeyValueInput `json:"labels,omitempty"`
 	// Network peering configuration.
 	PeeringConnections []*GCPEnvPeeringConnectionSpecInput `json:"peeringConnections,omitempty"`
-	// List of project IDs + connection limits [projectID=connectionLimit] representing the network's private service consumers. Connection limits are optional, will be set to 1 if not specified.
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
 	//
 	// Example: ["project1", "project2=5"]
 	PrivateServiceConsumers []string `json:"privateServiceConsumers,omitempty"`
@@ -3734,6 +3886,27 @@ type DeleteAzureEnvResult struct {
 }
 
 // GCP environment delete request input.
+type DeleteGCPEnvHostedInput struct {
+	// The name of GCP environment to delete.
+	Name string `json:"name"`
+	// By default, delete mutation does not delete the env but rather marks it to be
+	// removed once it's deprovisioned (which may take some time).
+	// Set "force" to true to skip deprovisioning.
+	Force *bool `json:"force,omitempty"`
+	// By default, the delete operation will not delete any provisioned clusters and
+	// the deletion will fail until the clusters get removed.
+	// Set "forceDestroyClusters" to true remove all provisioned clusters as part of the environment deletion process.
+	ForceDestroyClusters *bool `json:"forceDestroyClusters,omitempty"`
+}
+
+// GCP environment delete request result.
+type DeleteGCPEnvHostedResult struct {
+	// Mutation unique identifier.
+	MutationID string `json:"mutationId"`
+	PendingMfa bool   `json:"pendingMFA"`
+}
+
+// GCP environment delete request input.
 type DeleteGCPEnvInput struct {
 	// The name of GCP environment to delete.
 	Name string `json:"name"`
@@ -3816,6 +3989,25 @@ type GCPEnv struct {
 	Status *GCPEnvStatus `json:"status"`
 }
 
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type GCPEnvClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type GCPEnvClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type GCPEnvClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ClickHouse cluster data volume.
 type GCPEnvClickHouseClusterDiskSpec struct {
 	// Size in GiB.
@@ -3871,6 +4063,8 @@ type GCPEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*GCPEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *GCPEnvClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -3916,6 +4110,8 @@ type GCPEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*GCPEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *GCPEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type GCPEnvClickHouseClusterStatus struct {
@@ -3969,6 +4165,8 @@ type GCPEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*GCPEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *GCPEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *GCPEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type GCPEnvClickHouseClustersPatchInput struct {
@@ -4310,6 +4508,720 @@ type GCPEnvFilter struct {
 	Names []string `json:"names,omitempty"`
 }
 
+// GCP environment.
+type GCPEnvHosted struct {
+	// A globally-unique environment identifier.
+	Name string `json:"name"`
+	// Environment spec.
+	Spec *GCPEnvHostedSpec `json:"spec"`
+	// Spec revision (monotonically-increasing).
+	SpecRevision int64 `json:"specRevision"`
+	// Environment status.
+	Status *GCPEnvHostedStatus `json:"status"`
+}
+
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type GCPEnvHostedClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type GCPEnvHostedClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type GCPEnvHostedClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// ClickHouse cluster data volume.
+type GCPEnvHostedClickHouseClusterDiskSpec struct {
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse cluster data volume.
+type GCPEnvHostedClickHouseClusterDiskSpecInput struct {
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse cluster data volume update.
+type GCPEnvHostedClickHouseClusterDiskUpdateSpecInput struct {
+	// Size in GiB.
+	// The size of the volume cannot be decreased.
+	SizeInGiB *int64 `json:"sizeInGiB,omitempty"`
+}
+
+// ClickHouse cluster configuration.
+type GCPEnvHostedClickHouseClusterSpec struct {
+	// Cluster name.
+	Name string `json:"name"`
+	// Server image.
+	// e.g. altinity/clickhouse-server:25.8.16.10002.altinitystable
+	Image string `json:"image"`
+	// GCP machine type used by the nodes.
+	MachineType string `json:"machineType"`
+	// GCP zones used by the nodes.
+	Zones []string `json:"zones"`
+	// Number of shards.
+	Shards int64 `json:"shards"`
+	// Number of replicas per shard.
+	Replicas int64 `json:"replicas"`
+	// Whether the cluster is stopped.
+	Stopped bool `json:"stopped"`
+	// Main data volume.
+	Disk *GCPEnvHostedClickHouseClusterDiskSpec `json:"disk"`
+	// Extra data volumes added to the default ClickHouse storage policy.
+	// Each replica receives one volume per entry.
+	//
+	// By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+	//
+	// A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+	// other names are mounted at `/var/lib/clickhouse<name>`.
+	ExtraDisks []*GCPEnvHostedClickHouseNamedDiskSpec `json:"extraDisks"`
+	// Name of the Keeper this cluster coordinates through. Empty when no Keeper configured.
+	Keeper string `json:"keeper"`
+	// ClickHouse users.
+	Users []*GCPEnvHostedClickHouseUserSpec `json:"users"`
+	// Settings profiles users can be assigned to.
+	Profiles []*GCPEnvHostedClickHouseProfileSpec `json:"profiles"`
+	// Resource usage quotas users can be assigned to.
+	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
+	// Server configuration settings.
+	ServerSettings []*GCPEnvHostedClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *GCPEnvHostedClickHouseBackupSpec `json:"backup"`
+}
+
+// ClickHouse cluster.
+type GCPEnvHostedClickHouseClusterSpecInput struct {
+	// Cluster name.
+	// Must be 2-15 characters long, containing only lowercase letters, numbers, and hyphens
+	// (cannot start or end with a hyphen).
+	// Immutable.
+	Name string `json:"name"`
+	// Server image.
+	// e.g. altinity/clickhouse-server:25.8.16.10002.altinitystable
+	Image *string `json:"image,omitempty"`
+	// GCP machine type.
+	// Must match a node group with a `CLICKHOUSE` reservation.
+	MachineType string `json:"machineType"`
+	// GCP zones.
+	// Defaults to environment's zones.
+	// Immutable.
+	Zones []string `json:"zones,omitempty"`
+	// Number of shards.
+	Shards *int64 `json:"shards,omitempty"`
+	// Number of replicas per shard.
+	Replicas *int64 `json:"replicas,omitempty"`
+	// Whether the cluster should be stopped.
+	Stopped *bool `json:"stopped,omitempty"`
+	// Name of the Keeper this cluster coordinates through.
+	Keeper *string `json:"keeper,omitempty"`
+	// Main data volume.
+	Disk *GCPEnvHostedClickHouseClusterDiskSpecInput `json:"disk"`
+	// Extra data volumes added to the default ClickHouse storage policy.
+	// Each replica receives one volume per entry.
+	//
+	// By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+	//
+	// A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+	// other names are mounted at `/var/lib/clickhouse<name>`.
+	ExtraDisks []*GCPEnvHostedClickHouseNamedDiskSpecInput `json:"extraDisks,omitempty"`
+	// ClickHouse users.
+	Users []*GCPEnvHostedClickHouseUserSpecInput `json:"users,omitempty"`
+	// Settings profiles users can be assigned to.
+	Profiles []*GCPEnvHostedClickHouseProfileSpecInput `json:"profiles,omitempty"`
+	// Resource usage quotas users can be assigned to.
+	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
+	// Server configuration settings.
+	ServerSettings []*GCPEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *GCPEnvHostedClickHouseBackupSpecInput `json:"backup,omitempty"`
+}
+
+type GCPEnvHostedClickHouseClusterStatus struct {
+	Name      string                            `json:"name"`
+	Endpoints []*GCPEnvHostedClickHouseEndpoint `json:"endpoints"`
+}
+
+// ClickHouse cluster update.
+type GCPEnvHostedClickHouseClusterUpdateSpecInput struct {
+	// Cluster identifier.
+	Name string `json:"name"`
+	// Server image, tag included.
+	// Altinity-hosted environments only accept `altinity/clickhouse-server` and `clickhouse/clickhouse-server` images.
+	Image *string `json:"image,omitempty"`
+	// GCP machine type.
+	// Must match a node group with a `CLICKHOUSE` reservation.
+	MachineType *string `json:"machineType,omitempty"`
+	// Number of shards.
+	Shards *int64 `json:"shards,omitempty"`
+	// Number of replicas per shard.
+	Replicas *int64 `json:"replicas,omitempty"`
+	// Whether the cluster should be stopped.
+	Stopped *bool `json:"stopped,omitempty"`
+	// Name of the Keeper this cluster coordinates through.
+	Keeper *string `json:"keeper,omitempty"`
+	// Main data volume.
+	Disk *GCPEnvHostedClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
+	// Extra data volumes added to the default ClickHouse storage policy.
+	// Each replica receives one volume per entry.
+	//
+	// By default, ClickHouse balances new data across the main and extra volumes using `least_used` strategy.
+	//
+	// A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`;
+	// other names are mounted at `/var/lib/clickhouse<name>`.
+	ExtraDisks []*GCPEnvHostedClickHouseNamedDiskSpecInput `json:"extraDisks,omitempty"`
+	// Partial extraDisks update.
+	ExtraDisksPatch *GCPEnvHostedClickHouseNamedDisksPatchInput `json:"extraDisksPatch,omitempty"`
+	// ClickHouse users.
+	Users []*GCPEnvHostedClickHouseUserSpecInput `json:"users,omitempty"`
+	// Partial users update.
+	UsersPatch *GCPEnvHostedClickHouseUsersPatchInput `json:"usersPatch,omitempty"`
+	// Settings profiles users can be assigned to.
+	Profiles []*GCPEnvHostedClickHouseProfileSpecInput `json:"profiles,omitempty"`
+	// Partial profiles update.
+	ProfilesPatch *GCPEnvHostedClickHouseProfilesPatchInput `json:"profilesPatch,omitempty"`
+	// Resource usage quotas users can be assigned to.
+	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
+	// Partial quotas update.
+	QuotasPatch *ClickHouseQuotaSpecsPatchInput `json:"quotasPatch,omitempty"`
+	// Server configuration settings.
+	ServerSettings []*GCPEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Partial serverSettings update.
+	ServerSettingsPatch *GCPEnvHostedClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *GCPEnvHostedClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
+}
+
+type GCPEnvHostedClickHouseClustersPatchInput struct {
+	// Clusters to add or replace.
+	Replace []*GCPEnvHostedClickHouseClusterSpecInput `json:"replace,omitempty"`
+	// Updates to existing clusters (unspecified fields are kept untouched).
+	Update []*GCPEnvHostedClickHouseClusterUpdateSpecInput `json:"update,omitempty"`
+	// Clusters to delete. Missing clusters are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+type GCPEnvHostedClickHouseEndpoint struct {
+	Protocol GCPEnvHostedClickHouseProtocol `json:"protocol"`
+	// Host, including port.
+	Host string                              `json:"host"`
+	Type *GCPEnvHostedClickHouseEndpointType `json:"type,omitempty"`
+}
+
+// ClickHouse Keeper data volume.
+type GCPEnvHostedClickHouseKeeperDiskSpec struct {
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse Keeper data volume.
+type GCPEnvHostedClickHouseKeeperDiskSpecInput struct {
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse Keeper data volume update.
+type GCPEnvHostedClickHouseKeeperDiskUpdateSpecInput struct {
+	// Size in GiB.
+	// The size of the volume cannot be decreased.
+	SizeInGiB *int64 `json:"sizeInGiB,omitempty"`
+}
+
+// ClickHouse Keeper configuration.
+type GCPEnvHostedClickHouseKeeperSpec struct {
+	// Keeper cluster name.
+	Name string `json:"name"`
+	// GCP machine type the Keeper nodes run on.
+	MachineType string `json:"machineType"`
+	// GCP zones the Keeper is spread across. Keeper replicas are distributed across these locations.
+	Zones []string `json:"zones"`
+	// Number of Keeper replicas.
+	Replicas int64 `json:"replicas"`
+	// Whether the Keeper is stopped.
+	Stopped bool `json:"stopped"`
+	// Data volume.
+	Disk *GCPEnvHostedClickHouseKeeperDiskSpec `json:"disk"`
+}
+
+// ClickHouse Keeper configuration.
+type GCPEnvHostedClickHouseKeeperSpecInput struct {
+	// Keeper cluster name.
+	// Must be 2-15 characters long, containing only lowercase letters, numbers, and hyphens
+	// (cannot start or end with a hyphen).
+	// Immutable.
+	Name string `json:"name"`
+	// GCP machine type.
+	// Must match a node group with a `ZOOKEEPER` reservation.
+	MachineType string `json:"machineType"`
+	// GCP zones. Defaults to all environment zones. Immutable.
+	Zones []string `json:"zones,omitempty"`
+	// Number of Keeper replicas. Defaults to 1. Set to 3 for high availability.
+	Replicas *int64 `json:"replicas,omitempty"`
+	// Whether the Keeper should be stopped.
+	Stopped *bool `json:"stopped,omitempty"`
+	// Data volume.
+	Disk *GCPEnvHostedClickHouseKeeperDiskSpecInput `json:"disk"`
+}
+
+// ClickHouse Keeper configuration update. Omitted fields retain their values.
+type GCPEnvHostedClickHouseKeeperUpdateSpecInput struct {
+	// Keeper cluster name.
+	Name string `json:"name"`
+	// GCP machine type.
+	// Must match a node group with a `ZOOKEEPER` reservation.
+	MachineType *string `json:"machineType,omitempty"`
+	// Number of Keeper replicas. Cannot be decreased.
+	Replicas *int64 `json:"replicas,omitempty"`
+	// Whether the Keeper should be stopped.
+	Stopped *bool `json:"stopped,omitempty"`
+	// Data volume.
+	Disk *GCPEnvHostedClickHouseKeeperDiskUpdateSpecInput `json:"disk,omitempty"`
+}
+
+type GCPEnvHostedClickHouseKeepersPatchInput struct {
+	// Keepers to add or replace.
+	Replace []*GCPEnvHostedClickHouseKeeperSpecInput `json:"replace,omitempty"`
+	// Updates to existing keepers.
+	Update []*GCPEnvHostedClickHouseKeeperUpdateSpecInput `json:"update,omitempty"`
+	// Keepers to delete. Missing keepers are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+// ClickHouse named data volume.
+type GCPEnvHostedClickHouseNamedDiskSpec struct {
+	// Volume name.
+	Name string `json:"name"`
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse named data volume.
+type GCPEnvHostedClickHouseNamedDiskSpecInput struct {
+	// Volume name.
+	// Must start with `disk`; 16 characters max.
+	// Immutable.
+	Name string `json:"name"`
+	// Size in GiB.
+	SizeInGiB int64 `json:"sizeInGiB"`
+}
+
+// ClickHouse named data volume update. Omitted fields retain their values.
+type GCPEnvHostedClickHouseNamedDiskUpdateSpecInput struct {
+	// Volume name.
+	Name string `json:"name"`
+	// Size in GiB.
+	// The size of the volume cannot be decreased.
+	SizeInGiB *int64 `json:"sizeInGiB,omitempty"`
+}
+
+// ClickHouse named data volume patch.
+type GCPEnvHostedClickHouseNamedDisksPatchInput struct {
+	// Volumes to add or replace.
+	Replace []*GCPEnvHostedClickHouseNamedDiskSpecInput `json:"replace,omitempty"`
+	// Updates to existing volumes.
+	Update []*GCPEnvHostedClickHouseNamedDiskUpdateSpecInput `json:"update,omitempty"`
+	// Volumes to delete.
+	Delete []string `json:"delete,omitempty"`
+}
+
+// A single ClickHouse setting.
+type GCPEnvHostedClickHouseProfileSettingSpec struct {
+	// Setting name.
+	Key string `json:"key"`
+	// Setting value.
+	Value string `json:"value"`
+}
+
+// A single ClickHouse setting.
+type GCPEnvHostedClickHouseProfileSettingSpecInput struct {
+	// Setting name.
+	// https://clickhouse.com/docs/reference/settings/session-settings
+	Key string `json:"key"`
+	// Setting value.
+	Value *string `json:"value,omitempty"`
+}
+
+type GCPEnvHostedClickHouseProfileSettingsPatchInput struct {
+	// Settings to add or replace.
+	Replace []*GCPEnvHostedClickHouseProfileSettingSpecInput `json:"replace,omitempty"`
+	// Settings to delete. Missing settings are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+// ClickHouse settings profile.
+type GCPEnvHostedClickHouseProfileSpec struct {
+	// Profile name.
+	Name string `json:"name"`
+	// Settings the profile carries.
+	Settings []*GCPEnvHostedClickHouseProfileSettingSpec `json:"settings"`
+}
+
+// ClickHouse settings profile.
+type GCPEnvHostedClickHouseProfileSpecInput struct {
+	// Profile name.
+	Name string `json:"name"`
+	// Settings the profile should carry.
+	Settings []*GCPEnvHostedClickHouseProfileSettingSpecInput `json:"settings,omitempty"`
+}
+
+// ClickHouse settings profile update. Omitted fields retain their values.
+type GCPEnvHostedClickHouseProfileUpdateSpecInput struct {
+	// Profile name.
+	Name string `json:"name"`
+	// Settings the profile should carry.
+	Settings []*GCPEnvHostedClickHouseProfileSettingSpecInput `json:"settings,omitempty"`
+	// Settings patch.
+	SettingsPatch *GCPEnvHostedClickHouseProfileSettingsPatchInput `json:"settingsPatch,omitempty"`
+}
+
+type GCPEnvHostedClickHouseProfilesPatchInput struct {
+	// Profiles to add or replace.
+	Replace []*GCPEnvHostedClickHouseProfileSpecInput `json:"replace,omitempty"`
+	// Updates to existing profiles.
+	Update []*GCPEnvHostedClickHouseProfileUpdateSpecInput `json:"update,omitempty"`
+	// Profiles to delete. Missing profiles are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+// ClickHouse server setting.
+type GCPEnvHostedClickHouseServerSettingSpec struct {
+	// Setting name.
+	Key string `json:"key"`
+	// Setting value.
+	Value string `json:"value"`
+}
+
+// ClickHouse server setting.
+type GCPEnvHostedClickHouseServerSettingSpecInput struct {
+	// Setting name.
+	// https://clickhouse.com/docs/reference/settings/server-settings/settings
+	Key string `json:"key"`
+	// Setting value.
+	Value *string `json:"value,omitempty"`
+}
+
+type GCPEnvHostedClickHouseServerSettingsPatchInput struct {
+	// Settings to add or replace.
+	Replace []*GCPEnvHostedClickHouseServerSettingSpecInput `json:"replace,omitempty"`
+	// Settings to delete. Missing settings are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+type GCPEnvHostedClickHouseUserDatabaseSpec struct {
+	Name string `json:"name"`
+}
+
+type GCPEnvHostedClickHouseUserDatabaseSpecInput struct {
+	Name string `json:"name"`
+}
+
+type GCPEnvHostedClickHouseUserNetworksSpec struct {
+	// IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
+	Ips []string `json:"ips"`
+}
+
+type GCPEnvHostedClickHouseUserNetworksSpecInput struct {
+	// IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
+	Ips []string `json:"ips,omitempty"`
+}
+
+type GCPEnvHostedClickHouseUserPasswordSpec struct {
+	// Password encoding.
+	Type GCPEnvHostedClickHouseUserPasswordType `json:"type"`
+}
+
+type GCPEnvHostedClickHouseUserPasswordSpecInput struct {
+	// Password encoding.
+	Type GCPEnvHostedClickHouseUserPasswordType `json:"type"`
+	// Password value encoded according to `type` and encrypted with the environment public key.
+	EncValue *string `json:"encValue,omitempty"`
+}
+
+// ClickHouse user.
+type GCPEnvHostedClickHouseUserSpec struct {
+	// User name.
+	Name string `json:"name"`
+	// Settings profile assigned to the user.
+	Profile string `json:"profile"`
+	// Quota assigned to the user.
+	Quota string `json:"quota"`
+	// Networks the user may connect from.
+	Networks *GCPEnvHostedClickHouseUserNetworksSpec `json:"networks"`
+	// Whether the user can manage roles, users, and grants.
+	AccessManagement bool `json:"accessManagement"`
+	// Whether the user can create and drop named collections.
+	NamedCollectionControl bool `json:"namedCollectionControl"`
+	// Whether the user can read secrets stored in named collections.
+	ShowNamedCollectionsSecrets bool `json:"showNamedCollectionsSecrets"`
+	// Databases the user is granted access to. All by default.
+	Databases []*GCPEnvHostedClickHouseUserDatabaseSpec `json:"databases"`
+	// User grants, e.g. "GRANT SHOW ON *.*".
+	// This setting cannot be combined with
+	// accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+	Grants []string `json:"grants"`
+	// User password.
+	Password *GCPEnvHostedClickHouseUserPasswordSpec `json:"password"`
+}
+
+// ClickHouse user.
+type GCPEnvHostedClickHouseUserSpecInput struct {
+	// User name.
+	Name string `json:"name"`
+	// Settings profile assigned to the user.
+	Profile *string `json:"profile,omitempty"`
+	// Quota assigned to the user.
+	Quota *string `json:"quota,omitempty"`
+	// Networks the user may connect from.
+	Networks *GCPEnvHostedClickHouseUserNetworksSpecInput `json:"networks,omitempty"`
+	// Whether the user can manage roles, users, and grants.
+	AccessManagement *bool `json:"accessManagement,omitempty"`
+	// Whether the user can create and drop named collections.
+	NamedCollectionControl *bool `json:"namedCollectionControl,omitempty"`
+	// Whether the user can read secrets stored in named collections.
+	ShowNamedCollectionsSecrets *bool `json:"showNamedCollectionsSecrets,omitempty"`
+	// Databases the user is granted access to. All by default.
+	Databases []*GCPEnvHostedClickHouseUserDatabaseSpecInput `json:"databases,omitempty"`
+	// User grants, e.g. "GRANT SHOW ON *.*".
+	// This setting cannot be combined with
+	// accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+	Grants []string `json:"grants,omitempty"`
+	// Password.
+	Password *GCPEnvHostedClickHouseUserPasswordSpecInput `json:"password"`
+}
+
+// ClickHouse user update. Omitted fields retain their values.
+type GCPEnvHostedClickHouseUserUpdateSpecInput struct {
+	// User name, unique within the cluster.
+	Name string `json:"name"`
+	// Settings profile assigned to the user.
+	Profile *string `json:"profile,omitempty"`
+	// Quota assigned to the user.
+	Quota *string `json:"quota,omitempty"`
+	// Networks the user may connect from.
+	Networks *GCPEnvHostedClickHouseUserNetworksSpecInput `json:"networks,omitempty"`
+	// Whether the user can manage roles, users, and grants.
+	AccessManagement *bool `json:"accessManagement,omitempty"`
+	// Whether the user can create and drop named collections.
+	NamedCollectionControl *bool `json:"namedCollectionControl,omitempty"`
+	// Whether the user can read secrets stored in named collections.
+	ShowNamedCollectionsSecrets *bool `json:"showNamedCollectionsSecrets,omitempty"`
+	// Databases the user is granted access to. All by default.
+	Databases []*GCPEnvHostedClickHouseUserDatabaseSpecInput `json:"databases,omitempty"`
+	// User grants, e.g. "GRANT SHOW ON *.*".
+	// This setting cannot be combined with
+	// accessManagement, namedCollectionControl, showNamedCollectionsSecrets and databases settings.
+	Grants []string `json:"grants,omitempty"`
+	// Password.
+	Password *GCPEnvHostedClickHouseUserPasswordSpecInput `json:"password,omitempty"`
+}
+
+type GCPEnvHostedClickHouseUsersPatchInput struct {
+	// Users to add or replace.
+	Replace []*GCPEnvHostedClickHouseUserSpecInput `json:"replace,omitempty"`
+	// Updates to existing users.
+	Update []*GCPEnvHostedClickHouseUserUpdateSpecInput `json:"update,omitempty"`
+	// Users to delete. Missing users are ignored.
+	Delete []string `json:"delete,omitempty"`
+}
+
+// GCP environments query filter.
+type GCPEnvHostedFilter struct {
+	// Names of the environments to return.
+	// Names that don't match any of the existing environments are ignored.
+	Names []string `json:"names,omitempty"`
+}
+
+// GCP environment public load balancer configuration.
+type GCPEnvHostedLoadBalancerPublicSpec struct {
+	// True if load balancer is enabled,
+	// false otherwise.
+	Enabled bool `json:"enabled"`
+	// IP addresses/blocks to allow traffic from.
+	//
+	// 0.0.0.0/0 by default.
+	SourceIPRanges []string `json:"sourceIPRanges"`
+}
+
+// GCP environment public load balancer configuration input.
+type GCPEnvHostedLoadBalancerPublicSpecInput struct {
+	// True if load balancer is enabled,
+	// false otherwise.
+	//
+	// False by default.
+	Enabled *bool `json:"enabled,omitempty"`
+	// IP addresses/blocks to allow traffic from.
+	//
+	// 0.0.0.0/0 by default.
+	SourceIPRanges []string `json:"sourceIPRanges,omitempty"`
+}
+
+// GCP environment load balancers configuration.
+type GCPEnvHostedLoadBalancersSpec struct {
+	// Public load balancer configuration.
+	//
+	// Accessible via *.$env_name.altinity.cloud.
+	Public *GCPEnvHostedLoadBalancerPublicSpec `json:"public"`
+}
+
+// GCP environment load balancers configuration input.
+type GCPEnvHostedLoadBalancersSpecInput struct {
+	// Public load balancer configuration.
+	//
+	// Accessible via *.$env_name.altinity.cloud.
+	Public *GCPEnvHostedLoadBalancerPublicSpecInput `json:"public,omitempty"`
+}
+
+// GCP environment node group configuration.
+type GCPEnvHostedNodeGroupSpec struct {
+	// Unique (among environment node groups) node group identifier.
+	Name string `json:"name"`
+	// Machine type (https://cloud.google.com/compute/docs/machine-resource).
+	//
+	// Example: "e2-standard-2"
+	NodeType string `json:"nodeType"`
+	// GCP zones.
+	Zones []string `json:"zones"`
+	// Maximum number of instances per zone.
+	CapacityPerZone int64 `json:"capacityPerZone"`
+	// Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
+	Reservations []NodeReservation `json:"reservations"`
+}
+
+// GCP environment node group configuration input.
+type GCPEnvHostedNodeGroupSpecInput struct {
+	// Unique (among environment node groups) node group identifier.
+	//
+	// Defaults to $nodeType.
+	Name *string `json:"name,omitempty"`
+	// Machine type (https://cloud.google.com/compute/docs/machine-resource).
+	//
+	// Example: "e2-standard-2"
+	NodeType string `json:"nodeType"`
+	// GCP zones.
+	//
+	// Defaults to environment zones.
+	Zones []string `json:"zones,omitempty"`
+	// Maximum number of instances per zone.
+	CapacityPerZone int64 `json:"capacityPerZone"`
+	// Types of workloads this group is reserved for.
+	// Defaults to all.
+	Reservations []NodeReservation `json:"reservations,omitempty"`
+}
+
+// GCP environment Private Service connection configuration.
+type GCPEnvHostedPrivateServiceConnectionSpec struct {
+	// Name of the private service connection.
+	// Each such connection gets assigned $this_name.$env_name.altinity.cloud DNS record.
+	Name string `json:"name"`
+	// GCP service attachment resource name.
+	//
+	// Example: "projects/my-service-project/regions/us-central1/serviceAttachments/my-service"
+	Target string `json:"target"`
+}
+
+// GCP environment private service connection configuration input.
+type GCPEnvHostedPrivateServiceConnectionSpecInput struct {
+	// Name of the private service connection.
+	// Each such connection gets assigned $this_name.$env_name.altinity.cloud DNS record.
+	Name string `json:"name"`
+	// GCP service attachment resource name.
+	//
+	// Example: "projects/my-service-project/regions/us-central1/serviceAttachments/my-service"
+	Target string `json:"target"`
+}
+
+// GCP environment configuration.
+type GCPEnvHostedSpec struct {
+	// Network CIDR block.
+	//
+	// Immutable.
+	Cidr string `json:"cidr"`
+	// GCP region (https://cloud.google.com/about/locations).
+	//
+	// Example: "us-west1".
+	//
+	// Immutable.
+	Region string `json:"region"`
+	// Explicit list of GCP zones.
+	// At least 2 required.
+	//
+	// Example: ["us-west1-a", "us-west1-b"]
+	Zones []string `json:"zones"`
+	// Load balancers configuration.
+	LoadBalancers *GCPEnvHostedLoadBalancersSpec `json:"loadBalancers"`
+	// List of node groups.
+	// At least one required.
+	NodeGroups []*GCPEnvHostedNodeGroupSpec `json:"nodeGroups"`
+	// List of maintenance windows during which automatic maintenance is permitted.
+	// By default updates are applied as soon as they are available.
+	MaintenanceWindows []*MaintenanceWindowSpec `json:"maintenanceWindows"`
+	// Custom domains for TLS certificates.
+	//
+	// Order is preserved.
+	//
+	// Examples:
+	// - ["example.com"]
+	// - ["example.com", "foo.bar.com"]
+	//
+	// Before specifying custom domains, create the following DNS CNAME records
+	// (replace example.com with your domain):
+	//
+	// Required:
+	// - _acme-challenge.example.com. → $env_name.altinity.cloud.
+	//
+	// Public load balancer (if used):
+	// - example.com.                        → _.$env_name.altinity.cloud.
+	// - *.example.com.                      → _.$env_name.altinity.cloud.
+	//
+	// PSC (if used):
+	// - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+	// - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+	// - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+	CustomDomains []string `json:"customDomains"`
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
+	//
+	// Example: ["project1", "project2=5"]
+	PrivateServiceConsumers []string `json:"privateServiceConsumers"`
+	// List of private service connections.
+	PrivateServiceConnections []*GCPEnvHostedPrivateServiceConnectionSpec `json:"privateServiceConnections"`
+	// Metrics endpoint configuration.
+	MetricsEndpoint *MetricsEndpointSpec `json:"metricsEndpoint"`
+	// Datadog agent configuration.
+	Datadog *DatadogSpec `json:"datadog"`
+	// ClickHouse clusters.
+	ClickHouseClusters []*GCPEnvHostedClickHouseClusterSpec `json:"clickHouseClusters"`
+	// ClickHouse Keepers.
+	ClickHouseKeepers []*GCPEnvHostedClickHouseKeeperSpec `json:"clickHouseKeepers"`
+	// MFA destructive operations.
+	// True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+	Mfa bool `json:"mfa"`
+}
+
+// GCP environment status.
+type GCPEnvHostedStatus struct {
+	// Applied spec revision (monotonically-increasing).
+	AppliedSpecRevision int64 `json:"appliedSpecRevision"`
+	// Private Service Connect (PSC) service attachment URI
+	// (requires at least one spec.privateServiceConsumers to be enabled).
+	PrivateServiceAttachmentURI string `json:"privateServiceAttachmentURI"`
+	// Status of ClickHouse clusters.
+	ClickHouseClusters []*GCPEnvHostedClickHouseClusterStatus `json:"clickHouseClusters"`
+	// True indicates that environment is pending deletion.
+	PendingDelete bool `json:"pendingDelete"`
+	// Status errors.
+	Errors []*EnvStatusError `json:"errors"`
+}
+
 // GCP environment internal load balancer configuration.
 type GCPEnvLoadBalancerInternalSpec struct {
 	// True if load balancer is enabled,
@@ -4531,7 +5443,8 @@ type GCPEnvSpec struct {
 	Labels []*KeyValue `json:"labels"`
 	// List of network peering configurations.
 	PeeringConnections []*GCPEnvPeeringConnectionSpec `json:"peeringConnections"`
-	// List of project IDs + connection limits [projectID=connectionLimit] representing the network's private service consumers. Connection limits are optional, will be set to 1 if not specified.
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
 	//
 	// Example: ["project1", "project2=5"]
 	PrivateServiceConsumers []string `json:"privateServiceConsumers"`
@@ -4572,6 +5485,25 @@ type HCloudEnv struct {
 	SpecRevision int64 `json:"specRevision"`
 	// Environment status.
 	Status *HCloudEnvStatus `json:"status"`
+}
+
+// ClickHouse cluster backup configuration. Backups are enabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type HCloudEnvClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type HCloudEnvClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type HCloudEnvClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
 }
 
 // ClickHouse cluster data volume.
@@ -4629,6 +5561,8 @@ type HCloudEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *HCloudEnvClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -4674,6 +5608,8 @@ type HCloudEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *HCloudEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type HCloudEnvClickHouseClusterStatus struct {
@@ -4727,6 +5663,8 @@ type HCloudEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *HCloudEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *HCloudEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type HCloudEnvClickHouseClustersPatchInput struct {
@@ -5148,7 +6086,7 @@ type HCloudEnvNodeGroupSpec struct {
 	Locations []string `json:"locations"`
 	// Maximum number of instances per availability location.
 	CapacityPerLocation int64 `json:"capacityPerLocation"`
-	// Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
+	// Types of workloads that are allowed to be scheduled onto the nodes that belong to this group.
 	Reservations []NodeReservation `json:"reservations"`
 }
 
@@ -5402,6 +6340,25 @@ type K8SEnv struct {
 	Status *K8SEnvStatus `json:"status"`
 }
 
+// ClickHouse cluster backup configuration. Backups are disabled by default.
+// The backup schedule and retention are managed in the Altinity Cloud Manager.
+type K8SEnvClickHouseBackupSpec struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration.
+type K8SEnvClickHouseBackupSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ClickHouse cluster backup configuration update (unspecified fields are kept untouched).
+type K8SEnvClickHouseBackupUpdateSpecInput struct {
+	// Whether scheduled backups are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ClickHouse cluster data volume.
 type K8SEnvClickHouseClusterDiskSpec struct {
 	// Storage class backing the volume.
@@ -5473,6 +6430,8 @@ type K8SEnvClickHouseClusterSpec struct {
 	Quotas []*ClickHouseQuotaSpec `json:"quotas"`
 	// Server configuration settings.
 	ServerSettings []*K8SEnvClickHouseServerSettingSpec `json:"serverSettings"`
+	// Backup configuration.
+	Backup *K8SEnvClickHouseBackupSpec `json:"backup"`
 }
 
 // ClickHouse cluster.
@@ -5518,6 +6477,8 @@ type K8SEnvClickHouseClusterSpecInput struct {
 	Quotas []*ClickHouseQuotaSpecInput `json:"quotas,omitempty"`
 	// Server configuration settings.
 	ServerSettings []*K8SEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
+	// Backup configuration. When unspecified, the existing configuration is kept.
+	Backup *K8SEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
 }
 
 type K8SEnvClickHouseClusterStatus struct {
@@ -5571,6 +6532,8 @@ type K8SEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettings []*K8SEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Partial serverSettings update.
 	ServerSettingsPatch *K8SEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
+	// Backup configuration update.
+	Backup *K8SEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
 }
 
 type K8SEnvClickHouseClustersPatchInput struct {
@@ -6517,6 +7480,92 @@ type UpdateAzureEnvSpecInput struct {
 }
 
 // GCP environment update request input.
+type UpdateGCPEnvHostedInput struct {
+	// Environment name.
+	Name string `json:"name"`
+	// Environment spec.
+	Spec *UpdateGCPEnvHostedSpecInput `json:"spec"`
+	// Environment spec update strategy.
+	// MERGE by default.
+	UpdateStrategy *UpdateStrategy `json:"updateStrategy,omitempty"`
+}
+
+// GCP environment update request result.
+type UpdateGCPEnvHostedResult struct {
+	// Mutation unique identifier.
+	MutationID string `json:"mutationId"`
+	// GCP environment active configuration.
+	Spec *GCPEnvHostedSpec `json:"spec"`
+	// Spec revision (monotonically-increasing).
+	SpecRevision int64 `json:"specRevision"`
+}
+
+// GCP environment configuration update request input.
+type UpdateGCPEnvHostedSpecInput struct {
+	// Number of GCP zones.
+	// At least 2 required (if specified).
+	NumberOfZones *int64 `json:"numberOfZones,omitempty"`
+	// Explicit list of GCP zones.
+	// At least 2 required (if specified).
+	//
+	// Example: ["us-west1-a", "us-west1-b"]
+	Zones []string `json:"zones,omitempty"`
+	// Load balancers configuration.
+	LoadBalancers *GCPEnvHostedLoadBalancersSpecInput `json:"loadBalancers,omitempty"`
+	// List of node groups.
+	// At least one required.
+	NodeGroups []*GCPEnvHostedNodeGroupSpecInput `json:"nodeGroups,omitempty"`
+	// List of maintenance windows during which automatic maintenance is permitted.
+	// By default updates are applied as soon as they are available.
+	MaintenanceWindows []*MaintenanceWindowSpecInput `json:"maintenanceWindows,omitempty"`
+	// Custom domains for TLS certificates.
+	//
+	// Order is preserved.
+	//
+	// Examples:
+	// - ["example.com"]
+	// - ["example.com", "foo.bar.com"]
+	//
+	// Before specifying custom domains, create the following DNS CNAME records
+	// (replace example.com with your domain):
+	//
+	// Required:
+	// - _acme-challenge.example.com. → $env_name.altinity.cloud.
+	//
+	// Public load balancer (if used):
+	// - example.com.                        → _.$env_name.altinity.cloud.
+	// - *.example.com.                      → _.$env_name.altinity.cloud.
+	//
+	// PSC (if used):
+	// - _acme-challenge.psc.example.com.   → psc.$env_name.altinity.cloud.
+	// - psc.example.com.                   → _.psc.$env_name.altinity.cloud.
+	// - *.psc.example.com.                 → _.psc.$env_name.altinity.cloud.
+	CustomDomains []string `json:"customDomains,omitempty"`
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
+	//
+	// Example: ["project1", "project2=5"]
+	PrivateServiceConsumers []string `json:"privateServiceConsumers,omitempty"`
+	// List of private service connections.
+	PrivateServiceConnections []*GCPEnvHostedPrivateServiceConnectionSpecInput `json:"privateServiceConnections,omitempty"`
+	// Metrics endpoint configuration.
+	MetricsEndpoint *MetricsEndpointSpecInput `json:"metricsEndpoint,omitempty"`
+	// Datadog monitoring agent configuration.
+	Datadog *DatadogSpecInput `json:"datadog,omitempty"`
+	// Replaces all ClickHouse clusters exposed by this API.
+	ClickHouseClusters []*GCPEnvHostedClickHouseClusterSpecInput `json:"clickHouseClusters,omitempty"`
+	// Changes ClickHouse clusters exposed by this API. Cannot be combined with clickHouseClusters.
+	ClickHouseClustersPatch *GCPEnvHostedClickHouseClustersPatchInput `json:"clickHouseClustersPatch,omitempty"`
+	// Replaces all ClickHouse Keepers exposed by this API.
+	ClickHouseKeepers []*GCPEnvHostedClickHouseKeeperSpecInput `json:"clickHouseKeepers,omitempty"`
+	// Changes ClickHouse Keepers exposed by this API. Cannot be combined with clickHouseKeepers.
+	ClickHouseKeepersPatch *GCPEnvHostedClickHouseKeepersPatchInput `json:"clickHouseKeepersPatch,omitempty"`
+	// MFA destructive operations.
+	// True by default. Cannot be changed to false after create (but can be enabled if initially disabled).
+	Mfa *bool `json:"mfa,omitempty"`
+}
+
+// GCP environment update request input.
 type UpdateGCPEnvInput struct {
 	// Environment name.
 	Name string `json:"name"`
@@ -6590,7 +7639,10 @@ type UpdateGCPEnvSpecInput struct {
 	CustomDomains []string `json:"customDomains,omitempty"`
 	// Network peering configuration.
 	PeeringConnections []*GCPEnvPeeringConnectionSpecInput `json:"peeringConnections,omitempty"`
-	// List of project IDs representing the network's private service consumers.
+	// List of project IDs + connection limits, in projectID=connectionLimit format
+	// (where connectionLimit can be omitted in which case it defaults to 1).
+	//
+	// Example: ["project1", "project2=5"]
 	PrivateServiceConsumers []string `json:"privateServiceConsumers,omitempty"`
 	// List of private service connections.
 	PrivateServiceConnections []*GCPEnvPrivateServiceConnectionSpecInput `json:"privateServiceConnections,omitempty"`
@@ -7908,6 +8960,177 @@ func (e *GCPEnvClickHouseUserPasswordType) UnmarshalJSON(b []byte) error {
 }
 
 func (e GCPEnvClickHouseUserPasswordType) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type GCPEnvHostedClickHouseEndpointType string
+
+const (
+	GCPEnvHostedClickHouseEndpointTypePublic GCPEnvHostedClickHouseEndpointType = "PUBLIC"
+	GCPEnvHostedClickHouseEndpointTypePsc    GCPEnvHostedClickHouseEndpointType = "PSC"
+)
+
+var AllGCPEnvHostedClickHouseEndpointType = []GCPEnvHostedClickHouseEndpointType{
+	GCPEnvHostedClickHouseEndpointTypePublic,
+	GCPEnvHostedClickHouseEndpointTypePsc,
+}
+
+func (e GCPEnvHostedClickHouseEndpointType) IsValid() bool {
+	switch e {
+	case GCPEnvHostedClickHouseEndpointTypePublic, GCPEnvHostedClickHouseEndpointTypePsc:
+		return true
+	}
+	return false
+}
+
+func (e GCPEnvHostedClickHouseEndpointType) String() string {
+	return string(e)
+}
+
+func (e *GCPEnvHostedClickHouseEndpointType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = GCPEnvHostedClickHouseEndpointType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid GCPEnvHostedClickHouseEndpointType", str)
+	}
+	return nil
+}
+
+func (e GCPEnvHostedClickHouseEndpointType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *GCPEnvHostedClickHouseEndpointType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e GCPEnvHostedClickHouseEndpointType) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type GCPEnvHostedClickHouseProtocol string
+
+const (
+	GCPEnvHostedClickHouseProtocolHTTPS     GCPEnvHostedClickHouseProtocol = "HTTPS"
+	GCPEnvHostedClickHouseProtocolNativeTLS GCPEnvHostedClickHouseProtocol = "NATIVE_TLS"
+	GCPEnvHostedClickHouseProtocolMysql     GCPEnvHostedClickHouseProtocol = "MYSQL"
+)
+
+var AllGCPEnvHostedClickHouseProtocol = []GCPEnvHostedClickHouseProtocol{
+	GCPEnvHostedClickHouseProtocolHTTPS,
+	GCPEnvHostedClickHouseProtocolNativeTLS,
+	GCPEnvHostedClickHouseProtocolMysql,
+}
+
+func (e GCPEnvHostedClickHouseProtocol) IsValid() bool {
+	switch e {
+	case GCPEnvHostedClickHouseProtocolHTTPS, GCPEnvHostedClickHouseProtocolNativeTLS, GCPEnvHostedClickHouseProtocolMysql:
+		return true
+	}
+	return false
+}
+
+func (e GCPEnvHostedClickHouseProtocol) String() string {
+	return string(e)
+}
+
+func (e *GCPEnvHostedClickHouseProtocol) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = GCPEnvHostedClickHouseProtocol(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid GCPEnvHostedClickHouseProtocol", str)
+	}
+	return nil
+}
+
+func (e GCPEnvHostedClickHouseProtocol) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *GCPEnvHostedClickHouseProtocol) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e GCPEnvHostedClickHouseProtocol) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Password encoding.
+type GCPEnvHostedClickHouseUserPasswordType string
+
+const (
+	// SHA-256 digest, hex encoded.
+	GCPEnvHostedClickHouseUserPasswordTypeSha256Hex GCPEnvHostedClickHouseUserPasswordType = "SHA256_HEX"
+	// Double SHA-1 digest, hex encoded.
+	// Use only when you need compatibility with legacy MySQL clients. Otherwise its use is discouraged.
+	GCPEnvHostedClickHouseUserPasswordTypeDoubleSha1Hex GCPEnvHostedClickHouseUserPasswordType = "DOUBLE_SHA1_HEX"
+)
+
+var AllGCPEnvHostedClickHouseUserPasswordType = []GCPEnvHostedClickHouseUserPasswordType{
+	GCPEnvHostedClickHouseUserPasswordTypeSha256Hex,
+	GCPEnvHostedClickHouseUserPasswordTypeDoubleSha1Hex,
+}
+
+func (e GCPEnvHostedClickHouseUserPasswordType) IsValid() bool {
+	switch e {
+	case GCPEnvHostedClickHouseUserPasswordTypeSha256Hex, GCPEnvHostedClickHouseUserPasswordTypeDoubleSha1Hex:
+		return true
+	}
+	return false
+}
+
+func (e GCPEnvHostedClickHouseUserPasswordType) String() string {
+	return string(e)
+}
+
+func (e *GCPEnvHostedClickHouseUserPasswordType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = GCPEnvHostedClickHouseUserPasswordType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid GCPEnvHostedClickHouseUserPasswordType", str)
+	}
+	return nil
+}
+
+func (e GCPEnvHostedClickHouseUserPasswordType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *GCPEnvHostedClickHouseUserPasswordType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e GCPEnvHostedClickHouseUserPasswordType) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
