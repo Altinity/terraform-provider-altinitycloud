@@ -290,4 +290,18 @@ func TestToSDK_MFA(t *testing.T) {
 	}
 }
 
+func TestApplySpec_MFA(t *testing.T) {
+	for _, want := range []bool{true, false} {
+		model := minimalModel()
+		spec := minimalSpec()
+		spec.Mfa = want
+		if diags := model.applySpec(context.Background(), "dummy-env", spec, 1); diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		if model.MFA.IsNull() || model.MFA.ValueBool() != want {
+			t.Errorf("mfa = %v, want %v", model.MFA, want)
+		}
+	}
+}
+
 func boolPtr(b bool) *bool { return &b }

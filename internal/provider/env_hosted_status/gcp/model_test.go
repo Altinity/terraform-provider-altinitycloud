@@ -25,3 +25,10 @@ func TestGCPEnvHostedStatusModel_toModel(t *testing.T) {
 	assert.Equal(t, types.BoolValue(true), model.PendingDelete)
 	assert.Equal(t, types.StringValue("projects/p/regions/us-west1/serviceAttachments/a"), model.PrivateServiceAttachmentURI)
 }
+
+func TestGCPEnvHostedStatusModel_toModel_NoAttachmentIsNull(t *testing.T) {
+	var model GCPEnvHostedStatusModel
+	model.toModel(sdk.GetGCPEnvHostedStatus_GCPEnvHosted{Name: "test-env"})
+
+	assert.True(t, model.PrivateServiceAttachmentURI.IsNull())
+}

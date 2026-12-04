@@ -20,6 +20,9 @@ type GCPEnvHostedStatusModel struct {
 func (model *GCPEnvHostedStatusModel) toModel(env sdk.GetGCPEnvHostedStatus_GCPEnvHosted) {
 	model.Name = types.StringValue(env.Name)
 	model.AppliedSpecRevision = types.Int64Value(env.Status.AppliedSpecRevision)
-	model.PrivateServiceAttachmentURI = types.StringValue(env.Status.PrivateServiceAttachmentURI)
+	model.PrivateServiceAttachmentURI = types.StringNull()
+	if env.Status.PrivateServiceAttachmentURI != "" {
+		model.PrivateServiceAttachmentURI = types.StringValue(env.Status.PrivateServiceAttachmentURI)
+	}
 	model.PendingDelete = types.BoolValue(env.Status.PendingDelete)
 }

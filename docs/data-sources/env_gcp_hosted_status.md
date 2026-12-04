@@ -72,7 +72,7 @@ data "altinitycloud_env_gcp_hosted_status" "current" {
 - `applied_spec_revision` (Number) Applied spec revision
 - `id` (String) ID of the environment (automatically generated based on the name)
 - `pending_delete` (Boolean) `true` indicates that environment is pending deletion
-- `private_service_attachment_uri` (String) Private Service Connect service attachment URI. Empty until `private_service_consumers` is set.
+- `private_service_attachment_uri` (String) Private Service Connect service attachment URI. Null until `private_service_consumers` is set.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`
