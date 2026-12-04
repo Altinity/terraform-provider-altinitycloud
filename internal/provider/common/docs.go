@@ -73,6 +73,7 @@ const LOAD_BALANCER_ENABLED_DESCRIPTION = "Set to `true` if load balancer is ena
 const NODE_GROUP_DESCRIPTION = "List of node groups. At least one required."
 const NODE_GROUP_CAPACITY_PER_ZONE_DESCRIPTION = "Maximum number of instances per availability zone."
 const NODE_GROUP_ZONES_DESCRIPTION = "Availability zones. Check possible available zones in your cloud provider documentation"
+const NODE_GROUP_ZONES_DEFAULT_DESCRIPTION = NODE_GROUP_ZONES_DESCRIPTION + ". Defaults to the environment zones."
 const NODE_GROUP_RESERVATIONS_DESCRIPTION = `Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
 
 		Possible values:

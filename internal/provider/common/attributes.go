@@ -471,7 +471,7 @@ func GetNodeGroupAttribute(nodeTypeDescription string) rschema.NestedAttributeOb
 				ElementType:         types.StringType,
 				Optional:            true,
 				Computed:            true,
-				MarkdownDescription: NODE_GROUP_ZONES_DESCRIPTION,
+				MarkdownDescription: NODE_GROUP_ZONES_DEFAULT_DESCRIPTION,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 				},

@@ -168,7 +168,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--private_link_service"></a>
