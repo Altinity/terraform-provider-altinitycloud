@@ -16,7 +16,6 @@ type ValidateConfigResource interface {
 }
 
 // Regression: an unknown nested struct-pointer attr must not crash ValidateConfig.
-// nestedAttrs are object attributes held unknown both with datadog null and with datadog a known object.
 func AssertValidateConfigToleratesUnknown(t *testing.T, r ValidateConfigResource, nestedAttrs ...string) {
 	t.Helper()
 	ctx := context.Background()
