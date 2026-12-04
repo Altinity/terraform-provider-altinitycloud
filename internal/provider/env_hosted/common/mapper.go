@@ -6,9 +6,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// A never-configured Optional list must stay null, otherwise the API's empty list turns into a permanent diff.
+// Null only for an empty API list on a null prior; remote values must surface (e.g. after import) or REPLACE wipes them unseen.
 func OptionalListToModel(prior types.List, spec []string) (types.List, diag.Diagnostics) {
-	if prior.IsNull() {
+	if prior.IsNull() && len(spec) == 0 {
 		return types.ListNull(types.StringType), nil
 	}
 

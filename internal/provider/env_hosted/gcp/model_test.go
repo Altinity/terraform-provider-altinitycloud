@@ -156,6 +156,33 @@ func TestApplySpec_MinimalConfigKeepsOmittedAttributesNull(t *testing.T) {
 	}
 }
 
+func TestApplySpec_ImportSurfacesRemoteConsumersAndDomains(t *testing.T) {
+	model := minimalModel()
+
+	spec := minimalSpec()
+	spec.PrivateServiceConsumers = []string{"project1"}
+	spec.CustomDomains = []string{"example.com"}
+
+	if diags := model.applySpec(context.Background(), "dummy-env", spec, 1); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if model.PrivateServiceConsumers.IsNull() || firstString(t, model.PrivateServiceConsumers) != "project1" {
+		t.Errorf("private_service_consumers = %v, want [project1]", model.PrivateServiceConsumers)
+	}
+	if model.CustomDomains.IsNull() || firstString(t, model.CustomDomains) != "example.com" {
+		t.Errorf("custom_domains = %v, want [example.com]", model.CustomDomains)
+	}
+
+	_, update, diags := model.toSDK(context.Background())
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if len(update.Spec.PrivateServiceConsumers) != 1 || len(update.Spec.CustomDomains) != 1 {
+		t.Errorf("update consumers/domains = %v/%v, want remote values carried", update.Spec.PrivateServiceConsumers, update.Spec.CustomDomains)
+	}
+}
+
 func TestApplySpec_RoundTripsPrivateServiceSettingsInConfigOrder(t *testing.T) {
 	model := minimalModel()
 	model.PrivateServiceConsumers = stringList("project2=5", "project1")
