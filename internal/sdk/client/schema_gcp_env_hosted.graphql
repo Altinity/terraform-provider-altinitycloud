@@ -1,0 +1,95 @@
+query GetGCPEnvHosted($name: String!) {
+  gcpEnvHosted(name: $name) {
+    name
+    spec {
+      ...GCPEnvHostedSpecFragment
+    }
+    specRevision
+  }
+}
+
+query GetGCPEnvHostedStatus($name: String!) {
+  gcpEnvHosted(name: $name) {
+    name
+    specRevision
+    status {
+      appliedSpecRevision
+      pendingDelete
+      privateServiceAttachmentURI
+      errors {
+        code
+        message
+      }
+    }
+  }
+}
+
+mutation CreateGCPEnvHosted($input: CreateGCPEnvHostedInput!) {
+  createGCPEnvHosted(input: $input) {
+    mutationId
+    spec {
+      ...GCPEnvHostedSpecFragment
+    }
+    specRevision
+  }
+}
+
+mutation UpdateGCPEnvHosted($input: UpdateGCPEnvHostedInput!) {
+  updateGCPEnvHosted(input: $input) {
+    mutationId
+    spec {
+      ...GCPEnvHostedSpecFragment
+    }
+    specRevision
+  }
+}
+
+mutation DeleteGCPEnvHosted($input: DeleteGCPEnvHostedInput!) {
+  deleteGCPEnvHosted(input: $input) {
+    mutationId
+    pendingMFA
+  }
+}
+
+fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
+  cidr
+  region
+  zones
+  loadBalancers {
+    public {
+      enabled
+      sourceIPRanges
+    }
+  }
+  nodeGroups {
+    name
+    nodeType
+    zones
+    capacityPerZone
+    reservations
+  }
+  maintenanceWindows {
+    name
+    enabled
+    hour
+    lengthInHours
+    days
+  }
+  customDomains
+  privateServiceConsumers
+  privateServiceConnections {
+    name
+    target
+  }
+  metricsEndpoint {
+    enabled
+    sourceIPRanges
+  }
+  datadog {
+    enabled
+    domain
+    logsEnabled
+    metricsEnabled
+  }
+  mfa
+}

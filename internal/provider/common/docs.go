@@ -354,3 +354,12 @@ const HOSTED_AWS_CIDR_DESCRIPTION = "VPC CIDR block assigned to the environment.
 const HOSTED_NODE_GROUP_ZONE_IDS_DESCRIPTION = "Availability zone ids the node group spans. Defaults to the environment zone ids."
 const HOSTED_RESOURCE_PREFIX_DESCRIPTION = "Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**"
 const HOSTED_EXTERNAL_BUCKET_DESCRIPTION = "List of external S3 buckets to allow access to. The environment IAM roles are granted access to every bucket listed here."
+const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 required.
+
+		Examples:
+		- ["us-west1-a", "us-west1-b"]
+`
+const HOSTED_GCP_CIDR_DESCRIPTION = "Network CIDR block assigned to the environment."
+const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
+const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
+const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Empty until `private_service_consumers` is set."

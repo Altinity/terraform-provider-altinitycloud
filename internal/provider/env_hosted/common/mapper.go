@@ -6,21 +6,28 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// Mirrors CustomDomainsToModel: a resource that never configured the attribute must
-// keep it null, otherwise the API's empty list turns into a permanent diff.
-func CustomDomainsToModel(prior types.List, specCustomDomains []string) (types.List, diag.Diagnostics) {
+// A never-configured Optional list must stay null, otherwise the API's empty list turns into a permanent diff.
+func OptionalListToModel(prior types.List, spec []string) (types.List, diag.Diagnostics) {
 	if prior.IsNull() {
 		return types.ListNull(types.StringType), nil
 	}
 
-	return common.ListToModel(specCustomDomains)
+	return common.ListToModel(spec)
 }
 
 // The API only guarantees uniqueness on name; fall back to node_type while the computed name is still unknown.
 func NodeGroupKey(ng NodeGroupsModel) string {
-	if ng.Name.IsNull() || ng.Name.IsUnknown() || ng.Name.ValueString() == "" {
-		return ng.NodeType.ValueString()
+	return nodeGroupKey(ng.Name, ng.NodeType)
+}
+
+func ZonesNodeGroupKey(ng common.NodeGroupsModel) string {
+	return nodeGroupKey(ng.Name, ng.NodeType)
+}
+
+func nodeGroupKey(name, nodeType types.String) string {
+	if name.IsNull() || name.IsUnknown() || name.ValueString() == "" {
+		return nodeType.ValueString()
 	}
 
-	return ng.Name.ValueString()
+	return name.ValueString()
 }

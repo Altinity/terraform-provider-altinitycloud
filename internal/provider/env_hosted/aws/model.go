@@ -247,7 +247,7 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 
 	model.ZoneIDs, diags = common.ListToModel(zoneIDs)
 	allDiags.Append(diags...)
-	model.CustomDomains, diags = hosted.CustomDomainsToModel(model.CustomDomains, spec.CustomDomains)
+	model.CustomDomains, diags = hosted.OptionalListToModel(model.CustomDomains, spec.CustomDomains)
 	allDiags.Append(diags...)
 	model.NodeGroups, diags = nodeGroupsToModel(spec.NodeGroups)
 	allDiags.Append(diags...)
