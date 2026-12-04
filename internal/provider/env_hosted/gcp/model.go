@@ -149,6 +149,8 @@ func (model *GCPEnvHostedModel) applySpec(ctx context.Context, name string, spec
 
 	zones, diags := common.ReorderList(ctx, model.Zones, spec.Zones)
 	allDiags.Append(diags...)
+	consumers, diags := common.ReorderList(ctx, model.PrivateServiceConsumers, spec.PrivateServiceConsumers)
+	allDiags.Append(diags...)
 
 	model.Name = types.StringValue(name)
 	model.SpecRevision = types.Int64Value(specRevision)
@@ -160,7 +162,7 @@ func (model *GCPEnvHostedModel) applySpec(ctx context.Context, name string, spec
 	allDiags.Append(diags...)
 	model.CustomDomains, diags = hosted.OptionalListToModel(model.CustomDomains, spec.CustomDomains)
 	allDiags.Append(diags...)
-	model.PrivateServiceConsumers, diags = hosted.OptionalListToModel(model.PrivateServiceConsumers, spec.PrivateServiceConsumers)
+	model.PrivateServiceConsumers, diags = hosted.OptionalListToModel(model.PrivateServiceConsumers, consumers)
 	allDiags.Append(diags...)
 	model.NodeGroups, diags = nodeGroupsToModel(spec.NodeGroups)
 	allDiags.Append(diags...)

@@ -192,7 +192,7 @@ func TestApplySpec_RoundTripsPrivateServiceSettingsInConfigOrder(t *testing.T) {
 	}
 
 	spec := minimalSpec()
-	spec.PrivateServiceConsumers = []string{"project2=5", "project1"}
+	spec.PrivateServiceConsumers = []string{"project1", "project2=5"}
 	spec.PrivateServiceConnections = []*sdk.GCPEnvHostedSpecFragment_PrivateServiceConnections{
 		{Name: "a", Target: "ta"},
 		{Name: "b", Target: "tb"},
