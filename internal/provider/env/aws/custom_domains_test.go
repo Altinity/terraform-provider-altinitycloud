@@ -17,9 +17,7 @@ func customDomainList(vals ...string) types.List {
 	return types.ListValueMust(types.StringType, elems)
 }
 
-// toModel is state-aware: the field the user manages (per prior state) is refreshed
-// from the API, the other stays null. This prevents the API customDomains[0] echo
-// from flipping a list-managed env into a permanent diff on the deprecated scalar.
+// toModel is state-aware: the managed field refreshes, the other stays null, unless several remote domains force the list.
 func TestAWSEnvModel_toModel_CustomDomains(t *testing.T) {
 	apiSpec := func() *sdk.AWSEnvSpecFragment {
 		return &sdk.AWSEnvSpecFragment{
@@ -47,7 +45,9 @@ func TestAWSEnvModel_toModel_CustomDomains(t *testing.T) {
 
 	t.Run("scalar-managed prior -> mirror scalar, list null", func(t *testing.T) {
 		model := &AWSEnvModel{} // prior custom_domains null
-		diags := model.toModel(sdk.GetAWSEnv_AWSEnv{Name: "env", Spec: apiSpec()})
+		spec := apiSpec()
+		spec.CustomDomains = []string{"a.com"}
+		diags := model.toModel(sdk.GetAWSEnv_AWSEnv{Name: "env", Spec: spec})
 		if diags.HasError() {
 			t.Fatalf("toModel: %v", diags)
 		}
@@ -56,6 +56,22 @@ func TestAWSEnvModel_toModel_CustomDomains(t *testing.T) {
 		}
 		if !model.CustomDomains.IsNull() {
 			t.Errorf("custom_domains: expected null, got %v", model.CustomDomains)
+		}
+	})
+
+	t.Run("null prior with several remote domains -> surface list so REPLACE can't drop them unseen", func(t *testing.T) {
+		model := &AWSEnvModel{}
+		diags := model.toModel(sdk.GetAWSEnv_AWSEnv{Name: "env", Spec: apiSpec()})
+		if diags.HasError() {
+			t.Fatalf("toModel: %v", diags)
+		}
+		if !model.CustomDomain.IsNull() {
+			t.Errorf("custom_domain: expected null, got %q", model.CustomDomain.ValueString())
+		}
+		var got []string
+		model.CustomDomains.ElementsAs(context.Background(), &got, false)
+		if len(got) != 2 {
+			t.Errorf("custom_domains: expected [a.com b.com], got %v", got)
 		}
 	})
 }
