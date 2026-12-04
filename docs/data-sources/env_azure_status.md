@@ -2,12 +2,12 @@
 page_title: "altinitycloud_env_azure_status Data Source - terraform-provider-altinitycloud"
 subcategory: ""
 description: |-
-  Altinity.Cloud Azure environment status data source. It will long pool the status until matching_spec is true. Use this data source to wait for the environment is fully provisioned.
+  Altinity.Cloud Azure environment status data source. When wait_for_applied_spec_revision is set, it polls the status until applied_spec_revision reaches that revision. Use this data source to wait until the environment is fully provisioned.
 ---
 
 # altinitycloud_env_azure_status (Data Source)
 
-Altinity.Cloud Azure environment status data source. It will long pool the status until `matching_spec` is `true`. Use this data source to wait for the environment is fully provisioned.
+Altinity.Cloud Azure environment status data source. When `wait_for_applied_spec_revision` is set, it polls the status until `applied_spec_revision` reaches that revision. Use this data source to wait until the environment is fully provisioned.
 
 ## Example Usage
 

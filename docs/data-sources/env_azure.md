@@ -81,7 +81,7 @@ Bring Your Own Cloud (BYOC) Azure environment data source.
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
@@ -168,7 +168,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--private_link_service"></a>

@@ -31,7 +31,7 @@ func (d *AWSEnvHostedDataSource) Metadata(ctx context.Context, req datasource.Me
 func (d *AWSEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 	tflog.Trace(ctx, "reading hosted aws env data source")
 
-	var data AWSEnvHostedResourceModel
+	var data AWSEnvHostedDataSourceModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return

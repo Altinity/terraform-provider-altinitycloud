@@ -97,8 +97,8 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 		MarkdownDescription: common.LOAD_BALANCER_DESCRIPTION,
 		PlanModifiers: []planmodifier.Object{
 			modifiers.DefaultObject(map[string]attr.Value{
-				"public":   loadBalancerDefaultObject,
-				"internal": loadBalancerDefaultObject,
+				"public":   common.LoadBalancerDefaultObject,
+				"internal": common.LoadBalancerDefaultObject,
 			}),
 		},
 		Attributes: map[string]rschema.Attribute{
@@ -106,7 +106,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: common.LOAD_BALANCER_PUBLIC_DESCRIPTION,
-				Default:             objectdefault.StaticValue(loadBalancerDefaultObject),
+				Default:             objectdefault.StaticValue(common.LoadBalancerDefaultObject),
 				Attributes: map[string]rschema.Attribute{
 					"enabled":          common.EnabledAttribute,
 					"source_ip_ranges": common.SourceIPRangesAttribute,
@@ -116,7 +116,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: common.LOAD_BALANCER_INTERNAL_DESCRIPTION,
-				Default:             objectdefault.StaticValue(loadBalancerDefaultObject),
+				Default:             objectdefault.StaticValue(common.LoadBalancerDefaultObject),
 				Attributes: map[string]rschema.Attribute{
 					"enabled":          common.EnabledAttribute,
 					"source_ip_ranges": common.SourceIPRangesAttribute,
@@ -190,18 +190,5 @@ var privateLinkServiceDefaultObject, _ = types.ObjectValue(
 	},
 	map[string]attr.Value{
 		"allowed_subscriptions": types.ListNull(types.StringType),
-	},
-)
-
-var loadBalancerDefaultObject, _ = types.ObjectValue(
-	map[string]attr.Type{
-		"enabled": types.BoolType,
-		"source_ip_ranges": types.ListType{
-			ElemType: types.StringType,
-		},
-	},
-	map[string]attr.Value{
-		"enabled":          types.BoolValue(false),
-		"source_ip_ranges": types.ListNull(types.StringType),
 	},
 )

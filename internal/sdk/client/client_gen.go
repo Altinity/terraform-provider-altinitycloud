@@ -585,6 +585,94 @@ func (t *GCPEnvSpecFragment) GetMfa() bool {
 	return t.Mfa
 }
 
+type GCPEnvHostedSpecFragment struct {
+	Cidr                      string                                                "json:\"cidr\" graphql:\"cidr\""
+	Region                    string                                                "json:\"region\" graphql:\"region\""
+	Zones                     []string                                              "json:\"zones\" graphql:\"zones\""
+	LoadBalancers             GCPEnvHostedSpecFragment_LoadBalancers                "json:\"loadBalancers\" graphql:\"loadBalancers\""
+	NodeGroups                []*GCPEnvHostedSpecFragment_NodeGroups                "json:\"nodeGroups\" graphql:\"nodeGroups\""
+	MaintenanceWindows        []*GCPEnvHostedSpecFragment_MaintenanceWindows        "json:\"maintenanceWindows\" graphql:\"maintenanceWindows\""
+	CustomDomains             []string                                              "json:\"customDomains\" graphql:\"customDomains\""
+	PrivateServiceConsumers   []string                                              "json:\"privateServiceConsumers\" graphql:\"privateServiceConsumers\""
+	PrivateServiceConnections []*GCPEnvHostedSpecFragment_PrivateServiceConnections "json:\"privateServiceConnections\" graphql:\"privateServiceConnections\""
+	MetricsEndpoint           GCPEnvHostedSpecFragment_MetricsEndpoint              "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
+	Datadog                   GCPEnvHostedSpecFragment_Datadog                      "json:\"datadog\" graphql:\"datadog\""
+	Mfa                       bool                                                  "json:\"mfa\" graphql:\"mfa\""
+}
+
+func (t *GCPEnvHostedSpecFragment) GetCidr() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.Cidr
+}
+func (t *GCPEnvHostedSpecFragment) GetRegion() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.Region
+}
+func (t *GCPEnvHostedSpecFragment) GetZones() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.Zones
+}
+func (t *GCPEnvHostedSpecFragment) GetLoadBalancers() *GCPEnvHostedSpecFragment_LoadBalancers {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return &t.LoadBalancers
+}
+func (t *GCPEnvHostedSpecFragment) GetNodeGroups() []*GCPEnvHostedSpecFragment_NodeGroups {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.NodeGroups
+}
+func (t *GCPEnvHostedSpecFragment) GetMaintenanceWindows() []*GCPEnvHostedSpecFragment_MaintenanceWindows {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.MaintenanceWindows
+}
+func (t *GCPEnvHostedSpecFragment) GetCustomDomains() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.CustomDomains
+}
+func (t *GCPEnvHostedSpecFragment) GetPrivateServiceConsumers() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.PrivateServiceConsumers
+}
+func (t *GCPEnvHostedSpecFragment) GetPrivateServiceConnections() []*GCPEnvHostedSpecFragment_PrivateServiceConnections {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.PrivateServiceConnections
+}
+func (t *GCPEnvHostedSpecFragment) GetMetricsEndpoint() *GCPEnvHostedSpecFragment_MetricsEndpoint {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return &t.MetricsEndpoint
+}
+func (t *GCPEnvHostedSpecFragment) GetDatadog() *GCPEnvHostedSpecFragment_Datadog {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return &t.Datadog
+}
+func (t *GCPEnvHostedSpecFragment) GetMfa() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment{}
+	}
+	return t.Mfa
+}
+
 type HCloudEnvSpecFragment struct {
 	LoadBalancers         HCloudEnvSpecFragment_LoadBalancers         "json:\"loadBalancers\" graphql:\"loadBalancers\""
 	LoadBalancingStrategy LoadBalancingStrategy                       "json:\"loadBalancingStrategy\" graphql:\"loadBalancingStrategy\""
@@ -2072,6 +2160,181 @@ func (t *GCPEnvSpecFragment_Datadog) GetLogsEnabled() bool {
 func (t *GCPEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
 	if t == nil {
 		t = &GCPEnvSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
+type GCPEnvHostedSpecFragment_LoadBalancers_Public struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GCPEnvHostedSpecFragment_LoadBalancers_Public) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.Enabled
+}
+func (t *GCPEnvHostedSpecFragment_LoadBalancers_Public) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.SourceIPRanges
+}
+
+type GCPEnvHostedSpecFragment_LoadBalancers struct {
+	Public GCPEnvHostedSpecFragment_LoadBalancers_Public "json:\"public\" graphql:\"public\""
+}
+
+func (t *GCPEnvHostedSpecFragment_LoadBalancers) GetPublic() *GCPEnvHostedSpecFragment_LoadBalancers_Public {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_LoadBalancers{}
+	}
+	return &t.Public
+}
+
+type GCPEnvHostedSpecFragment_NodeGroups struct {
+	CapacityPerZone int64             "json:\"capacityPerZone\" graphql:\"capacityPerZone\""
+	Name            string            "json:\"name\" graphql:\"name\""
+	NodeType        string            "json:\"nodeType\" graphql:\"nodeType\""
+	Reservations    []NodeReservation "json:\"reservations\" graphql:\"reservations\""
+	Zones           []string          "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GCPEnvHostedSpecFragment_NodeGroups) GetCapacityPerZone() int64 {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.CapacityPerZone
+}
+func (t *GCPEnvHostedSpecFragment_NodeGroups) GetName() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Name
+}
+func (t *GCPEnvHostedSpecFragment_NodeGroups) GetNodeType() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.NodeType
+}
+func (t *GCPEnvHostedSpecFragment_NodeGroups) GetReservations() []NodeReservation {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Reservations
+}
+func (t *GCPEnvHostedSpecFragment_NodeGroups) GetZones() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Zones
+}
+
+type GCPEnvHostedSpecFragment_MaintenanceWindows struct {
+	Days          []Day  "json:\"days\" graphql:\"days\""
+	Enabled       bool   "json:\"enabled\" graphql:\"enabled\""
+	Hour          int64  "json:\"hour\" graphql:\"hour\""
+	LengthInHours int64  "json:\"lengthInHours\" graphql:\"lengthInHours\""
+	Name          string "json:\"name\" graphql:\"name\""
+}
+
+func (t *GCPEnvHostedSpecFragment_MaintenanceWindows) GetDays() []Day {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Days
+}
+func (t *GCPEnvHostedSpecFragment_MaintenanceWindows) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Enabled
+}
+func (t *GCPEnvHostedSpecFragment_MaintenanceWindows) GetHour() int64 {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Hour
+}
+func (t *GCPEnvHostedSpecFragment_MaintenanceWindows) GetLengthInHours() int64 {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.LengthInHours
+}
+func (t *GCPEnvHostedSpecFragment_MaintenanceWindows) GetName() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Name
+}
+
+type GCPEnvHostedSpecFragment_PrivateServiceConnections struct {
+	Name   string "json:\"name\" graphql:\"name\""
+	Target string "json:\"target\" graphql:\"target\""
+}
+
+func (t *GCPEnvHostedSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GCPEnvHostedSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
+type GCPEnvHostedSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GCPEnvHostedSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *GCPEnvHostedSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type GCPEnvHostedSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *GCPEnvHostedSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *GCPEnvHostedSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *GCPEnvHostedSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *GCPEnvHostedSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_Datadog{}
 	}
 	return t.MetricsEnabled
 }
@@ -7333,6 +7596,699 @@ func (t *DeleteGCPEnv_DeleteGCPEnv) GetPendingMfa() bool {
 	return t.PendingMfa
 }
 
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.Enabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.SourceIPRanges
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers struct {
+	Public GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public "json:\"public\" graphql:\"public\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers) GetPublic() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers{}
+	}
+	return &t.Public
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups struct {
+	CapacityPerZone int64             "json:\"capacityPerZone\" graphql:\"capacityPerZone\""
+	Name            string            "json:\"name\" graphql:\"name\""
+	NodeType        string            "json:\"nodeType\" graphql:\"nodeType\""
+	Reservations    []NodeReservation "json:\"reservations\" graphql:\"reservations\""
+	Zones           []string          "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetCapacityPerZone() int64 {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.CapacityPerZone
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetName() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetNodeType() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.NodeType
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetReservations() []NodeReservation {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Reservations
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetZones() []string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Zones
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows struct {
+	Days          []Day  "json:\"days\" graphql:\"days\""
+	Enabled       bool   "json:\"enabled\" graphql:\"enabled\""
+	Hour          int64  "json:\"hour\" graphql:\"hour\""
+	LengthInHours int64  "json:\"lengthInHours\" graphql:\"lengthInHours\""
+	Name          string "json:\"name\" graphql:\"name\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetDays() []Day {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Days
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Enabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetHour() int64 {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Hour
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetLengthInHours() int64 {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.LengthInHours
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetName() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Name
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections struct {
+	Name   string "json:\"name\" graphql:\"name\""
+	Target string "json:\"target\" graphql:\"target\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
+type GetGCPEnvHosted_GCPEnvHosted struct {
+	Name         string                    "json:\"name\" graphql:\"name\""
+	Spec         *GCPEnvHostedSpecFragment "json:\"spec\" graphql:\"spec\""
+	SpecRevision int64                     "json:\"specRevision\" graphql:\"specRevision\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted) GetName() string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted) GetSpec() *GCPEnvHostedSpecFragment {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted{}
+	}
+	return t.Spec
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted) GetSpecRevision() int64 {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted{}
+	}
+	return t.SpecRevision
+}
+
+type GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors struct {
+	Code    EnvStatusErrorCode "json:\"code\" graphql:\"code\""
+	Message string             "json:\"message\" graphql:\"message\""
+}
+
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors) GetCode() *EnvStatusErrorCode {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors{}
+	}
+	return &t.Code
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors) GetMessage() string {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors{}
+	}
+	return t.Message
+}
+
+type GetGCPEnvHostedStatus_GCPEnvHosted_Status struct {
+	AppliedSpecRevision         int64                                               "json:\"appliedSpecRevision\" graphql:\"appliedSpecRevision\""
+	Errors                      []*GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors "json:\"errors\" graphql:\"errors\""
+	PendingDelete               bool                                                "json:\"pendingDelete\" graphql:\"pendingDelete\""
+	PrivateServiceAttachmentURI string                                              "json:\"privateServiceAttachmentURI\" graphql:\"privateServiceAttachmentURI\""
+}
+
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status) GetAppliedSpecRevision() int64 {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status{}
+	}
+	return t.AppliedSpecRevision
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status) GetErrors() []*GetGCPEnvHostedStatus_GCPEnvHosted_Status_Errors {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status{}
+	}
+	return t.Errors
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status) GetPendingDelete() bool {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status{}
+	}
+	return t.PendingDelete
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted_Status) GetPrivateServiceAttachmentURI() string {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted_Status{}
+	}
+	return t.PrivateServiceAttachmentURI
+}
+
+type GetGCPEnvHostedStatus_GCPEnvHosted struct {
+	Name         string                                    "json:\"name\" graphql:\"name\""
+	SpecRevision int64                                     "json:\"specRevision\" graphql:\"specRevision\""
+	Status       GetGCPEnvHostedStatus_GCPEnvHosted_Status "json:\"status\" graphql:\"status\""
+}
+
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted) GetName() string {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted) GetSpecRevision() int64 {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted{}
+	}
+	return t.SpecRevision
+}
+func (t *GetGCPEnvHostedStatus_GCPEnvHosted) GetStatus() *GetGCPEnvHostedStatus_GCPEnvHosted_Status {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus_GCPEnvHosted{}
+	}
+	return &t.Status
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.Enabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.SourceIPRanges
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers struct {
+	Public CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public "json:\"public\" graphql:\"public\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers) GetPublic() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers{}
+	}
+	return &t.Public
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups struct {
+	CapacityPerZone int64             "json:\"capacityPerZone\" graphql:\"capacityPerZone\""
+	Name            string            "json:\"name\" graphql:\"name\""
+	NodeType        string            "json:\"nodeType\" graphql:\"nodeType\""
+	Reservations    []NodeReservation "json:\"reservations\" graphql:\"reservations\""
+	Zones           []string          "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetCapacityPerZone() int64 {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.CapacityPerZone
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetNodeType() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.NodeType
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetReservations() []NodeReservation {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Reservations
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetZones() []string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Zones
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows struct {
+	Days          []Day  "json:\"days\" graphql:\"days\""
+	Enabled       bool   "json:\"enabled\" graphql:\"enabled\""
+	Hour          int64  "json:\"hour\" graphql:\"hour\""
+	LengthInHours int64  "json:\"lengthInHours\" graphql:\"lengthInHours\""
+	Name          string "json:\"name\" graphql:\"name\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetDays() []Day {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Days
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Enabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetHour() int64 {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Hour
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetLengthInHours() int64 {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.LengthInHours
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Name
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections struct {
+	Name   string "json:\"name\" graphql:\"name\""
+	Target string "json:\"target\" graphql:\"target\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
+type CreateGCPEnvHosted_CreateGCPEnvHosted struct {
+	MutationID   string                    "json:\"mutationId\" graphql:\"mutationId\""
+	Spec         *GCPEnvHostedSpecFragment "json:\"spec\" graphql:\"spec\""
+	SpecRevision int64                     "json:\"specRevision\" graphql:\"specRevision\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted) GetMutationID() string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted{}
+	}
+	return t.MutationID
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted) GetSpec() *GCPEnvHostedSpecFragment {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted{}
+	}
+	return t.Spec
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted) GetSpecRevision() int64 {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted{}
+	}
+	return t.SpecRevision
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.Enabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public{}
+	}
+	return t.SourceIPRanges
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers struct {
+	Public UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public "json:\"public\" graphql:\"public\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers) GetPublic() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers_Public {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_LoadBalancers{}
+	}
+	return &t.Public
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups struct {
+	CapacityPerZone int64             "json:\"capacityPerZone\" graphql:\"capacityPerZone\""
+	Name            string            "json:\"name\" graphql:\"name\""
+	NodeType        string            "json:\"nodeType\" graphql:\"nodeType\""
+	Reservations    []NodeReservation "json:\"reservations\" graphql:\"reservations\""
+	Zones           []string          "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetCapacityPerZone() int64 {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.CapacityPerZone
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetNodeType() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.NodeType
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetReservations() []NodeReservation {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Reservations
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups) GetZones() []string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_NodeGroups{}
+	}
+	return t.Zones
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows struct {
+	Days          []Day  "json:\"days\" graphql:\"days\""
+	Enabled       bool   "json:\"enabled\" graphql:\"enabled\""
+	Hour          int64  "json:\"hour\" graphql:\"hour\""
+	LengthInHours int64  "json:\"lengthInHours\" graphql:\"lengthInHours\""
+	Name          string "json:\"name\" graphql:\"name\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetDays() []Day {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Days
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Enabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetHour() int64 {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Hour
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetLengthInHours() int64 {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.LengthInHours
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MaintenanceWindows{}
+	}
+	return t.Name
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections struct {
+	Name   string "json:\"name\" graphql:\"name\""
+	Target string "json:\"target\" graphql:\"target\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections) GetTarget() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_PrivateServiceConnections{}
+	}
+	return t.Target
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint struct {
+	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
+	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.Enabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_MetricsEndpoint{}
+	}
+	return t.SourceIPRanges
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog struct {
+	Domain         string "json:\"domain\" graphql:\"domain\""
+	Enabled        bool   "json:\"enabled\" graphql:\"enabled\""
+	LogsEnabled    bool   "json:\"logsEnabled\" graphql:\"logsEnabled\""
+	MetricsEnabled bool   "json:\"metricsEnabled\" graphql:\"metricsEnabled\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetDomain() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Domain
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.Enabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetLogsEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.LogsEnabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog) GetMetricsEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Datadog{}
+	}
+	return t.MetricsEnabled
+}
+
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted struct {
+	MutationID   string                    "json:\"mutationId\" graphql:\"mutationId\""
+	Spec         *GCPEnvHostedSpecFragment "json:\"spec\" graphql:\"spec\""
+	SpecRevision int64                     "json:\"specRevision\" graphql:\"specRevision\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted) GetMutationID() string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted{}
+	}
+	return t.MutationID
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted) GetSpec() *GCPEnvHostedSpecFragment {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted{}
+	}
+	return t.Spec
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted) GetSpecRevision() int64 {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted{}
+	}
+	return t.SpecRevision
+}
+
+type DeleteGCPEnvHosted_DeleteGCPEnvHosted struct {
+	MutationID string "json:\"mutationId\" graphql:\"mutationId\""
+	PendingMfa bool   "json:\"pendingMFA\" graphql:\"pendingMFA\""
+}
+
+func (t *DeleteGCPEnvHosted_DeleteGCPEnvHosted) GetMutationID() string {
+	if t == nil {
+		t = &DeleteGCPEnvHosted_DeleteGCPEnvHosted{}
+	}
+	return t.MutationID
+}
+func (t *DeleteGCPEnvHosted_DeleteGCPEnvHosted) GetPendingMfa() bool {
+	if t == nil {
+		t = &DeleteGCPEnvHosted_DeleteGCPEnvHosted{}
+	}
+	return t.PendingMfa
+}
+
 type GetHCloudEnv_HcloudEnv_Spec_HCloudEnvSpecFragment_LoadBalancers_Public struct {
 	Enabled        bool     "json:\"enabled\" graphql:\"enabled\""
 	SourceIPRanges []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
@@ -9699,6 +10655,61 @@ func (t *DeleteGCPEnv) GetDeleteGCPEnv() *DeleteGCPEnv_DeleteGCPEnv {
 	return &t.DeleteGCPEnv
 }
 
+type GetGCPEnvHosted struct {
+	GCPEnvHosted *GetGCPEnvHosted_GCPEnvHosted "json:\"gcpEnvHosted,omitempty\" graphql:\"gcpEnvHosted\""
+}
+
+func (t *GetGCPEnvHosted) GetGCPEnvHosted() *GetGCPEnvHosted_GCPEnvHosted {
+	if t == nil {
+		t = &GetGCPEnvHosted{}
+	}
+	return t.GCPEnvHosted
+}
+
+type GetGCPEnvHostedStatus struct {
+	GCPEnvHosted *GetGCPEnvHostedStatus_GCPEnvHosted "json:\"gcpEnvHosted,omitempty\" graphql:\"gcpEnvHosted\""
+}
+
+func (t *GetGCPEnvHostedStatus) GetGCPEnvHosted() *GetGCPEnvHostedStatus_GCPEnvHosted {
+	if t == nil {
+		t = &GetGCPEnvHostedStatus{}
+	}
+	return t.GCPEnvHosted
+}
+
+type CreateGCPEnvHosted struct {
+	CreateGCPEnvHosted CreateGCPEnvHosted_CreateGCPEnvHosted "json:\"createGCPEnvHosted\" graphql:\"createGCPEnvHosted\""
+}
+
+func (t *CreateGCPEnvHosted) GetCreateGCPEnvHosted() *CreateGCPEnvHosted_CreateGCPEnvHosted {
+	if t == nil {
+		t = &CreateGCPEnvHosted{}
+	}
+	return &t.CreateGCPEnvHosted
+}
+
+type UpdateGCPEnvHosted struct {
+	UpdateGCPEnvHosted UpdateGCPEnvHosted_UpdateGCPEnvHosted "json:\"updateGCPEnvHosted\" graphql:\"updateGCPEnvHosted\""
+}
+
+func (t *UpdateGCPEnvHosted) GetUpdateGCPEnvHosted() *UpdateGCPEnvHosted_UpdateGCPEnvHosted {
+	if t == nil {
+		t = &UpdateGCPEnvHosted{}
+	}
+	return &t.UpdateGCPEnvHosted
+}
+
+type DeleteGCPEnvHosted struct {
+	DeleteGCPEnvHosted DeleteGCPEnvHosted_DeleteGCPEnvHosted "json:\"deleteGCPEnvHosted\" graphql:\"deleteGCPEnvHosted\""
+}
+
+func (t *DeleteGCPEnvHosted) GetDeleteGCPEnvHosted() *DeleteGCPEnvHosted_DeleteGCPEnvHosted {
+	if t == nil {
+		t = &DeleteGCPEnvHosted{}
+	}
+	return &t.DeleteGCPEnvHosted
+}
+
 type GetHCloudEnv struct {
 	HcloudEnv *GetHCloudEnv_HcloudEnv "json:\"hcloudEnv,omitempty\" graphql:\"hcloudEnv\""
 }
@@ -11283,6 +12294,275 @@ func (c *Client) DeleteGCPEnv(ctx context.Context, input DeleteGCPEnvInput, inte
 	return &res, nil
 }
 
+const GetGCPEnvHostedDocument = `query GetGCPEnvHosted ($name: String!) {
+	gcpEnvHosted(name: $name) {
+		name
+		spec {
+			... GCPEnvHostedSpecFragment
+		}
+		specRevision
+	}
+}
+fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
+	cidr
+	region
+	zones
+	loadBalancers {
+		public {
+			enabled
+			sourceIPRanges
+		}
+	}
+	nodeGroups {
+		name
+		nodeType
+		zones
+		capacityPerZone
+		reservations
+	}
+	maintenanceWindows {
+		name
+		enabled
+		hour
+		lengthInHours
+		days
+	}
+	customDomains
+	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
+	mfa
+}
+`
+
+func (c *Client) GetGCPEnvHosted(ctx context.Context, name string, interceptors ...clientv2.RequestInterceptor) (*GetGCPEnvHosted, error) {
+	vars := map[string]any{
+		"name": name,
+	}
+
+	var res GetGCPEnvHosted
+	if err := c.Client.Post(ctx, "GetGCPEnvHosted", GetGCPEnvHostedDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetGCPEnvHostedStatusDocument = `query GetGCPEnvHostedStatus ($name: String!) {
+	gcpEnvHosted(name: $name) {
+		name
+		specRevision
+		status {
+			appliedSpecRevision
+			pendingDelete
+			privateServiceAttachmentURI
+			errors {
+				code
+				message
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetGCPEnvHostedStatus(ctx context.Context, name string, interceptors ...clientv2.RequestInterceptor) (*GetGCPEnvHostedStatus, error) {
+	vars := map[string]any{
+		"name": name,
+	}
+
+	var res GetGCPEnvHostedStatus
+	if err := c.Client.Post(ctx, "GetGCPEnvHostedStatus", GetGCPEnvHostedStatusDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const CreateGCPEnvHostedDocument = `mutation CreateGCPEnvHosted ($input: CreateGCPEnvHostedInput!) {
+	createGCPEnvHosted(input: $input) {
+		mutationId
+		spec {
+			... GCPEnvHostedSpecFragment
+		}
+		specRevision
+	}
+}
+fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
+	cidr
+	region
+	zones
+	loadBalancers {
+		public {
+			enabled
+			sourceIPRanges
+		}
+	}
+	nodeGroups {
+		name
+		nodeType
+		zones
+		capacityPerZone
+		reservations
+	}
+	maintenanceWindows {
+		name
+		enabled
+		hour
+		lengthInHours
+		days
+	}
+	customDomains
+	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
+	mfa
+}
+`
+
+func (c *Client) CreateGCPEnvHosted(ctx context.Context, input CreateGCPEnvHostedInput, interceptors ...clientv2.RequestInterceptor) (*CreateGCPEnvHosted, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res CreateGCPEnvHosted
+	if err := c.Client.Post(ctx, "CreateGCPEnvHosted", CreateGCPEnvHostedDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateGCPEnvHostedDocument = `mutation UpdateGCPEnvHosted ($input: UpdateGCPEnvHostedInput!) {
+	updateGCPEnvHosted(input: $input) {
+		mutationId
+		spec {
+			... GCPEnvHostedSpecFragment
+		}
+		specRevision
+	}
+}
+fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
+	cidr
+	region
+	zones
+	loadBalancers {
+		public {
+			enabled
+			sourceIPRanges
+		}
+	}
+	nodeGroups {
+		name
+		nodeType
+		zones
+		capacityPerZone
+		reservations
+	}
+	maintenanceWindows {
+		name
+		enabled
+		hour
+		lengthInHours
+		days
+	}
+	customDomains
+	privateServiceConsumers
+	privateServiceConnections {
+		name
+		target
+	}
+	metricsEndpoint {
+		enabled
+		sourceIPRanges
+	}
+	datadog {
+		enabled
+		domain
+		logsEnabled
+		metricsEnabled
+	}
+	mfa
+}
+`
+
+func (c *Client) UpdateGCPEnvHosted(ctx context.Context, input UpdateGCPEnvHostedInput, interceptors ...clientv2.RequestInterceptor) (*UpdateGCPEnvHosted, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res UpdateGCPEnvHosted
+	if err := c.Client.Post(ctx, "UpdateGCPEnvHosted", UpdateGCPEnvHostedDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const DeleteGCPEnvHostedDocument = `mutation DeleteGCPEnvHosted ($input: DeleteGCPEnvHostedInput!) {
+	deleteGCPEnvHosted(input: $input) {
+		mutationId
+		pendingMFA
+	}
+}
+`
+
+func (c *Client) DeleteGCPEnvHosted(ctx context.Context, input DeleteGCPEnvHostedInput, interceptors ...clientv2.RequestInterceptor) (*DeleteGCPEnvHosted, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res DeleteGCPEnvHosted
+	if err := c.Client.Post(ctx, "DeleteGCPEnvHosted", DeleteGCPEnvHostedDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const GetHCloudEnvDocument = `query GetHCloudEnv ($name: String!) {
 	hcloudEnv(name: $name) {
 		name
@@ -11978,6 +13258,11 @@ var DocumentOperationNames = map[string]string{
 	CreateGCPEnvDocument:          "CreateGCPEnv",
 	UpdateGCPEnvDocument:          "UpdateGCPEnv",
 	DeleteGCPEnvDocument:          "DeleteGCPEnv",
+	GetGCPEnvHostedDocument:       "GetGCPEnvHosted",
+	GetGCPEnvHostedStatusDocument: "GetGCPEnvHostedStatus",
+	CreateGCPEnvHostedDocument:    "CreateGCPEnvHosted",
+	UpdateGCPEnvHostedDocument:    "UpdateGCPEnvHosted",
+	DeleteGCPEnvHostedDocument:    "DeleteGCPEnvHosted",
 	GetHCloudEnvDocument:          "GetHCloudEnv",
 	GetHCloudEnvStatusDocument:    "GetHCloudEnvStatus",
 	CreateHCloudEnvDocument:       "CreateHCloudEnv",

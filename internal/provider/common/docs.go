@@ -73,6 +73,7 @@ const LOAD_BALANCER_ENABLED_DESCRIPTION = "Set to `true` if load balancer is ena
 const NODE_GROUP_DESCRIPTION = "List of node groups. At least one required."
 const NODE_GROUP_CAPACITY_PER_ZONE_DESCRIPTION = "Maximum number of instances per availability zone."
 const NODE_GROUP_ZONES_DESCRIPTION = "Availability zones. Check possible available zones in your cloud provider documentation"
+const NODE_GROUP_ZONES_DEFAULT_DESCRIPTION = NODE_GROUP_ZONES_DESCRIPTION + ". Defaults to the environment zones."
 const NODE_GROUP_RESERVATIONS_DESCRIPTION = `Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
 
 		Possible values:
@@ -104,6 +105,7 @@ const FORCE_DESTROY_CLUSTERS_DESCRIPTION = "By default, the destroy operation wi
 const SKIP_PROVISIONING_ON_DESTROY_DESCRIPTION = "Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`)."
 const ALLOW_DELETE_WHILE_DISCONNECTED_DESCRIPTION = "Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`)."
 const STATUS_SPEC_REVISION_DESCRIPTION = "Spec revision"
+const STATUS_DATA_SOURCE_WAIT_DESCRIPTION = "When `wait_for_applied_spec_revision` is set, it polls the status until `applied_spec_revision` reaches that revision. Use this data source to wait until the environment is fully provisioned."
 const STATUS_APPLIED_SPEC_REVISION_DESCRIPTION = "Applied spec revision"
 const STATUS_WAIT_FOR_APPLIED_SPEC_REVISION_DESCRIPTION = "Use this attribute to wait for the environment to be fully provisioned. It will long pull environment status until it matches the applied spec revision."
 const STATUS_PENDING_DELETE_DESCRIPTION = "`true` indicates that environment is pending deletion"
@@ -322,7 +324,7 @@ const METRICS_ENDPOINT_SOURCE_IP_RANGES_DESCRIPTION = "IP addresses/blocks to al
 const DATADOG_DESCRIPTION = "Datadog agent configuration."
 const DATADOG_ENABLED_DESCRIPTION = "Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`)."
 const DATADOG_ENC_API_KEY_DESCRIPTION = "Datadog encrypted API key. Write-only — set to configure or rotate the key."
-const DATADOG_DOMAIN_DESCRIPTION = "Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`."
+const DATADOG_DOMAIN_DESCRIPTION = "Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`."
 const DATADOG_LOGS_ENABLED_DESCRIPTION = "Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`)."
 const DATADOG_METRICS_ENABLED_DESCRIPTION = "Set to `true` to enable ClickHouse metrics collection, `false` otherwise (default `false`)."
 
@@ -354,3 +356,23 @@ const HOSTED_AWS_CIDR_DESCRIPTION = "VPC CIDR block assigned to the environment.
 const HOSTED_NODE_GROUP_ZONE_IDS_DESCRIPTION = "Availability zone ids the node group spans. Defaults to the environment zone ids."
 const HOSTED_RESOURCE_PREFIX_DESCRIPTION = "Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**"
 const HOSTED_EXTERNAL_BUCKET_DESCRIPTION = "List of external S3 buckets to allow access to. The environment IAM roles are granted access to every bucket listed here."
+const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 required.
+
+		Examples:
+		- ["us-west1-a", "us-west1-b"]
+`
+const HOSTED_GCP_CIDR_DESCRIPTION = "Network CIDR block assigned to the environment."
+const HOSTED_GCP_CUSTOM_DOMAINS_DESCRIPTION = CUSTOM_DOMAINS_DESCRIPTION + `
+		The domain itself can point to the public load balancer too:
+
+		- ` + "`" + `CNAME <custom_domain>. _.$env_name.altinity.cloud.` + "`" + `
+
+		When Private Service Connect is used (` + "`" + `private_service_consumers` + "`" + `), also create these records for each custom domain:
+
+		- ` + "`" + `CNAME _acme-challenge.psc.<custom_domain>. psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+`
+const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
+const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
+const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."

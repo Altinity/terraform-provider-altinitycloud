@@ -69,6 +69,11 @@ Two caveats before wiring either lookup in:
 
 ### Altinity-hosted AWS environment with Public Load Balancer:
 ```terraform
+variable "trusted_client_cidrs" {
+  description = "CIDR blocks allowed to reach the public load balancer, e.g. office or VPN egress ranges."
+  type        = list(string)
+}
+
 locals {
   region   = "us-east-1"
   zone_ids = ["use1-az1", "use1-az2"]
@@ -82,7 +87,7 @@ resource "altinitycloud_env_aws_hosted" "this" {
   load_balancers = {
     public = {
       enabled          = true
-      source_ip_ranges = ["0.0.0.0/0"]
+      source_ip_ranges = var.trusted_client_cidrs
     }
   }
 
@@ -617,7 +622,7 @@ Required:
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).

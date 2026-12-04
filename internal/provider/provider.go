@@ -16,7 +16,9 @@ import (
 	env_k8s "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/k8s"
 	env_certificate "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_certificate"
 	env_hosted_aws "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_hosted/aws"
+	env_hosted_gcp "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_hosted/gcp"
 	env_hosted_status_aws "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_hosted_status/aws"
+	env_hosted_status_gcp "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_hosted_status/gcp"
 	env_secret "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_secret"
 	env_status_aws "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_status/aws"
 	env_status_azure "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env_status/azure"
@@ -179,6 +181,7 @@ func (p *altinityCloudProvider) Resources(ctx context.Context) []func() resource
 		env_hcloud.NewHCloudEnvResource,
 		env_k8s.NewK8SEnvResource,
 		env_hosted_aws.NewAWSEnvHostedResource,
+		env_hosted_gcp.NewGCPEnvHostedResource,
 		env_certificate.NewCertificateResource,
 		env_secret.NewSecretResource,
 	}
@@ -192,6 +195,7 @@ func (p *altinityCloudProvider) DataSources(ctx context.Context) []func() dataso
 		env_hcloud.NewHCloudEnvDataSource,
 		env_k8s.NewK8SEnvDataSource,
 		env_hosted_aws.NewAWSEnvHostedDataSource,
+		env_hosted_gcp.NewGCPEnvHostedDataSource,
 
 		env_status_azure.NewAzureEnvStatusDataSource,
 		env_status_aws.NewAWSEnvStatusDataSource,
@@ -199,6 +203,7 @@ func (p *altinityCloudProvider) DataSources(ctx context.Context) []func() dataso
 		env_status_hcloud.NewHCloudEnvStatusDataSource,
 		env_status_k8s.NewK8SEnvStatusDataSource,
 		env_hosted_status_aws.NewAWSEnvHostedStatusDataSource,
+		env_hosted_status_gcp.NewGCPEnvHostedStatusDataSource,
 	}
 }
 

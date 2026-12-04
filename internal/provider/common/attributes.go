@@ -471,7 +471,7 @@ func GetNodeGroupAttribute(nodeTypeDescription string) rschema.NestedAttributeOb
 				ElementType:         types.StringType,
 				Optional:            true,
 				Computed:            true,
-				MarkdownDescription: NODE_GROUP_ZONES_DESCRIPTION,
+				MarkdownDescription: NODE_GROUP_ZONES_DEFAULT_DESCRIPTION,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 				},
@@ -487,6 +487,17 @@ var EnabledAttribute = rschema.BoolAttribute{
 	MarkdownDescription: LOAD_BALANCER_ENABLED_DESCRIPTION,
 	Default:             booldefault.StaticBool(false),
 }
+
+var LoadBalancerDefaultObject = types.ObjectValueMust(
+	map[string]attr.Type{
+		"enabled":          types.BoolType,
+		"source_ip_ranges": types.ListType{ElemType: types.StringType},
+	},
+	map[string]attr.Value{
+		"enabled":          types.BoolValue(false),
+		"source_ip_ranges": types.ListNull(types.StringType),
+	},
+)
 
 func GetAssumableRolesAttribute(required, optional, computed bool) rschema.SetNestedAttribute {
 	return rschema.SetNestedAttribute{

@@ -21,7 +21,7 @@ func TestAWSEnvHostedResourceModel_toSDK_MFA(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			create, update, diags := AWSEnvHostedResourceModel{MFA: tt.mfa}.toSDK(context.Background())
+			create, update, diags := AWSEnvHostedModel{MFA: tt.mfa}.toSDK(context.Background())
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}
