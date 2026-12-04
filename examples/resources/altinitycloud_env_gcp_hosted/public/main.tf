@@ -1,3 +1,8 @@
+variable "trusted_client_cidrs" {
+  description = "CIDR blocks allowed to reach the public load balancer, e.g. office or VPN egress ranges."
+  type        = list(string)
+}
+
 locals {
   region = "us-west1"
   zones  = ["us-west1-a", "us-west1-b"]
@@ -11,7 +16,7 @@ resource "altinitycloud_env_gcp_hosted" "this" {
   load_balancers = {
     public = {
       enabled          = true
-      source_ip_ranges = ["0.0.0.0/0"]
+      source_ip_ranges = var.trusted_client_cidrs
     }
   }
 
