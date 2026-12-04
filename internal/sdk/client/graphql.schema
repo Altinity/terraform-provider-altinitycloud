@@ -5279,7 +5279,7 @@ type DatadogSpec {
   """
   enabled: Boolean!
   """
-  Datadog intake site domain (e.g. us3.datadoghq.com, app.datadoghq.eu).
+  Datadog site parameter (e.g. datadoghq.com, us3.datadoghq.com, datadoghq.eu).
   """
   domain: String!
   """
@@ -5306,7 +5306,7 @@ input DatadogSpecInput {
   """
   encApiKey: Sensitive
   """
-  Datadog intake site domain (e.g. us3.datadoghq.com, app.datadoghq.eu).
+  Datadog site parameter (e.g. datadoghq.com, us3.datadoghq.com, datadoghq.eu).
   Defaults to datadoghq.com.
   """
   domain: String

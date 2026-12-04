@@ -3798,7 +3798,7 @@ type CreateK8SEnvSpecInput struct {
 type DatadogSpec struct {
 	// True if the Datadog agent is enabled, false otherwise.
 	Enabled bool `json:"enabled"`
-	// Datadog intake site domain (e.g. us3.datadoghq.com, app.datadoghq.eu).
+	// Datadog site parameter (e.g. datadoghq.com, us3.datadoghq.com, datadoghq.eu).
 	Domain string `json:"domain"`
 	// True if ClickHouse log collection is enabled, false otherwise.
 	LogsEnabled bool `json:"logsEnabled"`
@@ -3813,7 +3813,7 @@ type DatadogSpecInput struct {
 	Enabled *bool `json:"enabled,omitempty"`
 	// Datadog encrypted API key. Write-only — set to configure or rotate the key.
 	EncAPIKey *string `json:"encApiKey,omitempty"`
-	// Datadog intake site domain (e.g. us3.datadoghq.com, app.datadoghq.eu).
+	// Datadog site parameter (e.g. datadoghq.com, us3.datadoghq.com, datadoghq.eu).
 	// Defaults to datadoghq.com.
 	Domain *string `json:"domain,omitempty"`
 	// Enable ClickHouse log collection.
