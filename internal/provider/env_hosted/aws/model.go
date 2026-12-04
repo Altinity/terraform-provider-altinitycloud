@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type AWSEnvHostedResourceModel struct {
+type AWSEnvHostedModel struct {
 	Id                 types.String                    `tfsdk:"id"`
 	Name               types.String                    `tfsdk:"name"`
 	Region             types.String                    `tfsdk:"region"`
@@ -32,12 +32,21 @@ type AWSEnvHostedResourceModel struct {
 	Datadog            *common.DatadogModel            `tfsdk:"datadog"`
 	MFA                types.Bool                      `tfsdk:"mfa"`
 
-	SpecRevision                 types.Int64    `tfsdk:"spec_revision"`
-	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
-	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
-	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
-	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
-	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
+	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
+	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
+	ForceDestroyClusters         types.Bool  `tfsdk:"force_destroy_clusters"`
+	SkipDeprovisionOnDestroy     types.Bool  `tfsdk:"skip_deprovision_on_destroy"`
+	AllowDeleteWhileDisconnected types.Bool  `tfsdk:"allow_delete_while_disconnected"`
+}
+
+// Split models: `timeouts` only exists on the resource schema and the framework requires an exact struct/schema match.
+type AWSEnvHostedResourceModel struct {
+	AWSEnvHostedModel
+	Timeouts timeouts.Value `tfsdk:"timeouts"`
+}
+
+type AWSEnvHostedDataSourceModel struct {
+	AWSEnvHostedModel
 }
 
 type LoadBalancersModel struct {
@@ -102,7 +111,7 @@ type IcebergCatalogWatchModel struct {
 	PathsRelativeToTableLocation []types.String `tfsdk:"paths_relative_to_table_location"`
 }
 
-func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvHostedInput, sdk.UpdateAWSEnvHostedInput, diag.Diagnostics) {
+func (e AWSEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvHostedInput, sdk.UpdateAWSEnvHostedInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 
 	zoneIDs, diags := hosted.OptionalListToSDK(ctx, e.ZoneIDs)
@@ -196,7 +205,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 
 // applySpec maps the spec every create/read/update returns, after reordering the
 // lists the API may hand back in a different order than the user configured them.
-func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name string, spec *sdk.AWSEnvHostedSpecFragment, specRevision int64) diag.Diagnostics {
+func (model *AWSEnvHostedModel) applySpec(ctx context.Context, name string, spec *sdk.AWSEnvHostedSpecFragment, specRevision int64) diag.Diagnostics {
 	var allDiags diag.Diagnostics
 	if spec == nil {
 		allDiags.AddError("Empty environment spec", "The API returned an environment without a spec.")

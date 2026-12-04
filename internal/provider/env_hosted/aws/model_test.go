@@ -29,8 +29,8 @@ func stringSet(values ...string) types.Set {
 	return set
 }
 
-func minimalModel() AWSEnvHostedResourceModel {
-	return AWSEnvHostedResourceModel{
+func minimalModel() AWSEnvHostedModel {
+	return AWSEnvHostedModel{
 		Name:          types.StringValue("dummy-env"),
 		Region:        types.StringValue("us-east-1"),
 		ZoneIDs:       stringList("use1-az1", "use1-az2"),
