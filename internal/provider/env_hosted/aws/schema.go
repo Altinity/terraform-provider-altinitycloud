@@ -129,7 +129,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 		MarkdownDescription: common.LOAD_BALANCER_DESCRIPTION,
 		PlanModifiers: []planmodifier.Object{
 			modifiers.DefaultObject(map[string]attr.Value{
-				"public":   loadBalancerPublicDefaultObject,
+				"public":   common.LoadBalancerDefaultObject,
 				"internal": loadBalancerInternalDefaultObject,
 			}),
 		},
@@ -137,7 +137,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 			"public": rschema.SingleNestedAttribute{
 				Optional:            true,
 				Computed:            true,
-				Default:             objectdefault.StaticValue(loadBalancerPublicDefaultObject),
+				Default:             objectdefault.StaticValue(common.LoadBalancerDefaultObject),
 				MarkdownDescription: common.LOAD_BALANCER_PUBLIC_DESCRIPTION,
 				Attributes: map[string]rschema.Attribute{
 					"enabled":          common.EnabledAttribute,
@@ -337,19 +337,6 @@ func getIcebergAttribute(required, optional, computed bool) rschema.SingleNested
 		},
 	}
 }
-
-var loadBalancerPublicDefaultObject, _ = types.ObjectValue(
-	map[string]attr.Type{
-		"enabled": types.BoolType,
-		"source_ip_ranges": types.ListType{
-			ElemType: types.StringType,
-		},
-	},
-	map[string]attr.Value{
-		"enabled":          types.BoolValue(false),
-		"source_ip_ranges": types.ListNull(types.StringType),
-	},
-)
 
 var loadBalancerInternalDefaultObject, _ = types.ObjectValue(
 	map[string]attr.Type{

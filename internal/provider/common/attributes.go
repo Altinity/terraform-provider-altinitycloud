@@ -488,6 +488,17 @@ var EnabledAttribute = rschema.BoolAttribute{
 	Default:             booldefault.StaticBool(false),
 }
 
+var LoadBalancerDefaultObject = types.ObjectValueMust(
+	map[string]attr.Type{
+		"enabled":          types.BoolType,
+		"source_ip_ranges": types.ListType{ElemType: types.StringType},
+	},
+	map[string]attr.Value{
+		"enabled":          types.BoolValue(false),
+		"source_ip_ranges": types.ListNull(types.StringType),
+	},
+)
+
 func GetAssumableRolesAttribute(required, optional, computed bool) rschema.SetNestedAttribute {
 	return rschema.SetNestedAttribute{
 		NestedObject: rschema.NestedAttributeObject{
