@@ -13,7 +13,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 func chList(t *testing.T, values ...string) types.List {
@@ -435,9 +438,6 @@ func TestClickHouseClustersToModel(t *testing.T) {
 		if got := chClustersToModel(t, map[string]AWSEnvClickHouseClusterModel{"mine": {}}, clusters...); len(got) != 1 {
 			t.Errorf("expected only the managed cluster, got %#v", got)
 		}
-		if _, diags := adoptClickHouseClusters(clusters); len(diags.Errors()) != 1 {
-			t.Errorf("import adopts the cluster, so it must still reject its quota, got %v", diags)
-		}
 		if _, diags := clickHouseClustersToDataSourceModel(clusters); len(diags.Errors()) != 1 {
 			t.Errorf("the data source exposes the cluster, so it must still reject its quota, got %v", diags)
 		}
@@ -671,35 +671,6 @@ func TestClickHouseKeepersToModel(t *testing.T) {
 	})
 }
 
-func TestAdoptClickHouse(t *testing.T) {
-	console := minimalClusterFragment("made-in-the-console")
-	console.Users = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users{chUser("app"), chUser("grafana")}
-
-	got, diags := adoptClickHouseClusters([]*sdk.AWSEnvSpecFragment_ClickHouseClusters{minimalClusterFragment("mine"), console})
-	if diags.HasError() {
-		t.Fatalf("unexpected diags: %v", diags)
-	}
-	adopted, ok := got["made-in-the-console"]
-	if len(got) != 2 || !ok {
-		t.Fatalf("expected both clusters adopted, got %#v", got)
-	}
-	app, ok := adopted.Users["app"]
-	if len(adopted.Users) != 1 || !ok {
-		t.Errorf("reserved users must not be adopted, got %#v", adopted.Users)
-	}
-	if !app.Password.EncValue.IsNull() {
-		t.Errorf("an adopted user has no enc_value to keep, got %v", app.Password.EncValue)
-	}
-	if got, _ := adoptClickHouseClusters(nil); got != nil {
-		t.Error("an env without clusters must stay null")
-	}
-
-	keepers := adoptClickHouseKeepers([]*sdk.AWSEnvSpecFragment_ClickHouseKeepers{{Name: "keeper", Replicas: 3}})
-	if len(keepers) != 1 || keepers["keeper"].Replicas.ValueInt64() != 3 {
-		t.Errorf("unexpected keepers: %#v", keepers)
-	}
-}
-
 func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	mine := minimalClusterFragment("mine")
 	mine.Users = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users{chUser("app"), chUser("grafana")}
@@ -722,6 +693,11 @@ func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	}
 	if got, _ := clickHouseClustersToDataSourceModel(nil); got != nil {
 		t.Error("an env without clusters must stay null, not an empty map")
+	}
+
+	keepers := clickHouseKeepersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseKeepers{{Name: "keeper", Replicas: 3}})
+	if len(keepers) != 1 || keepers["keeper"].Replicas.ValueInt64() != 3 {
+		t.Errorf("unexpected keepers: %#v", keepers)
 	}
 }
 
@@ -905,5 +881,36 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "fresh": minimalClusterModel()},
 		nil, nil); diags.HasError() {
 		t.Fatalf("expected no collision for a new name, got %v", diags)
+	}
+}
+
+func TestImportTakesNoClickHouse(t *testing.T) {
+	ctx := context.Background()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"console-ch"}],"clickHouseKeepers":[{"name":"console-keeper"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+	var sresp resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &sresp)
+	imported := resource.ImportStateResponse{State: tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(sresp.Schema.Type().TerraformType(ctx), nil)}}
+	r.ImportState(ctx, resource.ImportStateRequest{ID: "env"}, &imported)
+	if imported.Diagnostics.HasError() {
+		t.Fatalf("import failed: %v", imported.Diagnostics)
+	}
+
+	read := resource.ReadResponse{State: imported.State}
+	r.Read(ctx, resource.ReadRequest{State: imported.State}, &read)
+	if read.Diagnostics.HasError() {
+		t.Fatalf("read failed: %v", read.Diagnostics)
+	}
+	for _, attribute := range []string{"clickhouse_clusters", "clickhouse_keepers"} {
+		var m types.Map
+		read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root(attribute), &m)...)
+		if !m.IsNull() {
+			t.Errorf("import must leave %s out of the state, got %v (%v)", attribute, m, read.Diagnostics)
+		}
 	}
 }

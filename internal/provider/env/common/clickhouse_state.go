@@ -34,7 +34,7 @@ func ClickHouseOwnedToModel[M, S any](prior map[string]M, specs []*S, name func(
 	return models
 }
 
-// Import and the data source take every cluster and Keeper the environment has.
+// The data source takes every cluster and Keeper the environment has.
 func ClickHouseAllToModel[M, S any](specs []*S, name func(*S) string, toModel func(M, *S) M) map[string]M {
 	var models map[string]M
 	for _, s := range specs {

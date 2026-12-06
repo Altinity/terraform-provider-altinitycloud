@@ -19,13 +19,7 @@ func clickHouseKeepersToModel(prior map[string]AWSEnvClickHouseKeeperModel, keep
 	return common.ClickHouseOwnedToModel(prior, keepers, (*sdk.AWSEnvSpecFragment_ClickHouseKeepers).GetName, clickHouseKeeperToModel)
 }
 
-// Import is the one read that takes ownership of every cluster and Keeper the environment has.
-func adoptClickHouseClusters(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) (map[string]AWSEnvClickHouseClusterModel, diag.Diagnostics) {
-	models := common.ClickHouseAllToModel(clusters, (*sdk.AWSEnvSpecFragment_ClickHouseClusters).GetName, clickHouseClusterToModel)
-	return models, validateClickHouseQuotaLimits(models, clusters)
-}
-
-func adoptClickHouseKeepers(keepers []*sdk.AWSEnvSpecFragment_ClickHouseKeepers) map[string]AWSEnvClickHouseKeeperModel {
+func clickHouseKeepersToDataSourceModel(keepers []*sdk.AWSEnvSpecFragment_ClickHouseKeepers) map[string]AWSEnvClickHouseKeeperModel {
 	return common.ClickHouseAllToModel(keepers, (*sdk.AWSEnvSpecFragment_ClickHouseKeepers).GetName, clickHouseKeeperToModel)
 }
 

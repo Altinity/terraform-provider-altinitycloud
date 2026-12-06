@@ -21,8 +21,6 @@ var _ resource.ResourceWithImportState = &AWSEnvResource{}
 var _ resource.ResourceWithModifyPlan = &AWSEnvResource{}
 var _ resource.ResourceWithValidateConfig = &AWSEnvResource{}
 
-const adoptClickHouseKey = "clickhouse_adopt"
-
 func NewAWSEnvResource() resource.Resource {
 	return &AWSEnvResource{}
 }
@@ -33,15 +31,6 @@ type AWSEnvResource struct {
 
 func (r *AWSEnvResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_env_aws"
-}
-
-// Import is the one read that adopts clusters and Keepers Terraform did not create.
-func (r *AWSEnvResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	r.EnvResourceBase.ImportState(ctx, req, resp)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(resp.Private.SetKey(ctx, adoptClickHouseKey, []byte("1"))...)
 }
 
 func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
@@ -227,15 +216,6 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 	}
 	data.Id = data.Name
 
-	adopt, diags := req.Private.GetKey(ctx, adoptClickHouseKey)
-	resp.Diagnostics.Append(diags...)
-	if len(adopt) > 0 {
-		data.ClickHouseClusters, diags = adoptClickHouseClusters(apiResp.AWSEnv.Spec.ClickHouseClusters)
-		resp.Diagnostics.Append(diags...)
-		data.ClickHouseKeepers = adoptClickHouseKeepers(apiResp.AWSEnv.Spec.ClickHouseKeepers)
-		resp.Diagnostics.Append(resp.Private.SetKey(ctx, adoptClickHouseKey, nil)...)
-	}
-
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
 }
@@ -371,11 +351,11 @@ func (r *AWSEnvResource) rejectClickHouseCollisions(ctx context.Context, envName
 
 	for _, name := range common.ClickHouseCollisions(addedClusters, clusterNames) {
 		diags.AddAttributeError(path.Root("clickhouse_clusters"), "ClickHouse Cluster Already Exists",
-			fmt.Sprintf("Cluster %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new cluster, remove the unmanaged one first, or adopt every existing cluster and Keeper by re-importing the environment (`terraform state rm`, then `terraform import`).", name, envName))
+			fmt.Sprintf("Cluster %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new cluster or remove the unmanaged one first.", name, envName))
 	}
 	for _, name := range common.ClickHouseCollisions(addedKeepers, keeperNames) {
 		diags.AddAttributeError(path.Root("clickhouse_keepers"), "ClickHouse Keeper Already Exists",
-			fmt.Sprintf("Keeper %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new Keeper, remove the unmanaged one first, or adopt every existing cluster and Keeper by re-importing the environment (`terraform state rm`, then `terraform import`).", name, envName))
+			fmt.Sprintf("Keeper %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new Keeper or remove the unmanaged one first.", name, envName))
 	}
 
 	return diags
