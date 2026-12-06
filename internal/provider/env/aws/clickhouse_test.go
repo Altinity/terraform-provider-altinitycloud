@@ -3,9 +3,12 @@ package env
 import (
 	"context"
 	"fmt"
+	"io"
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
@@ -913,4 +916,113 @@ func TestImportTakesNoClickHouse(t *testing.T) {
 			t.Errorf("import must leave %s out of the state, got %v (%v)", attribute, m, read.Diagnostics)
 		}
 	}
+}
+
+func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
+	ctx := context.Background()
+	cfg := awsSchema(t)
+
+	entries := func(names ...string) func(tftypes.Type) tftypes.Value {
+		return func(at tftypes.Type) tftypes.Value {
+			mapType, ok := at.(tftypes.Map)
+			if !ok {
+				t.Fatalf("expected a map type, got %T", at)
+			}
+			objType, ok := mapType.ElementType.(tftypes.Object)
+			if !ok {
+				t.Fatalf("expected an object element type, got %T", mapType.ElementType)
+			}
+			elems := map[string]tftypes.Value{}
+			for _, n := range names {
+				vals := map[string]tftypes.Value{}
+				for name, attrType := range objType.AttributeTypes {
+					vals[name] = tftypes.NewValue(attrType, nil)
+				}
+				if _, ok := vals["image"]; ok && n == "new" {
+					vals["image"] = tftypes.NewValue(objType.AttributeTypes["image"], tftypes.UnknownValue)
+				}
+				elems[n] = tftypes.NewValue(objType, vals)
+			}
+			return tftypes.NewValue(mapType, elems)
+		}
+	}
+	env := func(clusters, keepers func(tftypes.Type) tftypes.Value) tftypes.Value {
+		return buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
+			"name":                func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+			"clickhouse_clusters": clusters,
+			"clickhouse_keepers":  keepers,
+		})
+	}
+	none := func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, nil) }
+	prior := env(entries("ch"), none)
+	plan := env(entries("ch", "new"), entries("keeper"))
+
+	update := func(t *testing.T, liveClusters, mutation string) resource.UpdateResponse {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			body, _ := io.ReadAll(r.Body)
+			w.Header().Set("Content-Type", "application/json")
+			if !strings.Contains(string(body), "mutation") {
+				fmt.Fprintf(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":%s}}}}`, liveClusters)
+				return
+			}
+			if mutation == "" {
+				w.WriteHeader(http.StatusBadGateway)
+				return
+			}
+			fmt.Fprint(w, mutation)
+		}))
+		t.Cleanup(srv.Close)
+		r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+		resp := resource.UpdateResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: prior}}
+		r.Update(ctx, resource.UpdateRequest{
+			Config: tfsdk.Config{Schema: cfg.Schema, Raw: plan},
+			Plan:   tfsdk.Plan{Schema: cfg.Schema, Raw: plan},
+			State:  tfsdk.State{Schema: cfg.Schema, Raw: prior},
+		}, &resp)
+		return resp
+	}
+	keys := func(t *testing.T, s tfsdk.State, attribute string) []string {
+		t.Helper()
+		var m types.Map
+		if diags := s.GetAttribute(ctx, path.Root(attribute), &m); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		return common.SortedKeys(m.Elements())
+	}
+	assertRecorded := func(t *testing.T, resp resource.UpdateResponse) {
+		t.Helper()
+		if !resp.Diagnostics.HasError() {
+			t.Fatal("expected the update to fail")
+		}
+		if got := keys(t, resp.State, "clickhouse_clusters"); !slices.Equal(got, []string{"ch", "new"}) {
+			t.Errorf("expected the added cluster recorded next to the prior one, got %v", got)
+		}
+		if got := keys(t, resp.State, "clickhouse_keepers"); !slices.Equal(got, []string{"keeper"}) {
+			t.Errorf("expected the added keeper recorded, got %v", got)
+		}
+		if !resp.State.Raw.IsFullyKnown() {
+			t.Error("recorded state must not hold unknown values")
+		}
+	}
+
+	t.Run("the request fails in transit", func(t *testing.T) {
+		assertRecorded(t, update(t, `[{"name":"ch"}]`, ""))
+	})
+
+	t.Run("the request succeeds but mapping the response fails", func(t *testing.T) {
+		overflowing := `{"name":"new","quotas":[{"name":"q","intervals":[{"duration":3600,"readRows":18446744073709551615}]}]}`
+		assertRecorded(t, update(t, `[{"name":"ch"}]`,
+			`{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},`+overflowing+`],"clickHouseKeepers":[{"name":"keeper"}]}}}}`))
+	})
+
+	t.Run("a collision rejected before sending keeps the prior state", func(t *testing.T) {
+		resp := update(t, `[{"name":"ch"},{"name":"new"}]`, "")
+		if !resp.Diagnostics.HasError() {
+			t.Fatal("expected the collision to fail the update")
+		}
+		if !resp.State.Raw.Equal(prior) {
+			t.Errorf("an unmanaged cluster must not be recorded, got %v", resp.State.Raw)
+		}
+	})
 }

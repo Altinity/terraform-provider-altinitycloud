@@ -1,7 +1,9 @@
 package env
 
 import (
+	"context"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -9,7 +11,10 @@ import (
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 // Only entries prior state already managed: adopting a console cluster would propose deleting it.
@@ -49,6 +54,38 @@ func ClickHouseAllToModel[M, S any](specs []*S, name func(*S) string, toModel fu
 	}
 
 	return models
+}
+
+// A failed apply may still have created the added entries; the next refresh drops the ones it did not.
+func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attribute string, prior, planned map[string]M) diag.Diagnostics {
+	added := ClickHouseNamesAdded(prior, planned)
+	if len(added) == 0 {
+		return nil
+	}
+
+	merged := make(map[string]M, len(prior)+len(added))
+	maps.Copy(merged, prior)
+	for _, name := range added {
+		merged[name] = planned[name]
+	}
+	diags := state.SetAttribute(ctx, path.Root(attribute), merged)
+	if diags.HasError() {
+		return diags
+	}
+
+	// State cannot hold unknowns; the refresh fills these from the API.
+	raw, err := tftypes.Transform(state.Raw, func(_ *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
+		if !v.IsKnown() {
+			return tftypes.NewValue(v.Type(), nil), nil
+		}
+		return v, nil
+	})
+	if err != nil {
+		diags.AddError("Unable to Record Added ClickHouse Entries", err.Error())
+		return diags
+	}
+	state.Raw = raw
+	return diags
 }
 
 // The API reports "no Keeper" as "", which the config expresses by omitting the attribute.
