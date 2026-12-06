@@ -234,6 +234,7 @@ data "altinitycloud_env_gcp_status" "this" {
 - `metrics_endpoint` (Attributes) Metrics endpoint configuration. (see [below for nested schema](#nestedatt--metrics_endpoint))
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `peering_connections` (Attributes List) Network peering configuration. (see [below for nested schema](#nestedatt--peering_connections))
+- `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
 - `private_service_consumers` (List of String) List of project IDs representing the network's private service consumers.
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
@@ -267,7 +268,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--datadog"></a>
@@ -275,7 +276,7 @@ Optional:
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
@@ -361,6 +362,19 @@ Required:
 Optional:
 
 - `project_id` (String) Target network's project ID.
+
+
+<a id="nestedatt--private_service_connections"></a>
+### Nested Schema for `private_service_connections`
+
+Required:
+
+- `name` (String) Name of the private service connection.
+- `target` (String) GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`).
+
+Optional:
+
+- `alias` (String) Alias of the private service connection.
 
 
 <a id="nestedblock--timeouts"></a>
@@ -530,6 +544,7 @@ data "altinitycloud_env_gcp_status" "this" {
 - `metrics_endpoint` (Attributes) Metrics endpoint configuration. (see [below for nested schema](#nestedatt--metrics_endpoint))
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `peering_connections` (Attributes List) Network peering configuration. (see [below for nested schema](#nestedatt--peering_connections))
+- `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
 - `private_service_consumers` (List of String) List of project IDs representing the network's private service consumers.
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
@@ -563,7 +578,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--datadog"></a>
@@ -571,7 +586,7 @@ Optional:
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
@@ -657,6 +672,19 @@ Required:
 Optional:
 
 - `project_id` (String) Target network's project ID.
+
+
+<a id="nestedatt--private_service_connections"></a>
+### Nested Schema for `private_service_connections`
+
+Required:
+
+- `name` (String) Name of the private service connection.
+- `target` (String) GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`).
+
+Optional:
+
+- `alias` (String) Alias of the private service connection.
 
 
 <a id="nestedblock--timeouts"></a>

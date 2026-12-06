@@ -74,6 +74,7 @@ Bring Your Own Cloud (BYOC) GCP environment data source.
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
 - `peering_connections` (Attributes List) Network peering configuration. (see [below for nested schema](#nestedatt--peering_connections))
+- `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
 - `private_service_consumers` (List of String) List of project IDs representing the network's private service consumers.
 - `region` (String) GCP region ([docs](https://cloud.google.com/about/locations)). **[IMMUTABLE]**
 
@@ -91,7 +92,7 @@ Bring Your Own Cloud (BYOC) GCP environment data source.
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
@@ -187,7 +188,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--peering_connections"></a>
@@ -200,3 +201,16 @@ Required:
 Optional:
 
 - `project_id` (String) Target network's project ID.
+
+
+<a id="nestedatt--private_service_connections"></a>
+### Nested Schema for `private_service_connections`
+
+Required:
+
+- `name` (String) Name of the private service connection.
+- `target` (String) GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`).
+
+Optional:
+
+- `alias` (String) Alias of the private service connection.

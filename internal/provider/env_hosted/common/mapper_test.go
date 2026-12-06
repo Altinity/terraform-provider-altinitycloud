@@ -7,9 +7,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func TestCustomDomainsToModel(t *testing.T) {
+func TestOptionalListToModel(t *testing.T) {
 	t.Run("null prior stays null even when the API echoes an empty list", func(t *testing.T) {
-		got, diags := CustomDomainsToModel(types.ListNull(types.StringType), []string{})
+		got, diags := OptionalListToModel(types.ListNull(types.StringType), []string{})
 		if diags.HasError() {
 			t.Fatalf("unexpected diagnostics: %v", diags)
 		}
@@ -18,9 +18,19 @@ func TestCustomDomainsToModel(t *testing.T) {
 		}
 	})
 
+	t.Run("null prior surfaces remote values so an import does not hide them", func(t *testing.T) {
+		got, diags := OptionalListToModel(types.ListNull(types.StringType), []string{"a.com"})
+		if diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		if got.IsNull() || len(got.Elements()) != 1 {
+			t.Errorf("got %v, want [a.com]", got)
+		}
+	})
+
 	t.Run("configured prior refreshes from the API", func(t *testing.T) {
 		prior := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("old.com")})
-		got, diags := CustomDomainsToModel(prior, []string{"a.com", "b.com"})
+		got, diags := OptionalListToModel(prior, []string{"a.com", "b.com"})
 		if diags.HasError() {
 			t.Fatalf("unexpected diagnostics: %v", diags)
 		}

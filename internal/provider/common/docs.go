@@ -73,6 +73,7 @@ const LOAD_BALANCER_ENABLED_DESCRIPTION = "Set to `true` if load balancer is ena
 const NODE_GROUP_DESCRIPTION = "List of node groups. At least one required."
 const NODE_GROUP_CAPACITY_PER_ZONE_DESCRIPTION = "Maximum number of instances per availability zone."
 const NODE_GROUP_ZONES_DESCRIPTION = "Availability zones. Check possible available zones in your cloud provider documentation"
+const NODE_GROUP_ZONES_DEFAULT_DESCRIPTION = NODE_GROUP_ZONES_DESCRIPTION + ". Defaults to the environment zones."
 const NODE_GROUP_RESERVATIONS_DESCRIPTION = `Types of workload that are allowed to be scheduled onto the nodes that belong to this group.
 
 		Possible values:
@@ -105,6 +106,7 @@ const FORCE_DESTROY_CLICKHOUSE_CLUSTERS_DESCRIPTION = FORCE_DESTROY_CLUSTERS_DES
 const SKIP_PROVISIONING_ON_DESTROY_DESCRIPTION = "Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`)."
 const ALLOW_DELETE_WHILE_DISCONNECTED_DESCRIPTION = "Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`)."
 const STATUS_SPEC_REVISION_DESCRIPTION = "Spec revision"
+const STATUS_DATA_SOURCE_WAIT_DESCRIPTION = "When `wait_for_applied_spec_revision` is set, it polls the status until `applied_spec_revision` reaches that revision. Use this data source to wait until the environment is fully provisioned."
 const STATUS_APPLIED_SPEC_REVISION_DESCRIPTION = "Applied spec revision"
 const STATUS_WAIT_FOR_APPLIED_SPEC_REVISION_DESCRIPTION = "Use this attribute to wait for the environment to be fully provisioned. It will long pull environment status until it matches the applied spec revision."
 const STATUS_PENDING_DELETE_DESCRIPTION = "`true` indicates that environment is pending deletion"
@@ -127,7 +129,7 @@ const AWS_ZONES_DESCRIPTION = `Explicit list of AWS availability zones. At least
 		- ["us-east-1a", "us-east-1b"]
 		- ["sa-east-1c", "sa-east-1d"]
 `
-const AWS_LOAD_BALANCER_CROSS_ZONE_DESCRIPTION = "`true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `true`)."
+const AWS_LOAD_BALANCER_CROSS_ZONE_DESCRIPTION = "`true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `false`)."
 const AWS_LOAD_BALANCER_ENDPOINT_SERVICE_ALLOWED_PRINCIPALS_DESCRIPTION = `ARNs for AWS principals that are allowed to create VPC endpoints.
 
 		Examples:
@@ -149,6 +151,8 @@ const EXTERNAL_BUCKET_DESCRIPTION = `List of external S3 buckets to allow access
 
 		See the "AWS environment with external S3 buckets" example.
 `
+const ASSUMABLE_ROLES_DESCRIPTION = "IAM roles that ClickHouse workloads can assume."
+const ASSUMABLE_ROLE_ARN_DESCRIPTION = "ARN of the target IAM role."
 const EXTERNAL_BUCKET_NAME_DESCRIPTION = "External bucket name."
 const EXTERNAL_BUCKET_KMS_KEY_ARN_DESCRIPTION = "Optional ARN of a customer-managed KMS key used to encrypt this bucket. When set, the ClickHouse IRSA role is granted KMS decrypt/encrypt permissions on the key so SSE-KMS-encrypted objects in the bucket can be read and written (e.g. when the bucket backs a ClickHouse external disk). The key is owned by the customer; bucket-level encryption is not managed by Altinity. The env-region constraint that applies to the env-level KMS key does not apply here — the key may be in any region from the env's perspective. S3 still requires the key to be in the bucket's region (or to be a KMS multi-region key with a replica in the bucket's region); that is the customer's responsibility and is not validated here."
 const PEERING_CONNECTION_DESCRIPTION = "AWS environment VPC peering configuration."
@@ -206,6 +210,10 @@ const GCP_PROJECT_ID_DESCRIPTION = "ID of the GCP project ([docs](https://suppor
 const GCP_PEERING_CONNECTION_DESCRIPTION = "Network peering configuration."
 const GCP_PEERING_CONNECTION_PROJECT_ID_DESCRIPTION = "Target network's project ID."
 const GCP_PEERING_CONNECTION_NETWORK_NAME_DESCRIPTION = "Target network name."
+const GCP_PRIVATE_SERVICE_CONNECTIONS_DESCRIPTION = "Private service connections. Each `name` must be unique."
+const GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection."
+const GCP_PRIVATE_SERVICE_CONNECTION_TARGET_DESCRIPTION = "GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`)."
+const GCP_PRIVATE_SERVICE_CONNECTION_ALIAS_DESCRIPTION = "Alias of the private service connection."
 const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "List of project IDs representing the network's private service consumers."
 const GCP_LABELS_DESCRIPTION = "Labels to apply to GCP resources."
 
@@ -317,7 +325,7 @@ const METRICS_ENDPOINT_SOURCE_IP_RANGES_DESCRIPTION = "IP addresses/blocks to al
 const DATADOG_DESCRIPTION = "Datadog agent configuration."
 const DATADOG_ENABLED_DESCRIPTION = "Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`)."
 const DATADOG_ENC_API_KEY_DESCRIPTION = "Datadog encrypted API key. Write-only — set to configure or rotate the key."
-const DATADOG_DOMAIN_DESCRIPTION = "Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`."
+const DATADOG_DOMAIN_DESCRIPTION = "Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`."
 const DATADOG_LOGS_ENABLED_DESCRIPTION = "Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`)."
 const DATADOG_METRICS_ENABLED_DESCRIPTION = "Set to `true` to enable ClickHouse metrics collection, `false` otherwise (default `false`)."
 
@@ -349,6 +357,26 @@ const HOSTED_AWS_CIDR_DESCRIPTION = "VPC CIDR block assigned to the environment.
 const HOSTED_NODE_GROUP_ZONE_IDS_DESCRIPTION = "Availability zone ids the node group spans. Defaults to the environment zone ids."
 const HOSTED_RESOURCE_PREFIX_DESCRIPTION = "Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**"
 const HOSTED_EXTERNAL_BUCKET_DESCRIPTION = "List of external S3 buckets to allow access to. The environment IAM roles are granted access to every bucket listed here."
+const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 required.
+
+		Examples:
+		- ["us-west1-a", "us-west1-b"]
+`
+const HOSTED_GCP_CIDR_DESCRIPTION = "Network CIDR block assigned to the environment."
+const HOSTED_GCP_CUSTOM_DOMAINS_DESCRIPTION = CUSTOM_DOMAINS_DESCRIPTION + `
+		The domain itself can point to the public load balancer too:
+
+		- ` + "`" + `CNAME <custom_domain>. _.$env_name.altinity.cloud.` + "`" + `
+
+		When Private Service Connect is used (` + "`" + `private_service_consumers` + "`" + `), also create these records for each custom domain:
+
+		- ` + "`" + `CNAME _acme-challenge.psc.<custom_domain>. psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+		- ` + "`" + `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
+`
+const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
+const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
+const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."
 
 const CLICKHOUSE_CLUSTERS_DESCRIPTION = "ClickHouse clusters managed by this resource, keyed by cluster name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old cluster is deleted along with its data and a new, empty one is created. Clusters created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` leaves existing clusters and Keepers out of the state."
 const CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION = "Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs."

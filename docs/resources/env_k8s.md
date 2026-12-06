@@ -403,6 +403,7 @@ resource "altinitycloud_env_k8s" "this" {
 		- `CNAME *.example.com. _.$env_name.altinity.cloud.`
 		- `CNAME *.foo.bar.com. _.$env_name.altinity.cloud.`
 - `custom_node_types` (Attributes List) Custom node types (see [below for nested schema](#nestedatt--custom_node_types))
+- `datadog` (Attributes) Datadog agent configuration. (see [below for nested schema](#nestedatt--datadog))
 - `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
 - `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.
 - `load_balancers` (Attributes) Load balancers configuration. (see [below for nested schema](#nestedatt--load_balancers))
@@ -414,6 +415,7 @@ resource "altinitycloud_env_k8s" "this" {
 - `logs` (Attributes) Kubernetes environment logs configuration (see [below for nested schema](#nestedatt--logs))
 - `maintenance_windows` (Attributes List) List of maintenance windows during which automatic maintenance is permitted. By default updates are applied as soon as they are available. (see [below for nested schema](#nestedatt--maintenance_windows))
 - `metrics` (Attributes) Metrics configuration (see [below for nested schema](#nestedatt--metrics))
+- `metrics_endpoint` (Attributes) Metrics endpoint configuration. (see [below for nested schema](#nestedatt--metrics_endpoint))
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. If omitted on create, classes are discovered from the Kubernetes cluster; setting them explicitly is recommended. Removing the attribute keeps the current list. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list. (see [below for nested schema](#nestedatt--storage_classes))
@@ -486,6 +488,18 @@ Optional:
 
 - `cpu_allocatable` (Number) Number of allocatable virtual cores
 - `mem_allocatable_in_bytes` (Number) Amount of allocatable memory in bytes
+
+
+<a id="nestedatt--datadog"></a>
+### Nested Schema for `datadog`
+
+Optional:
+
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
+- `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
+- `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
+- `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
+- `metrics_enabled` (Boolean) Set to `true` to enable ClickHouse metrics collection, `false` otherwise (default `false`).
 
 
 <a id="nestedatt--load_balancers"></a>
@@ -603,6 +617,15 @@ Optional:
 Optional:
 
 - `retention_period_in_days` (Number) Metrics retention period in days (default `30`).
+
+
+<a id="nestedatt--metrics_endpoint"></a>
+### Nested Schema for `metrics_endpoint`
+
+Optional:
+
+- `enabled` (Boolean) Set to `true` if metrics endpoint is enabled, `false` otherwise (default `false`).
+- `source_ip_ranges` (List of String) IP addresses/blocks to allow traffic from when metrics endpoint is enabled.
 
 
 <a id="nestedatt--storage_classes"></a>

@@ -12,7 +12,7 @@ import (
 
 func (r *AzureEnvStatusDataSource) Schema(ctx context.Context, req datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: heredoc.Doc("Altinity.Cloud Azure environment status data source. It will long pool the status until `matching_spec` is `true`. Use this data source to wait for the environment is fully provisioned."),
+		MarkdownDescription: heredoc.Doc("Altinity.Cloud Azure environment status data source. " + common.STATUS_DATA_SOURCE_WAIT_DESCRIPTION),
 
 		Attributes: map[string]schema.Attribute{
 			"id":                             common.IDAttribute,

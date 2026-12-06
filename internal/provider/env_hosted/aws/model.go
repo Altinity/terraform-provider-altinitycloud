@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type AWSEnvHostedResourceModel struct {
+type AWSEnvHostedModel struct {
 	Id                 types.String                    `tfsdk:"id"`
 	Name               types.String                    `tfsdk:"name"`
 	Region             types.String                    `tfsdk:"region"`
@@ -25,18 +25,28 @@ type AWSEnvHostedResourceModel struct {
 	MaintenanceWindows []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
 	Endpoints          []EndpointModel                 `tfsdk:"endpoints"`
 	ExternalBuckets    []ExternalBucketModel           `tfsdk:"external_buckets"`
+	AssumableRoles     []common.AssumableRoleModel     `tfsdk:"assumable_roles"`
 	Backups            *BackupsModel                   `tfsdk:"backups"`
 	Iceberg            *IcebergModel                   `tfsdk:"iceberg"`
 	MetricsEndpoint    *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
 	Datadog            *common.DatadogModel            `tfsdk:"datadog"`
 	MFA                types.Bool                      `tfsdk:"mfa"`
 
-	SpecRevision                 types.Int64    `tfsdk:"spec_revision"`
-	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
-	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
-	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
-	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
-	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
+	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
+	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
+	ForceDestroyClusters         types.Bool  `tfsdk:"force_destroy_clusters"`
+	SkipDeprovisionOnDestroy     types.Bool  `tfsdk:"skip_deprovision_on_destroy"`
+	AllowDeleteWhileDisconnected types.Bool  `tfsdk:"allow_delete_while_disconnected"`
+}
+
+// Split models: `timeouts` only exists on the resource schema and the framework requires an exact struct/schema match.
+type AWSEnvHostedResourceModel struct {
+	AWSEnvHostedModel
+	Timeouts timeouts.Value `tfsdk:"timeouts"`
+}
+
+type AWSEnvHostedDataSourceModel struct {
+	AWSEnvHostedModel
 }
 
 type LoadBalancersModel struct {
@@ -101,18 +111,13 @@ type IcebergCatalogWatchModel struct {
 	PathsRelativeToTableLocation []types.String `tfsdk:"paths_relative_to_table_location"`
 }
 
-func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvHostedInput, sdk.UpdateAWSEnvHostedInput, diag.Diagnostics) {
+func (e AWSEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvHostedInput, sdk.UpdateAWSEnvHostedInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 
-	var zoneIDs []string
-	if !e.ZoneIDs.IsUnknown() && !e.ZoneIDs.IsNull() {
-		allDiags.Append(e.ZoneIDs.ElementsAs(ctx, &zoneIDs, false)...)
-	}
-
-	var customDomains []string
-	if !e.CustomDomains.IsUnknown() && !e.CustomDomains.IsNull() {
-		allDiags.Append(e.CustomDomains.ElementsAs(ctx, &customDomains, false)...)
-	}
+	zoneIDs, diags := hosted.OptionalListToSDK(ctx, e.ZoneIDs)
+	allDiags.Append(diags...)
+	customDomains, diags := hosted.OptionalListToSDK(ctx, e.CustomDomains)
+	allDiags.Append(diags...)
 
 	var endpoints []*sdk.AWSEnvHostedEndpointSpecInput
 	for _, endpoint := range e.Endpoints {
@@ -128,6 +133,11 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 			Name:      bucket.Name.ValueString(),
 			KmsKeyArn: bucket.KmsKeyArn.ValueStringPointer(),
 		})
+	}
+
+	var assumableRoles []*sdk.AWSEnvHostedAssumableRoleSpecInput
+	for _, r := range e.AssumableRoles {
+		assumableRoles = append(assumableRoles, &sdk.AWSEnvHostedAssumableRoleSpecInput{RoleArn: r.RoleArn.ValueString()})
 	}
 
 	nodeGroups, diags := nodeGroupsToSDK(ctx, e.NodeGroups)
@@ -160,6 +170,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 			MaintenanceWindows: maintenanceWindows,
 			Endpoints:          endpoints,
 			ExternalBuckets:    externalBuckets,
+			AssumableRoles:     assumableRoles,
 			Backups:            backups,
 			Iceberg:            iceberg,
 			MetricsEndpoint:    metricsEndpoint,
@@ -180,6 +191,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 			MaintenanceWindows: maintenanceWindows,
 			Endpoints:          endpoints,
 			ExternalBuckets:    externalBuckets,
+			AssumableRoles:     assumableRoles,
 			Backups:            backups,
 			Iceberg:            icebergUpdate,
 			MetricsEndpoint:    metricsEndpoint,
@@ -193,7 +205,7 @@ func (e AWSEnvHostedResourceModel) toSDK(ctx context.Context) (sdk.CreateAWSEnvH
 
 // applySpec maps the spec every create/read/update returns, after reordering the
 // lists the API may hand back in a different order than the user configured them.
-func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name string, spec *sdk.AWSEnvHostedSpecFragment, specRevision int64) diag.Diagnostics {
+func (model *AWSEnvHostedModel) applySpec(ctx context.Context, name string, spec *sdk.AWSEnvHostedSpecFragment, specRevision int64) diag.Diagnostics {
 	var allDiags diag.Diagnostics
 	if spec == nil {
 		allDiags.AddError("Empty environment spec", "The API returned an environment without a spec.")
@@ -220,6 +232,10 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 		func(m ExternalBucketModel) string { return m.Name.ValueString() },
 		func(s *sdk.AWSEnvHostedSpecFragment_ExternalBuckets) string { return s.Name },
 	)
+	spec.AssumableRoles = common.ReorderByKey(model.AssumableRoles, spec.AssumableRoles,
+		func(m common.AssumableRoleModel) string { return m.RoleArn.ValueString() },
+		func(s *sdk.AWSEnvHostedSpecFragment_AssumableRoles) string { return s.RoleArn },
+	)
 	reorderIceberg(model.Iceberg, spec.Iceberg)
 
 	zoneIDs, diags := common.ReorderList(ctx, model.ZoneIDs, spec.ZoneIDs)
@@ -235,7 +251,7 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 
 	model.ZoneIDs, diags = common.ListToModel(zoneIDs)
 	allDiags.Append(diags...)
-	model.CustomDomains, diags = hosted.CustomDomainsToModel(model.CustomDomains, spec.CustomDomains)
+	model.CustomDomains, diags = hosted.OptionalListToModel(model.CustomDomains, spec.CustomDomains)
 	allDiags.Append(diags...)
 	model.NodeGroups, diags = nodeGroupsToModel(spec.NodeGroups)
 	allDiags.Append(diags...)
@@ -244,6 +260,7 @@ func (model *AWSEnvHostedResourceModel) applySpec(ctx context.Context, name stri
 	model.MaintenanceWindows = common.MaintenanceWindowsToModel(spec.MaintenanceWindows)
 	model.Endpoints = endpointsToModel(spec.Endpoints)
 	model.ExternalBuckets = externalBucketsToModel(spec.ExternalBuckets)
+	model.AssumableRoles = assumableRolesToModel(spec.AssumableRoles)
 	model.Backups = backupsToModel(spec.Backups)
 	model.Iceberg = icebergToModel(spec.Iceberg)
 	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, spec.MetricsEndpoint.Enabled, spec.MetricsEndpoint.SourceIPRanges)
@@ -305,10 +322,8 @@ func nodeGroupsToSDK(ctx context.Context, nodeGroups []hosted.NodeGroupsModel) (
 			allDiags.Append(ng.Reservations.ElementsAs(ctx, &reservations, false)...)
 		}
 
-		var zoneIDs []string
-		if !ng.ZoneIDs.IsUnknown() && !ng.ZoneIDs.IsNull() {
-			allDiags.Append(ng.ZoneIDs.ElementsAs(ctx, &zoneIDs, false)...)
-		}
+		zoneIDs, diags := hosted.OptionalListToSDK(ctx, ng.ZoneIDs)
+		allDiags.Append(diags...)
 
 		sdkNodeGroups = append(sdkNodeGroups, &sdk.AWSEnvHostedNodeGroupSpecInput{
 			Name:            ng.Name.ValueStringPointer(),
@@ -509,4 +524,12 @@ func reorderIceberg(model *IcebergModel, spec *sdk.AWSEnvHostedSpecFragment_Iceb
 			break
 		}
 	}
+}
+
+func assumableRolesToModel(input []*sdk.AWSEnvHostedSpecFragment_AssumableRoles) []common.AssumableRoleModel {
+	var roles []common.AssumableRoleModel
+	for _, r := range input {
+		roles = append(roles, common.AssumableRoleModel{RoleArn: types.StringValue(r.RoleArn)})
+	}
+	return roles
 }

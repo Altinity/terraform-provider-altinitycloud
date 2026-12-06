@@ -69,6 +69,11 @@ Two caveats before wiring either lookup in:
 
 ### Altinity-hosted AWS environment with Public Load Balancer:
 ```terraform
+variable "trusted_client_cidrs" {
+  description = "CIDR blocks allowed to reach the public load balancer, e.g. office or VPN egress ranges."
+  type        = list(string)
+}
+
 locals {
   region   = "us-east-1"
   zone_ids = ["use1-az1", "use1-az2"]
@@ -82,7 +87,7 @@ resource "altinitycloud_env_aws_hosted" "this" {
   load_balancers = {
     public = {
       enabled          = true
-      source_ip_ranges = ["0.0.0.0/0"]
+      source_ip_ranges = var.trusted_client_cidrs
     }
   }
 
@@ -517,6 +522,7 @@ data "altinitycloud_env_aws_hosted_status" "this" {
 ### Optional
 
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
+- `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `custom_domains` (List of String) Custom domains.
 
@@ -585,6 +591,14 @@ Optional:
 - `zone_ids` (List of String) Availability zone ids the node group spans. Defaults to the environment zone ids.
 
 
+<a id="nestedatt--assumable_roles"></a>
+### Nested Schema for `assumable_roles`
+
+Required:
+
+- `role_arn` (String) ARN of the target IAM role.
+
+
 <a id="nestedatt--backups"></a>
 ### Nested Schema for `backups`
 
@@ -608,7 +622,7 @@ Required:
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).

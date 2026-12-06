@@ -28,6 +28,7 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 ### Read-Only
 
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
+- `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `aws_account_id` (String) ID of the AWS account ([docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/console_account-alias.html#ViewYourAWSId)) in which to provision AWS resources. **[IMMUTABLE]**
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `cidr` (String) VPC CIDR block from the private IPv4 address ranges as specified in RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). At least /21 required. **[IMMUTABLE]**
@@ -108,6 +109,14 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		Examples:
 		- ["us-east-1a", "us-east-1b"]
 		- ["sa-east-1c", "sa-east-1d"]
+
+<a id="nestedatt--assumable_roles"></a>
+### Nested Schema for `assumable_roles`
+
+Required:
+
+- `role_arn` (String) ARN of the target IAM role.
+
 
 <a id="nestedatt--backups"></a>
 ### Nested Schema for `backups`
@@ -322,7 +331,7 @@ Optional:
 
 Optional:
 
-- `domain` (String) Datadog intake site domain (e.g. `us3.datadoghq.com`, `app.datadoghq.eu`). Defaults to `datadoghq.com`.
+- `domain` (String) Datadog site parameter (e.g. `us3.datadoghq.com`, `datadoghq.eu`). Defaults to `datadoghq.com`.
 - `enabled` (Boolean) Set to `true` if the Datadog agent is enabled, `false` otherwise (default `false`).
 - `enc_api_key` (String, Sensitive) Datadog encrypted API key. Write-only — set to configure or rotate the key.
 - `logs_enabled` (Boolean) Set to `true` to enable ClickHouse log collection, `false` otherwise (default `false`).
@@ -423,7 +432,7 @@ Optional:
 
 Optional:
 
-- `cross_zone` (Boolean) `true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `true`).
+- `cross_zone` (Boolean) `true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `false`).
 - `enabled` (Boolean) Set to `true` if load balancer is enabled, `false` otherwise. (default `false`)
 - `endpoint_service_allowed_principals` (Set of String) ARNs for AWS principals that are allowed to create VPC endpoints.
 
@@ -440,7 +449,7 @@ Optional:
 
 Optional:
 
-- `cross_zone` (Boolean) `true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `true`).
+- `cross_zone` (Boolean) `true` indicates that traffic should be distributed across all specified availability zones, `false` otherwise. (default `false`).
 - `enabled` (Boolean) Set to `true` if load balancer is enabled, `false` otherwise. (default `false`)
 - `source_ip_ranges` (List of String) IP addresses/blocks to allow traffic from (default `"0.0.0.0/0"`).
 
@@ -499,7 +508,7 @@ Required:
 Optional:
 
 - `name` (String) Unique (among environment node groups) node group identifier.
-- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation
+- `zones` (List of String) Availability zones. Check possible available zones in your cloud provider documentation. Defaults to the environment zones.
 
 
 <a id="nestedatt--peering_connections"></a>

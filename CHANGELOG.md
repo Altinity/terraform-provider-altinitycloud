@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.8.5...v0.9.0)
+### Added
+- New `altinitycloud_env_gcp_hosted` resource and data source, plus the `altinitycloud_env_gcp_hosted_status` data source, to manage Altinity-hosted GCP environments: `zones` by name, public load balancer, `private_service_consumers` and `private_service_connections`. The status data source exposes `private_service_attachment_uri` [#310](https://github.com/Altinity/terraform-provider-altinitycloud/pull/310).
+
+### Fixed
+- Fix the `altinitycloud_env_aws_hosted` data source failing every read with `mismatch between struct and object: timeouts` (broken since v0.8.0) [#310](https://github.com/Altinity/terraform-provider-altinitycloud/pull/310).
+- `custom_domains` on `altinitycloud_env_aws_hosted` now shows the remote value after import instead of staying null, so an apply can't wipe domains it never displayed [#310](https://github.com/Altinity/terraform-provider-altinitycloud/pull/310).
+- Fix the `load_balancers` `cross_zone` description on `altinitycloud_env_aws`: the default is `false`, not `true` [b41253d](https://github.com/Altinity/terraform-provider-altinitycloud/commit/b41253d).
+
+## [0.8.5](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.8.4...v0.8.5)
+### Added
+- New `metrics_endpoint` and `datadog` attributes on the `altinitycloud_env_k8s` resource and data source, matching the other environments [#305](https://github.com/Altinity/terraform-provider-altinitycloud/pull/305).
+- New `private_service_connections` attribute on the `altinitycloud_env_gcp` resource and data source: GCP service attachments (`name`, `target`, optional `alias`) reachable from the environment. Each `name` must be unique [#306](https://github.com/Altinity/terraform-provider-altinitycloud/pull/306).
+
+### Fixed
+- Fix `terraform apply` silently clearing the IAM roles ClickHouse workloads can assume on `altinitycloud_env_aws` and `altinitycloud_env_aws_hosted`. They are now exposed as the new `assumable_roles` attribute (`role_arn`) on both resources and their data sources. Roles configured outside Terraform now show up as a plan diff: declare them in `assumable_roles` to keep them [#309](https://github.com/Altinity/terraform-provider-altinitycloud/pull/309).
+
+### Changed
+- Bump github.com/hashicorp/terraform-plugin-sdk/v2 to `2.41.1` [#302](https://github.com/Altinity/terraform-provider-altinitycloud/pull/302).
+
 ## [0.8.4](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.8.3...v0.8.4)
 ### Added
 - New `storage_classes` attribute on the `altinitycloud_env_k8s` resource and data source: the Kubernetes storage classes available to clusters and keepers. Setting them explicitly is recommended over relying on discovery from the Kubernetes cluster. Removing the attribute keeps the current list [#300](https://github.com/Altinity/terraform-provider-altinitycloud/pull/300).

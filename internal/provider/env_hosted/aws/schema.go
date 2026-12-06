@@ -31,16 +31,17 @@ func (r *AWSEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"id":                  common.IDAttribute,
 			"name":                common.NameAttribute,
 			"region":              common.GetRegionAttribute(true, false, false, common.AWS_REGION_DESCRIPTION),
-			"cidr":                getCIDRAttribute(),
+			"cidr":                hosted.GetCIDRAttribute(common.HOSTED_AWS_CIDR_DESCRIPTION),
 			"zone_ids":            hosted.GetZoneIDsAttribute(true, false, false, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, true, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, true, false),
-			"custom_domains":      getCustomDomainsAttribute(false, true, false),
+			"custom_domains":      hosted.GetCustomDomainsAttribute(false, true, false, common.CUSTOM_DOMAINS_DESCRIPTION),
 			"load_balancers":      getLoadBalancersAttribute(false, true, true),
 			"node_groups":         hosted.GetNodeGroupsAttribute(true, false, false, common.AWS_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows": common.GetMaintenanceWindowAttribute(false, true, false),
 			"endpoints":           getEndpointsAttribute(false, true, false),
 			"external_buckets":    getExternalBucketsAttribute(false, true, false),
+			"assumable_roles":     common.GetAssumableRolesAttribute(false, true, false),
 			"backups":             getBackupsAttribute(false, true, false),
 			"iceberg":             getIcebergAttribute(false, true, false),
 			"metrics_endpoint":    common.GetMetricsEndpointAttribute(false, true, true),
@@ -68,16 +69,17 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"id":                  common.IDAttribute,
 			"name":                common.NameAttribute,
 			"region":              common.GetRegionAttribute(false, false, true, common.AWS_REGION_DESCRIPTION),
-			"cidr":                getCIDRAttribute(),
+			"cidr":                hosted.GetCIDRAttribute(common.HOSTED_AWS_CIDR_DESCRIPTION),
 			"zone_ids":            hosted.GetZoneIDsAttribute(false, false, true, common.HOSTED_AWS_ZONE_IDS_DESCRIPTION),
 			"resource_prefix":     getResourcePrefixAttribute(false, false, true),
 			"kms_key_arn":         getKmsKeyArnAttribute(false, false, true),
-			"custom_domains":      getCustomDomainsAttribute(false, false, true),
+			"custom_domains":      hosted.GetCustomDomainsAttribute(false, false, true, common.CUSTOM_DOMAINS_DESCRIPTION),
 			"load_balancers":      getLoadBalancersAttribute(false, false, true),
 			"node_groups":         hosted.GetNodeGroupsAttribute(false, false, true, common.AWS_NODE_GROUP_NODE_TYPE_DESCRIPTION),
 			"maintenance_windows": common.GetMaintenanceWindowAttribute(false, false, true),
 			"endpoints":           getEndpointsAttribute(false, false, true),
 			"external_buckets":    getExternalBucketsAttribute(false, false, true),
+			"assumable_roles":     common.GetAssumableRolesAttribute(false, false, true),
 			"backups":             getBackupsAttribute(false, false, true),
 			"iceberg":             getIcebergAttribute(false, false, true),
 			"metrics_endpoint":    common.GetMetricsEndpointAttribute(false, false, true),
@@ -92,14 +94,6 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, false, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, false, true),
 		},
-	}
-}
-
-// The API assigns the VPC CIDR; there is no create/update input for it.
-func getCIDRAttribute() rschema.StringAttribute {
-	return rschema.StringAttribute{
-		Computed:            true,
-		MarkdownDescription: common.HOSTED_AWS_CIDR_DESCRIPTION,
 	}
 }
 
@@ -127,27 +121,6 @@ func getKmsKeyArnAttribute(required, optional, computed bool) rschema.StringAttr
 	}
 }
 
-func getCustomDomainsAttribute(required, optional, computed bool) rschema.ListAttribute {
-	attribute := rschema.ListAttribute{
-		ElementType:         types.StringType,
-		Required:            required,
-		Optional:            optional,
-		Computed:            computed,
-		MarkdownDescription: common.CUSTOM_DOMAINS_DESCRIPTION,
-	}
-
-	if optional || required {
-		attribute.Validators = []validator.List{
-			listvalidator.SizeAtLeast(1),
-			listvalidator.ValueStringsAre(
-				stringvalidator.RegexMatches(common.DomainRegex, "invalid domain format"),
-			),
-		}
-	}
-
-	return attribute
-}
-
 func getLoadBalancersAttribute(required, optional, computed bool) rschema.SingleNestedAttribute {
 	return rschema.SingleNestedAttribute{
 		Optional:            optional,
@@ -156,7 +129,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 		MarkdownDescription: common.LOAD_BALANCER_DESCRIPTION,
 		PlanModifiers: []planmodifier.Object{
 			modifiers.DefaultObject(map[string]attr.Value{
-				"public":   loadBalancerPublicDefaultObject,
+				"public":   common.LoadBalancerDefaultObject,
 				"internal": loadBalancerInternalDefaultObject,
 			}),
 		},
@@ -164,7 +137,7 @@ func getLoadBalancersAttribute(required, optional, computed bool) rschema.Single
 			"public": rschema.SingleNestedAttribute{
 				Optional:            true,
 				Computed:            true,
-				Default:             objectdefault.StaticValue(loadBalancerPublicDefaultObject),
+				Default:             objectdefault.StaticValue(common.LoadBalancerDefaultObject),
 				MarkdownDescription: common.LOAD_BALANCER_PUBLIC_DESCRIPTION,
 				Attributes: map[string]rschema.Attribute{
 					"enabled":          common.EnabledAttribute,
@@ -364,19 +337,6 @@ func getIcebergAttribute(required, optional, computed bool) rschema.SingleNested
 		},
 	}
 }
-
-var loadBalancerPublicDefaultObject, _ = types.ObjectValue(
-	map[string]attr.Type{
-		"enabled": types.BoolType,
-		"source_ip_ranges": types.ListType{
-			ElemType: types.StringType,
-		},
-	},
-	map[string]attr.Value{
-		"enabled":          types.BoolValue(false),
-		"source_ip_ranges": types.ListNull(types.StringType),
-	},
-)
 
 var loadBalancerInternalDefaultObject, _ = types.ObjectValue(
 	map[string]attr.Type{

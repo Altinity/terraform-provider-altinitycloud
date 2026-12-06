@@ -1,3 +1,8 @@
+variable "trusted_client_cidrs" {
+  description = "CIDR blocks allowed to reach the public load balancer, e.g. office or VPN egress ranges."
+  type        = list(string)
+}
+
 locals {
   region   = "us-east-1"
   zone_ids = ["use1-az1", "use1-az2"]
@@ -11,7 +16,7 @@ resource "altinitycloud_env_aws_hosted" "this" {
   load_balancers = {
     public = {
       enabled          = true
-      source_ip_ranges = ["0.0.0.0/0"]
+      source_ip_ranges = var.trusted_client_cidrs
     }
   }
 
