@@ -181,6 +181,18 @@ func formatNetworkError(networkError *clientv2.HTTPError) string {
 	return fmt.Sprintf("Network error: %s", networkError.Message)
 }
 
+// A request that got no answer, or a 5xx, may still have been applied; a GraphQL error or a 4xx means it was refused.
+func MayHaveApplied(err error) bool {
+	if err == nil {
+		return false
+	}
+	parsed, parseErr := ParseError(err)
+	if parseErr != nil {
+		return true
+	}
+	return len(parsed.GraphqlErrors) == 0 && (parsed.NetworkError == nil || parsed.NetworkError.Code >= 500)
+}
+
 func IsActiveClustersError(err error) (bool, error) {
 	parsedError, parseErr := ParseError(err)
 	if parseErr != nil {

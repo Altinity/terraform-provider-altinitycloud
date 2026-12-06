@@ -122,39 +122,42 @@ func (r *AWSEnvResource) Create(ctx context.Context, req resource.CreateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	apiResp, err := r.Client.CreateAWSEnv(ctx, sdkEnv)
-
-	if err != nil {
-		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to create env %s, got error: %s", envName, client.FormatError(err, envName)))
+	resp.Diagnostics.Append(r.rejectExistingEnv(ctx, envName)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	spec, specRevision, diags := r.createAWSEnv(ctx, envName, sdkEnv)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	// Reorder node groups, zones and tags to respect order in the user's configuration
-	apiResp.CreateAWSEnv.Spec.NodeGroups = common.ReorderByKey(data.NodeGroups, apiResp.CreateAWSEnv.Spec.NodeGroups,
+	spec.NodeGroups = common.ReorderByKey(data.NodeGroups, spec.NodeGroups,
 		func(m common.NodeGroupsModel) string { return m.NodeType.ValueString() },
 		func(s *client.AWSEnvSpecFragment_NodeGroups) string { return s.NodeType },
 	)
-	resp.Diagnostics.Append(reorderNodeGroupZones(ctx, data.NodeGroups, apiResp.CreateAWSEnv.Spec.NodeGroups)...)
-	apiResp.CreateAWSEnv.Spec.Zones, diags = common.ReorderList(ctx, data.Zones, apiResp.CreateAWSEnv.Spec.Zones)
+	resp.Diagnostics.Append(reorderNodeGroupZones(ctx, data.NodeGroups, spec.NodeGroups)...)
+	spec.Zones, diags = common.ReorderList(ctx, data.Zones, spec.Zones)
 	resp.Diagnostics.Append(diags...)
-	apiResp.CreateAWSEnv.Spec.Tags = common.ReorderByKey(data.Tags, apiResp.CreateAWSEnv.Spec.Tags,
+	spec.Tags = common.ReorderByKey(data.Tags, spec.Tags,
 		func(m common.KeyValueModel) string { return m.Key.ValueString() },
 		func(s *client.AWSEnvSpecFragment_Tags) string { return s.Key },
 	)
-	apiResp.CreateAWSEnv.Spec.PeeringConnections = common.ReorderByKey(data.PeeringConnections, apiResp.CreateAWSEnv.Spec.PeeringConnections,
+	spec.PeeringConnections = common.ReorderByKey(data.PeeringConnections, spec.PeeringConnections,
 		func(m AWSEnvPeeringConnectionModel) string { return m.VpcID.ValueString() },
 		func(s *client.AWSEnvSpecFragment_PeeringConnections) string { return s.VpcID },
 	)
 	data.Id = data.Name
-	data.Zones, diags = common.ListToModel(apiResp.CreateAWSEnv.Spec.Zones)
+	data.Zones, diags = common.ListToModel(spec.Zones)
 	resp.Diagnostics.Append(diags...)
-	data.NodeGroups, diags = nodeGroupsToModel(apiResp.CreateAWSEnv.Spec.NodeGroups)
+	data.NodeGroups, diags = nodeGroupsToModel(spec.NodeGroups)
 	resp.Diagnostics.Append(diags...)
-	data.SpecRevision = types.Int64Value(apiResp.CreateAWSEnv.SpecRevision)
-	data.ResourcePrefix = types.StringValue(apiResp.CreateAWSEnv.Spec.ResourcePrefix)
-	data.ClickHouseClusters, diags = clickHouseClustersToModel(data.ClickHouseClusters, apiResp.CreateAWSEnv.Spec.ClickHouseClusters)
+	data.SpecRevision = types.Int64Value(specRevision)
+	data.ResourcePrefix = types.StringValue(spec.ResourcePrefix)
+	data.ClickHouseClusters, diags = clickHouseClustersToModel(data.ClickHouseClusters, spec.ClickHouseClusters)
 	resp.Diagnostics.Append(diags...)
-	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.CreateAWSEnv.Spec.ClickHouseKeepers)
+	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, spec.ClickHouseKeepers)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -163,6 +166,40 @@ func (r *AWSEnvResource) Create(ctx context.Context, req resource.CreateRequest,
 	tflog.Trace(ctx, "created resource", map[string]interface{}{"name": envName})
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
+}
+
+// Without this check, an env found after a failed create could be someone else's.
+func (r *AWSEnvResource) rejectExistingEnv(ctx context.Context, envName string) diag.Diagnostics {
+	var diags diag.Diagnostics
+	existing, err := r.Client.GetAWSEnv(ctx, envName)
+	if notFound, _ := client.IsNotFoundError(err); err != nil && !notFound {
+		clientsupport.AddClientError(&diags, fmt.Sprintf("Unable to check whether env %s exists, got error: %s", envName, client.FormatError(err, envName)))
+		return diags
+	}
+	if existing.GetAWSEnv() != nil {
+		diags.AddAttributeError(path.Root("name"), "Environment Already Exists",
+			fmt.Sprintf("Env %s already exists. To manage it with Terraform, import it instead of creating it.", envName))
+	}
+	return diags
+}
+
+// A create can go through even when its answer is lost; the env did not exist before, so finding it now means this request made it.
+func (r *AWSEnvResource) createAWSEnv(ctx context.Context, envName string, input client.CreateAWSEnvInput) (*client.AWSEnvSpecFragment, int64, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	apiResp, err := r.Client.CreateAWSEnv(ctx, input)
+	if err == nil {
+		return apiResp.CreateAWSEnv.Spec, apiResp.CreateAWSEnv.SpecRevision, diags
+	}
+
+	createErr := fmt.Sprintf("Unable to create env %s, got error: %s", envName, client.FormatError(err, envName))
+	if client.MayHaveApplied(err) {
+		if created, getErr := r.Client.GetAWSEnv(ctx, envName); getErr == nil && created.GetAWSEnv() != nil {
+			diags.AddWarning("Environment Created Despite Error", createErr+"\n\nThe env exists now, so the request went through and Terraform tracks it.")
+			return created.AWSEnv.Spec, created.AWSEnv.SpecRevision, diags
+		}
+	}
+	clientsupport.AddClientError(&diags, createErr)
+	return nil, 0, diags
 }
 
 func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
