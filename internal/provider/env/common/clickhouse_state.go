@@ -88,8 +88,7 @@ func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attri
 	return diags
 }
 
-// The API reports "no Keeper" as "", which the config expresses by omitting the attribute.
-// The API echoes an unset value as its zero value.
+// The API echoes an unset value, such as "no Keeper", as its zero value; the config omits the attribute instead.
 func StringOrNull(value string) types.String {
 	if value == "" {
 		return types.StringNull()

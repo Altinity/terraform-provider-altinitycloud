@@ -101,8 +101,8 @@ resource "altinitycloud_env_aws" "this" {
       ]
       users = {
         app = {
-          profile = "default"
-          quota   = "default"
+          profile = "app"
+          quota   = "app"
           networks = {
             ips = ["10.0.0.0/8"]
           }
@@ -122,7 +122,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       profiles = {
-        default = {
+        app = {
           settings = [
             {
               key   = "max_execution_time"
@@ -132,7 +132,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       quotas = {
-        default = {
+        app = {
           intervals = [
             {
               duration = 3600

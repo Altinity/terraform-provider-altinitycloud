@@ -781,7 +781,7 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 		ClickHouseKeepers:  map[string]AWSEnvClickHouseKeeperModel{"keeper": keeper},
 	}
 
-	// Replace resets user networks the provider does not model, so a tag-only change must not resend clusters.
+	// Replace rewrites whole entries, so a tag-only change must not resend clusters.
 	tagOnly := prior
 	tagOnly.Tags = []common.KeyValueModel{{Key: types.StringValue("team"), Value: types.StringValue("b")}}
 	_, update, diags := tagOnly.toSDK(context.Background(), &prior)

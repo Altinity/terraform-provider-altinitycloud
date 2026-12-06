@@ -210,8 +210,7 @@ type AWSEnvClickHouseUserPasswordModel struct {
 	EncValue types.String `tfsdk:"enc_value"`
 }
 
-// prior is the state an update starts from: ClickHouse entries it had and the plan dropped are named for deletion,
-// and those the plan left unchanged are not resent.
+// prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.
 func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateAWSEnvInput, sdk.UpdateAWSEnvInput, diag.Diagnostics) {
 	var zones []string
 	var allDiags diag.Diagnostics

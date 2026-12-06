@@ -97,7 +97,7 @@ func ClickHouseNamesToDelete[M any](prior, planned map[string]M) []string {
 	return deleted
 }
 
-// Replace resets what the provider does not model (e.g. user networks), so an entry whose input is unchanged is not resent.
+// Replace rewrites the whole entry and resets what the request leaves out, so an unchanged entry is not resent.
 func ClickHouseChanged[I any](planned, prior []*I, name func(*I) string) []*I {
 	priorByName := make(map[string]*I, len(prior))
 	for _, p := range prior {

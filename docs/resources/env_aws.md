@@ -937,8 +937,8 @@ resource "altinitycloud_env_aws" "this" {
       ]
       users = {
         app = {
-          profile = "default"
-          quota   = "default"
+          profile = "app"
+          quota   = "app"
           networks = {
             ips = ["10.0.0.0/8"]
           }
@@ -958,7 +958,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       profiles = {
-        default = {
+        app = {
           settings = [
             {
               key   = "max_execution_time"
@@ -968,7 +968,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       quotas = {
-        default = {
+        app = {
           intervals = [
             {
               duration = 3600
@@ -1296,7 +1296,7 @@ Optional:
 
 Optional:
 
-- `ips` (List of String) IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
+- `ips` (List of String) IP addresses or CIDRs the user may connect from. When omitted, only `127.0.0.1` and `::1` are allowed.
 
 
 
