@@ -1016,6 +1016,16 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 			`{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},`+overflowing+`],"clickHouseKeepers":[{"name":"keeper"}]}}}}`))
 	})
 
+	t.Run("a refused request keeps the prior state", func(t *testing.T) {
+		resp := update(t, `[{"name":"ch"}]`, `{"errors":[{"message":"invalid instance type","path":["updateAWSEnv"]}],"data":null}`)
+		if !resp.Diagnostics.HasError() {
+			t.Fatal("expected the refusal to fail the update")
+		}
+		if !resp.State.Raw.Equal(prior) {
+			t.Errorf("a refused request created nothing and must not be recorded, got %v", resp.State.Raw)
+		}
+	})
+
 	t.Run("a collision rejected before sending keeps the prior state", func(t *testing.T) {
 		resp := update(t, `[{"name":"ch"},{"name":"new"}]`, "")
 		if !resp.Diagnostics.HasError() {

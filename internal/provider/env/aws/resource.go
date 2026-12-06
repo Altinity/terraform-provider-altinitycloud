@@ -293,7 +293,10 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 
 	if err != nil {
 		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
-		resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data)...)
+		// A refused request created nothing, and recording it could claim a same-named console entry made before the refresh.
+		if client.MayHaveApplied(err) {
+			resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data)...)
+		}
 		return
 	}
 
