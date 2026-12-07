@@ -57,9 +57,9 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		return
 	}
 
-	plannedClusters, priorClusters, removedClusters, diags := readClickHouse[AWSEnvClickHouseClusterModel](ctx, req, "clickhouse_clusters")
+	plannedClusters, priorClusters, removedClusters, clustersKnown, diags := readClickHouse[AWSEnvClickHouseClusterModel](ctx, req, "clickhouse_clusters")
 	resp.Diagnostics.Append(diags...)
-	plannedKeepers, priorKeepers, removedKeepers, diags := readClickHouse[AWSEnvClickHouseKeeperModel](ctx, req, "clickhouse_keepers")
+	plannedKeepers, priorKeepers, removedKeepers, keepersKnown, diags := readClickHouse[AWSEnvClickHouseKeeperModel](ctx, req, "clickhouse_keepers")
 	resp.Diagnostics.Append(diags...)
 	var forceDestroyClusters types.Bool
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("force_destroy_clusters"), &forceDestroyClusters)...)
@@ -70,6 +70,11 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(forceDestroyClusters, removedClusters, removedKeepers)...)
 
 	resp.Diagnostics.Append(validateClickHouseUserPasswords(priorClusters, plannedClusters)...)
+
+	// An unknown map would read as every entry removed; Update repeats these checks once it is known.
+	if !clustersKnown || !keepersKnown {
+		return
+	}
 
 	var envName, priorEnvName types.String
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("name"), &envName)...)
@@ -87,7 +92,7 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	resp.Diagnostics.Append(r.validateClickHouseAgainstEnv(ctx, envName.ValueString(), envExists, priorClusters, plannedClusters, priorKeepers, plannedKeepers)...)
 }
 
-func readClickHouse[M any](ctx context.Context, req resource.ModifyPlanRequest, attribute string) (planned, prior map[string]M, removed []string, diags diag.Diagnostics) {
+func readClickHouse[M any](ctx context.Context, req resource.ModifyPlanRequest, attribute string) (planned, prior map[string]M, removed []string, known bool, diags diag.Diagnostics) {
 	p := path.Root(attribute)
 
 	var plan, state types.Map
@@ -96,7 +101,7 @@ func readClickHouse[M any](ctx context.Context, req resource.ModifyPlanRequest, 
 		diags.Append(req.State.GetAttribute(ctx, p, &state)...)
 	}
 	if diags.HasError() {
-		return nil, nil, nil, diags
+		return nil, nil, nil, false, diags
 	}
 
 	var d diag.Diagnostics
@@ -104,7 +109,10 @@ func readClickHouse[M any](ctx context.Context, req resource.ModifyPlanRequest, 
 	diags.Append(d...)
 	prior, d = common.ObjectsFromMap[M](ctx, state)
 	diags.Append(d...)
-	return planned, prior, common.ClickHouseNamesRemoved(prior, plan), diags
+	if plan.IsUnknown() {
+		return planned, prior, nil, false, diags
+	}
+	return planned, prior, common.ClickHouseNamesToDelete(prior, planned), true, diags
 }
 
 func (r *AWSEnvResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {

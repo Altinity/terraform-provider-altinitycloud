@@ -92,6 +92,59 @@ func TestAWSModifyPlanClickHouse(t *testing.T) {
 		}
 	})
 
+	usingKeeper := func(t *testing.T, name string) func(tftypes.Type) tftypes.Value {
+		return func(at tftypes.Type) tftypes.Value {
+			mapType, ok := at.(tftypes.Map)
+			if !ok {
+				t.Fatalf("expected a map type, got %T", at)
+			}
+			objType, ok := mapType.ElementType.(tftypes.Object)
+			if !ok {
+				t.Fatalf("expected an object element type, got %T", mapType.ElementType)
+			}
+			obj := buildObject(objType)
+			vals := map[string]tftypes.Value{}
+			if err := obj.As(&vals); err != nil {
+				t.Fatal(err)
+			}
+			vals["keeper"] = tftypes.NewValue(tftypes.String, "keeper")
+			return tftypes.NewValue(mapType, map[string]tftypes.Value{name: tftypes.NewValue(objType, vals)})
+		}
+	}
+	unknown := func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, tftypes.UnknownValue) }
+	unknownEntry := func(t *testing.T, name string) func(tftypes.Type) tftypes.Value {
+		return func(at tftypes.Type) tftypes.Value {
+			mapType, ok := at.(tftypes.Map)
+			if !ok {
+				t.Fatalf("expected a map type, got %T", at)
+			}
+			return tftypes.NewValue(mapType, map[string]tftypes.Value{name: tftypes.NewValue(mapType.ElementType, tftypes.UnknownValue)})
+		}
+	}
+	keeperState := env(t, "env", false, usingKeeper(t, "ch"), entries(t, "keeper"))
+
+	t.Run("an unknown keeper map does not delete the keeper a cluster uses", func(t *testing.T) {
+		if resp := run(keeperState, env(t, "env", false, usingKeeper(t, "ch"), unknown)); resp.Diagnostics.HasError() {
+			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+	})
+
+	t.Run("an unknown keeper entry does not delete the keeper", func(t *testing.T) {
+		if resp := run(keeperState, env(t, "env", false, usingKeeper(t, "ch"), unknownEntry(t, "keeper"))); resp.Diagnostics.HasError() {
+			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+		if got := requests.Load(); got != 0 {
+			t.Errorf("expected no env read for an unchanged reference, got %d", got)
+		}
+	})
+
+	t.Run("a new env with an unknown keeper map does not report the keeper missing", func(t *testing.T) {
+		newEnv := tftypes.NewValue(cfg.Schema.Type().TerraformType(context.Background()), nil)
+		if resp := run(newEnv, env(t, "env", false, usingKeeper(t, "ch"), unknown)); resp.Diagnostics.HasError() {
+			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+	})
+
 	t.Run("a rename adding the first cluster does not look up the new name", func(t *testing.T) {
 		none := func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, nil) }
 		if resp := run(env(t, "env", false, none, none), env(t, "renamed", false, entries(t, "ch"), none)); resp.Diagnostics.HasError() {

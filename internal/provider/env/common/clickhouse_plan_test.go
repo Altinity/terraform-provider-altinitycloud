@@ -44,6 +44,19 @@ func TestObjectsFromMap(t *testing.T) {
 			t.Errorf("expected the quota keyed by name, got %#v", got)
 		}
 	})
+
+	t.Run("an unknown entry keeps its name", func(t *testing.T) {
+		objType, ok := elemType.(types.ObjectType)
+		if !ok {
+			t.Fatalf("expected an object element type, got %T", elemType)
+		}
+		m := types.MapValueMust(elemType, map[string]attr.Value{"q": types.ObjectUnknown(objType.AttrTypes)})
+
+		got, diags := ObjectsFromMap[ClickHouseQuotaModel](ctx, m)
+		if _, ok := got["q"]; diags.HasError() || !ok {
+			t.Fatalf("expected q kept, got %#v / %v", got, diags)
+		}
+	})
 }
 
 func unknownValue(t *testing.T, ctx context.Context, at attr.Type) attr.Value {
@@ -53,34 +66,6 @@ func unknownValue(t *testing.T, ctx context.Context, at attr.Type) attr.Value {
 		t.Fatalf("unknown %T: %v", at, err)
 	}
 	return v
-}
-
-func TestClickHouseNamesRemoved(t *testing.T) {
-	prior := map[string]ClickHouseQuotaModel{"a": {}, "b": {}}
-	elemType := clientsupport.GetClickHouseQuotasAttribute().NestedObject.Type()
-
-	t.Run("an unknown entry is kept", func(t *testing.T) {
-		objType, ok := elemType.(types.ObjectType)
-		if !ok {
-			t.Fatalf("expected an object type, got %T", elemType)
-		}
-		planned := types.MapValueMust(elemType, map[string]attr.Value{"a": types.ObjectUnknown(objType.AttrTypes)})
-		if got := ClickHouseNamesRemoved(prior, planned); len(got) != 1 || got[0] != "b" {
-			t.Fatalf("expected [b], got %v", got)
-		}
-	})
-
-	t.Run("an unknown map removes nothing", func(t *testing.T) {
-		if got := ClickHouseNamesRemoved(prior, types.MapUnknown(elemType)); got != nil {
-			t.Fatalf("expected nil, got %v", got)
-		}
-	})
-
-	t.Run("a null map removes everything", func(t *testing.T) {
-		if got := ClickHouseNamesRemoved(prior, types.MapNull(elemType)); len(got) != 2 {
-			t.Fatalf("expected [a b], got %v", got)
-		}
-	})
 }
 
 func TestValidateClickHouseRemovals(t *testing.T) {

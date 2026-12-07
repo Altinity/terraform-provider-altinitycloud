@@ -20,32 +20,15 @@ func ObjectsFromMap[M any](ctx context.Context, m types.Map) (map[string]M, diag
 	lenient := basetypes.ObjectAsOptions{UnhandledNullAsEmpty: true, UnhandledUnknownAsEmpty: true}
 	models := make(map[string]M, len(m.Elements()))
 	for k, e := range m.Elements() {
-		obj, ok := e.(types.Object)
-		if !ok || obj.IsNull() || obj.IsUnknown() {
-			continue
-		}
 		var model M
-		diags.Append(obj.As(ctx, &model, lenient)...)
+		// An entry whose value is still unknown keeps its name, or the plan checks take it for a removal.
+		if obj, ok := e.(types.Object); ok && !obj.IsNull() && !obj.IsUnknown() {
+			diags.Append(obj.As(ctx, &model, lenient)...)
+		}
 		models[k] = model
 	}
 
 	return models, diags
-}
-
-// Keys come from the plan map itself, so an entry whose value is still unknown is not taken for a removal.
-func ClickHouseNamesRemoved[M any](prior map[string]M, planned types.Map) []string {
-	if planned.IsUnknown() {
-		return nil
-	}
-
-	var removed []string
-	for _, name := range SortedKeys(prior) {
-		if _, ok := planned.Elements()[name]; !ok {
-			removed = append(removed, name)
-		}
-	}
-
-	return removed
 }
 
 // Dropping an entry deletes the cluster and its data, so it takes the same opt-in as destroying the env with clusters.
