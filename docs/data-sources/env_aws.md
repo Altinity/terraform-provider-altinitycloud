@@ -27,7 +27,6 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 
 ### Read-Only
 
-- `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
 - `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `aws_account_id` (String) ID of the AWS account ([docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/console_account-alias.html#ViewYourAWSId)) in which to provision AWS resources. **[IMMUTABLE]**
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
@@ -75,8 +74,6 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		- With a permissions boundary (`enable_permissions_boundary = true` in the `altinitycloud_connect_aws` module): the same bucket names **must also** be passed to that module's `external_buckets` variable, otherwise the boundary caps the IAM roles and access is blocked (`AccessDenied` on `s3:ListBucket`) even when the bucket policy already grants it.
 
 		See the "AWS environment with external S3 buckets" example. (see [below for nested schema](#nestedatt--external_buckets))
-- `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
-- `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.
 - `iceberg` (Attributes) Iceberg configuration for Apache Iceberg table format support. (see [below for nested schema](#nestedatt--iceberg))
 - `id` (String) ID of the environment (automatically generated based on the name)
 - `kms_key_arn` (String) ARN of the customer's KMS key for encrypting Altinity-provisioned data buckets and EBS volumes. **[IMMUTABLE]**
@@ -99,7 +96,6 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		- "us-east-1"
 		- "sa-east-1"
 - `resource_prefix` (String) Resource prefix used for provisioned resources **[IMMUTABLE]**
-- `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `spec_revision` (Number) Spec revision
 - `tags` (Attributes List) Tags to apply to AWS resources. (see [below for nested schema](#nestedatt--tags))
 - `zones` (List of String) Explicit list of AWS availability zones. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.

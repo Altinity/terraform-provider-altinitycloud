@@ -30,7 +30,6 @@ Altinity-hosted GCP environment data source.
 
 ### Read-Only
 
-- `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
 - `cidr` (String) Network CIDR block assigned to the environment.
 - `custom_domains` (List of String) Custom domains.
 
@@ -66,8 +65,6 @@ Altinity-hosted GCP environment data source.
 		- `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.`
 		- `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.`
 - `datadog` (Attributes) Datadog agent configuration. (see [below for nested schema](#nestedatt--datadog))
-- `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
-- `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.
 - `id` (String) ID of the environment (automatically generated based on the name)
 - `load_balancers` (Attributes) Load balancers configuration. (see [below for nested schema](#nestedatt--load_balancers))
 - `maintenance_windows` (Attributes List) List of maintenance windows during which automatic maintenance is permitted. By default updates are applied as soon as they are available. (see [below for nested schema](#nestedatt--maintenance_windows))
@@ -80,7 +77,6 @@ Altinity-hosted GCP environment data source.
 
 		Examples:
 		- "us-west1".
-- `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `spec_revision` (Number) Spec revision
 - `zones` (List of String) Explicit list of GCP zones. At least 2 required.
 
