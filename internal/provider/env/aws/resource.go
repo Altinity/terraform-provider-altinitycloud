@@ -338,9 +338,11 @@ func recordAddedClickHouse(ctx context.Context, s *tfsdk.State, prior *AWSEnvRes
 func validateClickHouseUserPasswords(prior, planned map[string]AWSEnvClickHouseClusterModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	for clusterName, c := range planned {
+	for _, clusterName := range common.SortedKeys(planned) {
 		priorUsers := prior[clusterName].Users
-		for userName, u := range c.Users {
+		users := planned[clusterName].Users
+		for _, userName := range common.SortedKeys(users) {
+			u := users[userName]
 			if u.Password == nil || !u.Password.EncValue.IsNull() {
 				continue
 			}

@@ -632,6 +632,28 @@ func TestValidateClickHouseUserPasswords(t *testing.T) {
 		}
 	})
 
+	t.Run("errors come in name order", func(t *testing.T) {
+		missing := map[string]AWSEnvClickHouseUserModel{"a": user(types.StringNull()), "b": user(types.StringNull()), "c": user(types.StringNull())}
+		planned := clusters{"x": cluster(missing), "y": cluster(missing), "z": cluster(missing)}
+		var want []string
+		for _, c := range []string{"x", "y", "z"} {
+			for _, u := range []string{"a", "b", "c"} {
+				want = append(want, path.Root("clickhouse_clusters").AtMapKey(c).AtName("users").AtMapKey(u).AtName("password").AtName("enc_value").String())
+			}
+		}
+		for range 10 {
+			var got []string
+			for _, d := range validateClickHouseUserPasswords(nil, planned).Errors() {
+				if withPath, ok := d.(diag.DiagnosticWithPath); ok {
+					got = append(got, withPath.Path().String())
+				}
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("error paths = %v, want %v", got, want)
+			}
+		}
+	})
+
 	t.Run("a set or unknown enc_value passes", func(t *testing.T) {
 		planned := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{
 			"app":   user(types.StringValue("x")),

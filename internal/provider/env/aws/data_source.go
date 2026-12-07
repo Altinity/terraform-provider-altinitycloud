@@ -60,6 +60,9 @@ func (d *AWSEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	// A data source reports the environment as it is, ownership filter skipped.
 	data.ClickHouseClusters, diags = clickHouseClustersToDataSourceModel(apiResp.AWSEnv.Spec.ClickHouseClusters)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	data.ClickHouseKeepers = clickHouseKeepersToDataSourceModel(apiResp.AWSEnv.Spec.ClickHouseKeepers)
 	data.Id = data.Name
 
