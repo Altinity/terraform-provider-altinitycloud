@@ -74,12 +74,6 @@ func (d *GCPEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"datadog":                     common.GetDatadogAttribute(false, false, true),
 			"mfa":                         common.GetMFAAttribute(false, false, true),
 			"spec_revision":               common.SpecRevisionAttribute,
-
-			// Unused by data sources, but the shared model needs them to convert.
-			"force_destroy":                   common.GetForceDestroyAttribute(false, false, true),
-			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, false, true),
-			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, false, true),
-			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, false, true),
 		},
 	}
 }

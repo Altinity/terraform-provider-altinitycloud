@@ -28,17 +28,17 @@ type HCloudEnvModel struct {
 	Datadog               *common.DatadogModel            `tfsdk:"datadog"`
 	MFA                   types.Bool                      `tfsdk:"mfa"`
 
-	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
-	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
-	ForceDestroyClusters         types.Bool  `tfsdk:"force_destroy_clusters"`
-	SkipDeprovisionOnDestroy     types.Bool  `tfsdk:"skip_deprovision_on_destroy"`
-	AllowDeleteWhileDisconnected types.Bool  `tfsdk:"allow_delete_while_disconnected"`
+	SpecRevision types.Int64 `tfsdk:"spec_revision"`
 }
 
-// Split models: `timeouts` only exists on the resource schema and the framework requires an exact struct/schema match.
+// Split models: `timeouts` and the delete flags only exist on the resource schema and the framework requires an exact struct/schema match.
 type HCloudEnvResourceModel struct {
 	HCloudEnvModel
-	Timeouts timeouts.Value `tfsdk:"timeouts"`
+	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
+	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
+	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
+	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
+	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
 type HCloudEnvDataSourceModel struct {

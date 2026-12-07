@@ -77,13 +77,6 @@ func (d *HCloudEnvDataSource) Schema(ctx context.Context, req datasource.SchemaR
 			"mfa":                     common.GetMFAAttribute(false, false, true),
 			"spec_revision":           common.SpecRevisionAttribute,
 			"wireguard_peers":         getWireguardPeersAttribute(false, false, true),
-
-			// these options are not used in data sources,
-			// but we need to include them in the schema to avoid conversion errors.
-			"force_destroy":                   common.GetForceDestroyAttribute(false, false, true),
-			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, false, true),
-			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, false, true),
-			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, false, true),
 		},
 	}
 }
