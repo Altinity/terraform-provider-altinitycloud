@@ -139,7 +139,7 @@ func clickHouseUsersToModel(prior map[string]AWSEnvClickHouseUserModel, users []
 func clickHouseAllUsersToModel(users []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users) map[string]AWSEnvClickHouseUserModel {
 	models := make(map[string]AWSEnvClickHouseUserModel, len(users))
 	for _, u := range users {
-		if u == nil {
+		if u == nil || slices.Contains(reservedClickHouseUsers, u.Name) {
 			continue
 		}
 		model := clickHouseUserToModel(AWSEnvClickHouseUserModel{}, u)

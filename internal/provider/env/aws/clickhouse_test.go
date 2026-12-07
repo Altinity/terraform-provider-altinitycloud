@@ -464,9 +464,9 @@ func TestClickHouseUsersToModel(t *testing.T) {
 		}
 	})
 
-	t.Run("the data source keeps reserved users", func(t *testing.T) {
-		if got := clickHouseAllUsersToModel(users(chUser("app"), chUser("grafana"))); len(got) != 2 {
-			t.Errorf("expected reserved users kept, got %#v", got)
+	t.Run("the data source leaves reserved users out too", func(t *testing.T) {
+		if got := clickHouseAllUsersToModel(users(chUser("app"), chUser("grafana"), chUser("datadog"))); len(got) != 1 {
+			t.Errorf("expected only app, got %#v", got)
 		}
 		if got := clickHouseAllUsersToModel(nil); got == nil || len(got) != 0 {
 			t.Errorf("a cluster without users must be an empty map, not null, got %#v", got)
@@ -716,8 +716,8 @@ func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("expected both clusters, got %d", len(got))
 	}
-	if len(got["mine"].Users) != 2 {
-		t.Errorf("expected reserved users kept, got %#v", got["mine"].Users)
+	if _, ok := got["mine"].Users["app"]; len(got["mine"].Users) != 1 || !ok {
+		t.Errorf("expected only app, without the reserved users, got %#v", got["mine"].Users)
 	}
 	if got, _ := clickHouseClustersToDataSourceModel(nil); got == nil || len(got) != 0 {
 		t.Errorf("an env without clusters must be an empty map, not null, got %#v", got)

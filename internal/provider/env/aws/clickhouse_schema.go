@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// Platform-injected: the API rejects them on input and can return them in a read.
+// Platform users: the API refuses and hides all but datadog, which the Datadog agent creates in ClickHouse directly.
 var reservedClickHouseUsers = []string{"grafana", "datadog", "default", "clickhouse_operator", "swarm_access", "altinity_cloud_backup"}
 
 var clickHouseNameRegex = regexp.MustCompile("^[a-z0-9][a-z0-9-]{0,13}[a-z0-9]$")
