@@ -23,7 +23,7 @@ import (
 )
 
 // Platform-injected: the API rejects them on input and can return them in a read.
-var reservedClickHouseUsers = []string{"grafana", "datadog", "default", "clickhouse_operator", "swarm_access"}
+var reservedClickHouseUsers = []string{"grafana", "datadog", "default", "clickhouse_operator", "swarm_access", "altinity_cloud_backup"}
 
 var clickHouseNameRegex = regexp.MustCompile("^[a-z0-9][a-z0-9-]{0,13}[a-z0-9]$")
 

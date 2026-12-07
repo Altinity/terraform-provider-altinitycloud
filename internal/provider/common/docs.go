@@ -407,7 +407,7 @@ const CLICKHOUSE_SETTING_VALUE_DESCRIPTION = "Setting value."
 const CLICKHOUSE_PROFILES_DESCRIPTION = "Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key."
 const CLICKHOUSE_PROFILE_SETTINGS_DESCRIPTION = "Session-level settings this profile applies. See https://clickhouse.com/docs/reference/settings/session-settings."
 
-const CLICKHOUSE_USERS_DESCRIPTION = "ClickHouse users, keyed by user name. `grafana`, `datadog`, `default`, `clickhouse_operator` and `swarm_access` are reserved for platform users and are rejected."
+const CLICKHOUSE_USERS_DESCRIPTION = "ClickHouse users, keyed by user name. `grafana`, `datadog`, `default`, `clickhouse_operator`, `swarm_access` and `altinity_cloud_backup` are reserved for platform users and are rejected."
 const CLICKHOUSE_USERS_DATA_SOURCE_DESCRIPTION = "ClickHouse users, keyed by user name. Users the platform manages, such as `default` and `grafana`, are not listed."
 const CLICKHOUSE_USER_PROFILE_DESCRIPTION = "Settings profile assigned to this user. Must be one of the cluster's `profiles` or a profile ClickHouse ships with."
 const CLICKHOUSE_USER_QUOTA_DESCRIPTION = "Quota assigned to this user. Must be one of the cluster's `quotas`."
