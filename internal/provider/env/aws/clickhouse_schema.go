@@ -45,9 +45,9 @@ func uniqueClickHouseNames(attribute, entry string) validator.List {
 var clickHouseExtraDiskNameRegex = regexp.MustCompile("^disk")
 
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
-	description, usersDescription := common.CLICKHOUSE_CLUSTERS_DESCRIPTION, common.CLICKHOUSE_USERS_DESCRIPTION
+	description := common.CLICKHOUSE_CLUSTERS_DESCRIPTION
 	if computed {
-		description, usersDescription = common.CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION, common.CLICKHOUSE_USERS_DATA_SOURCE_DESCRIPTION
+		description = common.CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION
 	}
 
 	return rschema.MapNestedAttribute{
@@ -121,7 +121,7 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 				},
 				"disk":            getClickHouseDiskAttribute(),
 				"extra_disks":     getClickHouseExtraDisksAttribute(),
-				"users":           getClickHouseUsersAttribute(usersDescription),
+				"users":           getClickHouseUsersAttribute(computed),
 				"profiles":        getClickHouseProfilesAttribute(),
 				"quotas":          common.GetClickHouseQuotasAttribute(),
 				"server_settings": getClickHouseSettingsAttribute(common.CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION),
@@ -289,7 +289,13 @@ func getClickHouseProfilesAttribute() rschema.MapNestedAttribute {
 	}
 }
 
-func getClickHouseUsersAttribute(description string) rschema.MapNestedAttribute {
+// The API has no field for the digest, so marking the data source's always-null enc_value sensitive would only taint users.
+func getClickHouseUsersAttribute(dataSource bool) rschema.MapNestedAttribute {
+	description, encValueDescription := common.CLICKHOUSE_USERS_DESCRIPTION, common.CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DESCRIPTION
+	if dataSource {
+		description, encValueDescription = common.CLICKHOUSE_USERS_DATA_SOURCE_DESCRIPTION, common.CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DATA_SOURCE_DESCRIPTION
+	}
+
 	return rschema.MapNestedAttribute{
 		Optional:            true,
 		MarkdownDescription: description,
@@ -384,8 +390,8 @@ func getClickHouseUsersAttribute(description string) rschema.MapNestedAttribute 
 						},
 						"enc_value": rschema.StringAttribute{
 							Optional:            true,
-							Sensitive:           true,
-							MarkdownDescription: common.CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DESCRIPTION,
+							Sensitive:           !dataSource,
+							MarkdownDescription: encValueDescription,
 							Validators: []validator.String{
 								stringvalidator.LengthAtLeast(1),
 							},

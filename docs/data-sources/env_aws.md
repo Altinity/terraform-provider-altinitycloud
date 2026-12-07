@@ -285,7 +285,7 @@ Required:
 
 Optional:
 
-- `enc_value` (String, Sensitive) Encrypted password digest, in the form declared by `type`. Required when the user is created; omit it afterwards to keep the current password. Write-only: the API never returns it, so the value is kept from the configuration and never refreshed.
+- `enc_value` (String) Always null: the API never returns passwords.
 
 
 <a id="nestedatt--clickhouse_clusters--users--networks"></a>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -126,4 +127,37 @@ func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 
 	walk("clickhouse_clusters", clickHouseEntryAttributes(t, "clickhouse_clusters"))
 	walk("clickhouse_keepers", clickHouseEntryAttributes(t, "clickhouse_keepers"))
+}
+
+func TestClickHouseEncValueIsSensitiveOnlyInTheResource(t *testing.T) {
+	encValue := func(t *testing.T, cluster map[string]rschema.Attribute) rschema.StringAttribute {
+		t.Helper()
+		users, ok := cluster["users"].(rschema.MapNestedAttribute)
+		if !ok {
+			t.Fatalf("expected users to be a map nested attribute, got %T", cluster["users"])
+		}
+		password, ok := users.NestedObject.Attributes["password"].(rschema.SingleNestedAttribute)
+		if !ok {
+			t.Fatalf("expected password to be a single nested attribute, got %T", users.NestedObject.Attributes["password"])
+		}
+		attr, ok := password.Attributes["enc_value"].(rschema.StringAttribute)
+		if !ok {
+			t.Fatalf("expected enc_value to be a string attribute, got %T", password.Attributes["enc_value"])
+		}
+		return attr
+	}
+
+	if !encValue(t, clickHouseEntryAttributes(t, "clickhouse_clusters")).Sensitive {
+		t.Error("the resource's enc_value holds the configured digest and must be sensitive")
+	}
+
+	resp := &datasource.SchemaResponse{}
+	(&AWSEnvDataSource{}).Schema(context.Background(), datasource.SchemaRequest{}, resp)
+	clusters, ok := resp.Schema.Attributes["clickhouse_clusters"].(rschema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected clickhouse_clusters to be a map nested attribute, got %T", resp.Schema.Attributes["clickhouse_clusters"])
+	}
+	if encValue(t, clusters.NestedObject.Attributes).Sensitive {
+		t.Error("the data source's enc_value is always null and must not mark users sensitive")
+	}
 }

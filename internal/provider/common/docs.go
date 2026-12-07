@@ -426,6 +426,7 @@ const CLICKHOUSE_USER_PASSWORD_TYPE_DESCRIPTION = `Form the password digest is s
 		- "DOUBLE_SHA1_HEX" (only for legacy MySQL clients; otherwise discouraged)
 `
 const CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DESCRIPTION = "Encrypted password digest, in the form declared by `type`. Required when the user is created; omit it afterwards to keep the current password. Write-only: the API never returns it, so the value is kept from the configuration and never refreshed."
+const CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DATA_SOURCE_DESCRIPTION = "Always null: the API never returns passwords."
 
 const CLICKHOUSE_QUOTAS_DESCRIPTION = "Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key."
 const CLICKHOUSE_QUOTA_KEYED_BY_DESCRIPTION = `What the quota is counted per.
