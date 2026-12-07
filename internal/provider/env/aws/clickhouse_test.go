@@ -736,17 +736,38 @@ func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	}
 }
 
-func TestClickHouseDataSourceStateHasEmptyMaps(t *testing.T) {
+func TestClickHouseDataSourceStateHasEmptyCollections(t *testing.T) {
 	ctx := context.Background()
 	var sresp datasource.SchemaResponse
 	(&AWSEnvDataSource{}).Schema(ctx, datasource.SchemaRequest{}, &sresp)
 	state := tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(sresp.Schema.Type().TerraformType(ctx), nil)}
 
-	clusters, diags := clickHouseClustersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseClusters{minimalClusterFragment("ch")})
+	bare := minimalClusterFragment("bare")
+	bare.Zones = nil
+	bare.Users = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users{chUser("app")}
+	bare.Profiles = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Profiles{{Name: "p"}}
+	clusters, diags := clickHouseClustersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseClusters{minimalClusterFragment("ch"), bare})
 	diags.Append(state.SetAttribute(ctx, path.Root("clickhouse_clusters"), clusters)...)
 	diags.Append(state.SetAttribute(ctx, path.Root("clickhouse_keepers"), clickHouseKeepersToDataSourceModel(nil))...)
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
+	}
+
+	bareCluster := path.Root("clickhouse_clusters").AtMapKey("bare")
+	user := bareCluster.AtName("users").AtMapKey("app")
+	for _, p := range []path.Path{bareCluster.AtName("zones"), bareCluster.AtName("server_settings"), bareCluster.AtName("profiles").AtMapKey("p").AtName("settings"),
+		user.AtName("databases"), user.AtName("grants"), user.AtName("networks").AtName("ips")} {
+		var l types.List
+		if diags := state.GetAttribute(ctx, p, &l); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if l.IsNull() || len(l.Elements()) != 0 {
+			t.Errorf("%s: expected an empty list, got %v", p, l)
+		}
+	}
+	keepers := clickHouseKeepersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseKeepers{{Name: "keeper"}})
+	if zones := keepers["keeper"].Zones; zones.IsNull() || len(zones.Elements()) != 0 {
+		t.Errorf("keeper zones: expected an empty list, got %v", zones)
 	}
 
 	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")

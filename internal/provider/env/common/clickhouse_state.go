@@ -115,6 +115,20 @@ func EmptyIfNil[M any](m map[string]M) map[string]M {
 	return m
 }
 
+func EmptySliceIfNil[M any](s []M) []M {
+	if s == nil {
+		return []M{}
+	}
+	return s
+}
+
+func EmptyStringListIfNull(list types.List) types.List {
+	if list.IsNull() {
+		return types.ListValueMust(types.StringType, []attr.Value{})
+	}
+	return list
+}
+
 func EmptyMapLike[M any](prior map[string]M) map[string]M {
 	if prior == nil {
 		return nil

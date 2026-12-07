@@ -20,18 +20,29 @@ func clickHouseKeepersToModel(prior map[string]AWSEnvClickHouseKeeperModel, keep
 }
 
 func clickHouseKeepersToDataSourceModel(keepers []*sdk.AWSEnvSpecFragment_ClickHouseKeepers) map[string]AWSEnvClickHouseKeeperModel {
-	return common.ClickHouseAllToModel(keepers, (*sdk.AWSEnvSpecFragment_ClickHouseKeepers).GetName, clickHouseKeeperToModel)
+	return common.ClickHouseAllToModel(keepers, (*sdk.AWSEnvSpecFragment_ClickHouseKeepers).GetName,
+		func(prior AWSEnvClickHouseKeeperModel, k *sdk.AWSEnvSpecFragment_ClickHouseKeepers) AWSEnvClickHouseKeeperModel {
+			model := clickHouseKeeperToModel(prior, k)
+			model.Zones = common.EmptyStringListIfNull(model.Zones)
+			return model
+		})
 }
 
-// A data source has no config whose null to echo, so its maps are empty when there is nothing, sparing callers a null check.
+// A data source has no config whose null to echo, so its maps and lists are empty when there is nothing, sparing callers a null check.
 func clickHouseClustersToDataSourceModel(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) (map[string]AWSEnvClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseAllToModel(clusters, (*sdk.AWSEnvSpecFragment_ClickHouseClusters).GetName,
 		func(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvSpecFragment_ClickHouseClusters) AWSEnvClickHouseClusterModel {
 			model := clickHouseClusterToModel(prior, c)
+			model.Zones = common.EmptyStringListIfNull(model.Zones)
 			model.Users = clickHouseAllUsersToModel(c.Users)
 			model.ExtraDisks = common.EmptyIfNil(model.ExtraDisks)
 			model.Profiles = common.EmptyIfNil(model.Profiles)
+			for name, p := range model.Profiles {
+				p.Settings = common.EmptySliceIfNil(p.Settings)
+				model.Profiles[name] = p
+			}
 			model.Quotas = common.EmptyIfNil(model.Quotas)
+			model.ServerSettings = common.EmptySliceIfNil(model.ServerSettings)
 			return model
 		})
 	return models, validateClickHouseQuotaLimits(models, clusters)
@@ -131,7 +142,14 @@ func clickHouseAllUsersToModel(users []*sdk.AWSEnvSpecFragment_ClickHouseCluster
 		if u == nil {
 			continue
 		}
-		models[u.Name] = clickHouseUserToModel(AWSEnvClickHouseUserModel{}, u)
+		model := clickHouseUserToModel(AWSEnvClickHouseUserModel{}, u)
+		model.Databases = common.EmptyStringListIfNull(model.Databases)
+		model.Grants = common.EmptyStringListIfNull(model.Grants)
+		if model.Networks == nil {
+			model.Networks = &AWSEnvClickHouseUserNetworksModel{Ips: types.ListNull(types.StringType)}
+		}
+		model.Networks.Ips = common.EmptyStringListIfNull(model.Networks.Ips)
+		models[u.Name] = model
 	}
 
 	return models
