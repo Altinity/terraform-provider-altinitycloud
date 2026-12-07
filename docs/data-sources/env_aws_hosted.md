@@ -78,7 +78,7 @@ Altinity-hosted AWS environment data source.
 - `resource_prefix` (String) Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `spec_revision` (Number) Spec revision
-- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required.
+- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["usw2-az1", "usw2-az2"]

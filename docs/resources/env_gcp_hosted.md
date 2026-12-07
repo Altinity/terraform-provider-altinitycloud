@@ -126,7 +126,7 @@ output "service_attachment_uri" {
 
 		Examples:
 		- "us-west1".
-- `zones` (List of String) Explicit list of GCP zones. At least 2 required.
+- `zones` (List of String) Explicit list of GCP zones. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["us-west1-a", "us-west1-b"]
