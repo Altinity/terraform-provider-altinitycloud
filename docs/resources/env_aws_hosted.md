@@ -513,7 +513,7 @@ data "altinitycloud_env_aws_hosted_status" "this" {
 		Examples:
 		- "us-east-1"
 		- "sa-east-1"
-- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required.
+- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["usw2-az1", "usw2-az2"]

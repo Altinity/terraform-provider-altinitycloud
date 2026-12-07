@@ -346,7 +346,7 @@ const VERBOSE_DESCRIPTION = "When enabled, prints real-time provisioning progres
 
 // Altinity-hosted environment descriptions.
 const HOSTED_DISABLED_BY_DEFAULT_DESCRIPTION = "~> **Note:** Altinity-hosted environments are disabled by default. Contact Altinity support to have them enabled for your account."
-const HOSTED_AWS_ZONE_IDS_DESCRIPTION = `Explicit list of AWS availability zone ids. At least 2 required.
+const HOSTED_AWS_ZONE_IDS_DESCRIPTION = `Explicit list of AWS availability zone ids. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["usw2-az1", "usw2-az2"]
@@ -356,7 +356,7 @@ const HOSTED_AWS_CIDR_DESCRIPTION = "VPC CIDR block assigned to the environment.
 const HOSTED_NODE_GROUP_ZONE_IDS_DESCRIPTION = "Availability zone ids the node group spans. Defaults to the environment zone ids."
 const HOSTED_RESOURCE_PREFIX_DESCRIPTION = "Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**"
 const HOSTED_EXTERNAL_BUCKET_DESCRIPTION = "List of external S3 buckets to allow access to. The environment IAM roles are granted access to every bucket listed here."
-const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 required.
+const HOSTED_GCP_ZONES_DESCRIPTION = `Explicit list of GCP zones. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["us-west1-a", "us-west1-b"]

@@ -78,7 +78,7 @@ Altinity-hosted GCP environment data source.
 		Examples:
 		- "us-west1".
 - `spec_revision` (Number) Spec revision
-- `zones` (List of String) Explicit list of GCP zones. At least 2 required.
+- `zones` (List of String) Explicit list of GCP zones. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["us-west1-a", "us-west1-b"]
