@@ -3,6 +3,7 @@ package env
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
@@ -69,18 +70,21 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(forceDestroyClusters, removedClusters, removedKeepers)...)
 
 	resp.Diagnostics.Append(validateClickHouseUserPasswords(priorClusters, plannedClusters)...)
-	if req.State.Raw.IsNull() {
-		return
-	}
 
 	var envName, priorEnvName types.String
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("name"), &envName)...)
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("name"), &priorEnvName)...)
-	// A new name replaces the env, and the new one does not exist yet to collide with.
-	if !envName.Equal(priorEnvName) {
+	if !req.State.Raw.IsNull() {
+		resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("name"), &priorEnvName)...)
+	}
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(r.rejectClickHouseCollisions(ctx, envName.ValueString(), priorClusters, plannedClusters, priorKeepers, plannedKeepers)...)
+	// A new name replaces the env, and the new one starts with only what the config declares.
+	envExists := !req.State.Raw.IsNull() && envName.Equal(priorEnvName)
+	if !envExists {
+		priorClusters, priorKeepers = nil, nil
+	}
+	resp.Diagnostics.Append(r.validateClickHouseAgainstEnv(ctx, envName.ValueString(), envExists, priorClusters, plannedClusters, priorKeepers, plannedKeepers)...)
 }
 
 func readClickHouse[M any](ctx context.Context, req resource.ModifyPlanRequest, attribute string) (planned, prior map[string]M, removed []string, diags diag.Diagnostics) {
@@ -299,7 +303,7 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 		common.ClickHouseNamesToDelete(state.ClickHouseClusters, data.ClickHouseClusters),
 		common.ClickHouseNamesToDelete(state.ClickHouseKeepers, data.ClickHouseKeepers),
 	)...)
-	resp.Diagnostics.Append(r.rejectClickHouseCollisions(ctx, envName, state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers)...)
+	resp.Diagnostics.Append(r.validateClickHouseAgainstEnv(ctx, envName, true, state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -388,38 +392,141 @@ func validateClickHouseUserPasswords(prior, planned map[string]AWSEnvClickHouseC
 	return diags
 }
 
-// Patch Replace upserts by name, so a "pure create" plan can overwrite an unmanaged entry.
-func (r *AWSEnvResource) rejectClickHouseCollisions(ctx context.Context, envName string, priorClusters, plannedClusters map[string]AWSEnvClickHouseClusterModel, priorKeepers, plannedKeepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
-	var diags diag.Diagnostics
+type envClickHouse struct {
+	clusterKeepers map[string]string
+	keepers        []string
+}
+
+// The env is read only when the plan adds names, deletes Keepers or points a cluster at a Keeper outside the config.
+func (r *AWSEnvResource) validateClickHouseAgainstEnv(ctx context.Context, envName string, envExists bool, priorClusters, plannedClusters map[string]AWSEnvClickHouseClusterModel, priorKeepers, plannedKeepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
+	removedKeepers := common.ClickHouseNamesToDelete(priorKeepers, plannedKeepers)
+	diags := rejectDeletedKeeperReferences(plannedClusters, removedKeepers)
+
 	addedClusters := common.ClickHouseNamesAdded(priorClusters, plannedClusters)
 	addedKeepers := common.ClickHouseNamesAdded(priorKeepers, plannedKeepers)
-	if len(addedClusters) == 0 && len(addedKeepers) == 0 {
-		return diags
+	outside := keeperReferencesOutsideConfig(priorClusters, plannedClusters, priorKeepers, plannedKeepers)
+
+	live := &envClickHouse{}
+	if envExists {
+		if len(addedClusters) == 0 && len(addedKeepers) == 0 && len(removedKeepers) == 0 && len(outside) == 0 {
+			return diags
+		}
+		var d diag.Diagnostics
+		live, d = r.readEnvClickHouse(ctx, envName)
+		diags.Append(d...)
+		if live == nil {
+			return diags
+		}
 	}
 
+	diags.Append(rejectClickHouseCollisions(envName, live, addedClusters, addedKeepers, priorClusters, priorKeepers)...)
+	diags.Append(rejectMissingKeepers(envName, live, plannedClusters, outside)...)
+	diags.Append(rejectKeepersInUse(live, priorClusters, plannedClusters, removedKeepers)...)
+	return diags
+}
+
+func (r *AWSEnvResource) readEnvClickHouse(ctx context.Context, envName string) (*envClickHouse, diag.Diagnostics) {
+	var diags diag.Diagnostics
 	current, err := r.Client.GetAWSEnv(ctx, envName)
 	if err != nil {
-		clientsupport.AddClientError(&diags, fmt.Sprintf("Unable to read env %s before adding ClickHouse entries, got error: %s", envName, client.FormatError(err, envName)))
-		return diags
+		clientsupport.AddClientError(&diags, fmt.Sprintf("Unable to read env %s to check the planned ClickHouse changes, got error: %s", envName, client.FormatError(err, envName)))
+		return nil, diags
 	}
 	if current.AWSEnv == nil {
-		return diags
+		return nil, diags
 	}
 
-	var clusterNames, keeperNames []string
+	live := &envClickHouse{clusterKeepers: map[string]string{}}
 	for _, c := range current.AWSEnv.Spec.ClickHouseClusters {
 		if c != nil {
-			clusterNames = append(clusterNames, c.Name)
+			live.clusterKeepers[c.Name] = c.Keeper
 		}
 	}
 	for _, k := range current.AWSEnv.Spec.ClickHouseKeepers {
 		if k != nil {
-			keeperNames = append(keeperNames, k.Name)
+			live.keepers = append(live.keepers, k.Name)
 		}
 	}
+	return live, diags
+}
 
-	clusterCollisions := common.ClickHouseCollisions(addedClusters, clusterNames)
-	keeperCollisions := common.ClickHouseCollisions(addedKeepers, keeperNames)
+func plannedKeeper(c AWSEnvClickHouseClusterModel) (string, bool) {
+	if c.Keeper.IsNull() || c.Keeper.IsUnknown() {
+		return "", false
+	}
+	return c.Keeper.ValueString(), true
+}
+
+func rejectDeletedKeeperReferences(plannedClusters map[string]AWSEnvClickHouseClusterModel, removedKeepers []string) diag.Diagnostics {
+	var diags diag.Diagnostics
+	for _, name := range common.SortedKeys(plannedClusters) {
+		keeper, ok := plannedKeeper(plannedClusters[name])
+		if ok && slices.Contains(removedKeepers, keeper) {
+			diags.AddAttributeError(path.Root("clickhouse_clusters").AtMapKey(name).AtName("keeper"), "ClickHouse Keeper Still In Use",
+				fmt.Sprintf("Cluster %q uses Keeper %q, which this plan deletes. Point the cluster at another Keeper in the same change, or keep the Keeper.", name, keeper))
+		}
+	}
+	return diags
+}
+
+// Unchanged references were checked when they were set, so only new ones cost a read of the env.
+func keeperReferencesOutsideConfig(priorClusters, plannedClusters map[string]AWSEnvClickHouseClusterModel, priorKeepers, plannedKeepers map[string]AWSEnvClickHouseKeeperModel) []string {
+	var clusters []string
+	for _, name := range common.SortedKeys(plannedClusters) {
+		c := plannedClusters[name]
+		keeper, ok := plannedKeeper(c)
+		if !ok {
+			continue
+		}
+		_, planned := plannedKeepers[keeper]
+		_, prior := priorKeepers[keeper]
+		if planned || prior {
+			continue
+		}
+		if p, exists := priorClusters[name]; exists && p.Keeper.Equal(c.Keeper) {
+			continue
+		}
+		clusters = append(clusters, name)
+	}
+	return clusters
+}
+
+func rejectMissingKeepers(envName string, live *envClickHouse, plannedClusters map[string]AWSEnvClickHouseClusterModel, clusters []string) diag.Diagnostics {
+	var diags diag.Diagnostics
+	for _, name := range clusters {
+		keeper := plannedClusters[name].Keeper.ValueString()
+		if !slices.Contains(live.keepers, keeper) {
+			diags.AddAttributeError(path.Root("clickhouse_clusters").AtMapKey(name).AtName("keeper"), "ClickHouse Keeper Not Found",
+				fmt.Sprintf("Cluster %q uses Keeper %q, but env %s has no Keeper with that name. Add it to clickhouse_keepers, or point the cluster at a Keeper the env has.", name, keeper, envName))
+		}
+	}
+	return diags
+}
+
+// Clusters Terraform manages are checked against the plan, so only the env's other clusters are looked at here.
+func rejectKeepersInUse(live *envClickHouse, priorClusters, plannedClusters map[string]AWSEnvClickHouseClusterModel, removedKeepers []string) diag.Diagnostics {
+	var diags diag.Diagnostics
+	for _, name := range common.SortedKeys(live.clusterKeepers) {
+		_, prior := priorClusters[name]
+		_, planned := plannedClusters[name]
+		keeper := live.clusterKeepers[name]
+		if prior || planned || !slices.Contains(removedKeepers, keeper) {
+			continue
+		}
+		diags.AddAttributeError(path.Root("clickhouse_keepers"), "ClickHouse Keeper Still In Use",
+			fmt.Sprintf("Keeper %q is used by cluster %q, which Terraform does not manage, so it cannot be deleted. Point that cluster at another Keeper first, or keep the Keeper.", keeper, name))
+	}
+	return diags
+}
+
+// Patch Replace upserts by name, so a "pure create" plan can overwrite an unmanaged entry.
+func rejectClickHouseCollisions(envName string, live *envClickHouse, addedClusters, addedKeepers []string, priorClusters map[string]AWSEnvClickHouseClusterModel, priorKeepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	clusterCollisions := common.ClickHouseCollisions(addedClusters, common.SortedKeys(live.clusterKeepers))
+	keeperCollisions := common.ClickHouseCollisions(addedKeepers, live.keepers)
+	if len(clusterCollisions) == 0 && len(keeperCollisions) == 0 {
+		return diags
+	}
 	importID := common.ClickHouseImportID(envName,
 		append(common.SortedKeys(priorClusters), clusterCollisions...),
 		append(common.SortedKeys(priorKeepers), keeperCollisions...))

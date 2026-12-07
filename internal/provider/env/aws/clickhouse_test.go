@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
@@ -888,7 +889,7 @@ func TestClickHouseCollisionDetection(t *testing.T) {
 func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"mine"},{"name":"prod-ch"}],"clickHouseKeepers":[{"name":"console-keeper"}]}}}}`)
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"mine"},{"name":"prod-ch"}],"clickHouseKeepers":[{"name":"keeper"},{"name":"console-keeper"}]}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
@@ -896,7 +897,7 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 	state := map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel()}
 
 	// A name that was unknown at plan time resolves to the console cluster's name by apply.
-	diags := r.rejectClickHouseCollisions(context.Background(), "env",
+	diags := r.validateClickHouseAgainstEnv(context.Background(), "env", true,
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "prod-ch": minimalClusterModel()},
 		nil, map[string]AWSEnvClickHouseKeeperModel{"console-keeper": {}})
 	if len(diags.Errors()) != 2 {
@@ -908,10 +909,132 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 		}
 	}
 
-	if diags := r.rejectClickHouseCollisions(context.Background(), "env",
+	if diags := r.validateClickHouseAgainstEnv(context.Background(), "env", true,
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "fresh": minimalClusterModel()},
 		nil, nil); diags.HasError() {
 		t.Fatalf("expected no collision for a new name, got %v", diags)
+	}
+}
+
+func TestValidateClickHouseKeeperReferences(t *testing.T) {
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"ch1","keeper":"keeper"},{"name":"console-ch","keeper":"shared"}],"clickHouseKeepers":[{"name":"keeper"},{"name":"shared"},{"name":"console-keeper"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+	clusterWith := func(keeper types.String) map[string]AWSEnvClickHouseClusterModel {
+		c := minimalClusterModel()
+		c.Keeper = keeper
+		return map[string]AWSEnvClickHouseClusterModel{"ch1": c}
+	}
+	keepers := func(names ...string) map[string]AWSEnvClickHouseKeeperModel {
+		m := map[string]AWSEnvClickHouseKeeperModel{}
+		for _, n := range names {
+			m[n] = AWSEnvClickHouseKeeperModel{}
+		}
+		return m
+	}
+	priorClusters := clusterWith(types.StringValue("keeper"))
+	priorKeepers := keepers("keeper", "shared")
+
+	cases := []struct {
+		name           string
+		envExists      bool
+		priorClusters  map[string]AWSEnvClickHouseClusterModel
+		priorKeepers   map[string]AWSEnvClickHouseKeeperModel
+		clusters       map[string]AWSEnvClickHouseClusterModel
+		keepers        map[string]AWSEnvClickHouseKeeperModel
+		wantErrorPaths []path.Path
+		wantRequest    bool
+	}{
+		{
+			name:      "an unchanged plan does not read the env",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: priorClusters, keepers: priorKeepers,
+		},
+		{
+			name:      "deleting the Keeper a planned cluster uses",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: priorClusters, keepers: keepers("shared"),
+			wantErrorPaths: []path.Path{path.Root("clickhouse_clusters").AtMapKey("ch1").AtName("keeper")},
+			wantRequest:    true,
+		},
+		{
+			name:      "re-pointing the cluster in the same change",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringValue("shared")), keepers: keepers("shared"),
+			wantRequest: true,
+		},
+		{
+			name:      "detaching the cluster in the same change",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringNull()), keepers: keepers("shared"),
+			wantRequest: true,
+		},
+		{
+			name:      "pointing at a console Keeper",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringValue("console-keeper")), keepers: priorKeepers,
+			wantRequest: true,
+		},
+		{
+			name:      "an unchanged console Keeper reference does not read the env",
+			envExists: true, priorClusters: clusterWith(types.StringValue("console-keeper")), priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringValue("console-keeper")), keepers: priorKeepers,
+		},
+		{
+			name:      "pointing at a Keeper the env does not have",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringValue("typo")), keepers: priorKeepers,
+			wantErrorPaths: []path.Path{path.Root("clickhouse_clusters").AtMapKey("ch1").AtName("keeper")},
+			wantRequest:    true,
+		},
+		{
+			name:      "an unknown Keeper is left to the apply",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: clusterWith(types.StringUnknown()), keepers: priorKeepers,
+		},
+		{
+			name:      "deleting a Keeper a console cluster uses",
+			envExists: true, priorClusters: priorClusters, priorKeepers: priorKeepers,
+			clusters: priorClusters, keepers: keepers("keeper"),
+			wantErrorPaths: []path.Path{path.Root("clickhouse_keepers")},
+			wantRequest:    true,
+		},
+		{
+			name:     "a new env has only the configured Keepers",
+			clusters: clusterWith(types.StringValue("console-keeper")), keepers: keepers("keeper"),
+			wantErrorPaths: []path.Path{path.Root("clickhouse_clusters").AtMapKey("ch1").AtName("keeper")},
+		},
+		{
+			name:     "a new env with its Keeper configured",
+			clusters: priorClusters, keepers: keepers("keeper"),
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			requests.Store(0)
+			diags := r.validateClickHouseAgainstEnv(context.Background(), "env", c.envExists, c.priorClusters, c.clusters, c.priorKeepers, c.keepers)
+
+			var got []path.Path
+			for _, d := range diags.Errors() {
+				withPath, ok := d.(diag.DiagnosticWithPath)
+				if !ok {
+					t.Fatalf("expected an attribute error, got %v", d)
+				}
+				got = append(got, withPath.Path())
+			}
+			if !slices.EqualFunc(got, c.wantErrorPaths, func(a, b path.Path) bool { return a.Equal(b) }) {
+				t.Errorf("expected errors at %v, got %v", c.wantErrorPaths, diags)
+			}
+			if requested := requests.Load() > 0; requested != c.wantRequest {
+				t.Errorf("expected an env read: %v, got %d requests", c.wantRequest, requests.Load())
+			}
+		})
 	}
 }
 

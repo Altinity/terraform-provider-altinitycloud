@@ -2,8 +2,10 @@ package env
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/testutil"
@@ -19,9 +21,11 @@ func TestAWSModifyPlanSpecRevision(t *testing.T) {
 
 func TestAWSModifyPlanClickHouse(t *testing.T) {
 	cfg := awsSchema(t)
+	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		t.Errorf("unexpected API call: %s %s", r.Method, r.URL)
-		w.WriteHeader(http.StatusInternalServerError)
+		requests.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"ch"},{"name":"other"}],"clickHouseKeepers":[{"name":"keeper"}]}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	res := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
@@ -52,6 +56,7 @@ func TestAWSModifyPlanClickHouse(t *testing.T) {
 		})
 	}
 	run := func(state, plan tftypes.Value) *resource.ModifyPlanResponse {
+		requests.Store(0)
 		resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Raw: plan, Schema: cfg.Schema}}
 		res.ModifyPlan(context.Background(), resource.ModifyPlanRequest{
 			Config: tfsdk.Config{Raw: plan, Schema: cfg.Schema},
@@ -73,11 +78,17 @@ func TestAWSModifyPlanClickHouse(t *testing.T) {
 		if resp := run(state, env(t, "env", true, entries(t, "other"), entries(t))); resp.Diagnostics.HasError() {
 			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
 		}
+		if requests.Load() == 0 {
+			t.Error("expected deleting a Keeper to check the env's other clusters")
+		}
 	})
 
 	t.Run("keeping every entry passes without the flag", func(t *testing.T) {
 		if resp := run(state, env(t, "env", false, entries(t, "ch", "other"), entries(t, "keeper"))); resp.Diagnostics.HasError() {
 			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+		if got := requests.Load(); got != 0 {
+			t.Errorf("expected no env read for an unchanged plan, got %d", got)
 		}
 	})
 
@@ -85,6 +96,9 @@ func TestAWSModifyPlanClickHouse(t *testing.T) {
 		none := func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, nil) }
 		if resp := run(env(t, "env", false, none, none), env(t, "renamed", false, entries(t, "ch"), none)); resp.Diagnostics.HasError() {
 			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+		if got := requests.Load(); got != 0 {
+			t.Errorf("expected no env read for a new env, got %d", got)
 		}
 	})
 }
