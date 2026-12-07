@@ -50,6 +50,7 @@ func (d *HCloudEnvDataSource) Read(ctx context.Context, req datasource.ReadReque
 		return
 	}
 
+	data.MetricsEndpoint, data.Datadog = common.DataSourceBlocks()
 	diags = data.toModel(*apiResp.HcloudEnv)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -58,6 +59,7 @@ func (d *HCloudEnvDataSource) Read(ctx context.Context, req datasource.ReadReque
 	data.CustomDomain, data.CustomDomains, diags = common.DataSourceCustomDomainsToModel(apiResp.HcloudEnv.Spec.CustomDomain, apiResp.HcloudEnv.Spec.CustomDomains)
 	resp.Diagnostics.Append(diags...)
 	data.Id = data.Name
+	common.EmptyNilSlices(&data)
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)

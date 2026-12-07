@@ -96,7 +96,13 @@ func envState(t *testing.T, r EnvResource, values map[string]interface{}) tfsdk.
 	sresp := &resource.SchemaResponse{}
 	r.Schema(ctx, resource.SchemaRequest{}, sresp)
 
-	objType, ok := sresp.Schema.Type().TerraformType(ctx).(tftypes.Object)
+	return tfsdk.State{Schema: sresp.Schema, Raw: rawObject(t, sresp.Schema.Type().TerraformType(ctx), values)}
+}
+
+func rawObject(t *testing.T, schemaType tftypes.Type, values map[string]interface{}) tftypes.Value {
+	t.Helper()
+
+	objType, ok := schemaType.(tftypes.Object)
 	if !ok {
 		t.Fatal("schema type is not a tftypes.Object")
 	}
@@ -106,7 +112,7 @@ func envState(t *testing.T, r EnvResource, values map[string]interface{}) tfsdk.
 		vals[name] = tftypes.NewValue(attrType, values[name])
 	}
 
-	return tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(objType, vals)}
+	return tftypes.NewValue(objType, vals)
 }
 
 // AssertReadRemovesNullEnv requires Read to drop the resource from state instead of panicking.
