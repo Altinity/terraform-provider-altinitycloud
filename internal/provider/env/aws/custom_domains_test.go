@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -74,7 +75,7 @@ func TestAWSEnvModel_toSDK_CustomDomains(t *testing.T) {
 		m.CustomDomain = types.StringNull()
 		m.CustomDomains = customDomainList("a.com", "b.com")
 
-		create, update, diags := m.toSDK(context.Background(), nil)
+		create, update, diags := m.toSDK(context.Background(), nil, common.ClickHouseNames{})
 		if diags.HasError() {
 			t.Fatalf("toSDK: %v", diags)
 		}
@@ -97,7 +98,7 @@ func TestAWSEnvModel_toSDK_CustomDomains(t *testing.T) {
 		m.CustomDomain = types.StringValue("a.com")
 		m.CustomDomains = types.ListNull(types.StringType)
 
-		create, update, diags := m.toSDK(context.Background(), nil)
+		create, update, diags := m.toSDK(context.Background(), nil, common.ClickHouseNames{})
 		if diags.HasError() {
 			t.Fatalf("toSDK: %v", diags)
 		}

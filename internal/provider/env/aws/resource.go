@@ -131,7 +131,7 @@ func (r *AWSEnvResource) Create(ctx context.Context, req resource.CreateRequest,
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "creating resource", map[string]interface{}{"name": envName})
 
-	sdkEnv, _, diags := data.toSDK(ctx, nil)
+	sdkEnv, _, diags := data.toSDK(ctx, nil, common.ClickHouseNames{})
 	resp.Diagnostics.Append(diags...)
 	// User names unknown at plan time skip the ModifyPlan password check.
 	resp.Diagnostics.Append(validateClickHouseUserPasswords(nil, data.ClickHouseClusters)...)
@@ -279,6 +279,7 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 	if !imported.IsEmpty() {
 		resp.Diagnostics.Append(common.ClearClickHouseImport(ctx, resp.Private)...)
 	}
+	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
@@ -303,7 +304,9 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
 
-	_, sdkEnv, diags := data.toSDK(ctx, &state.AWSEnvModel)
+	unconfirmed, diags := common.GetClickHouseUnconfirmed(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	_, sdkEnv, diags := data.toSDK(ctx, &state.AWSEnvModel, unconfirmed)
 	resp.Diagnostics.Append(diags...)
 	// Names unknown at plan time slip past the ModifyPlan checks, and the env can change between plan and apply.
 	resp.Diagnostics.Append(validateClickHouseUserPasswords(state.ClickHouseClusters, data.ClickHouseClusters)...)
@@ -321,10 +324,14 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
 		// A refused request created nothing, and recording it could claim a same-named console entry made before the refresh.
 		if client.MayHaveApplied(err) {
-			resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data.ClickHouseClusters, data.ClickHouseKeepers)...)
+			added, diags := recordAddedClickHouse(ctx, &resp.State, state, data.ClickHouseClusters, data.ClickHouseKeepers)
+			resp.Diagnostics.Append(diags...)
+			resp.Diagnostics.Append(common.SetClickHouseUnconfirmed(ctx, resp.Private, unconfirmed.Union(added))...)
 		}
 		return
 	}
+	// The API answered, so everything the request sent now exists.
+	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
 
 	// Mapping overwrites these, and a failed mapping can leave values it could not represent.
 	plannedClusters, plannedKeepers := data.ClickHouseClusters, data.ClickHouseKeepers
@@ -356,7 +363,8 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.UpdateAWSEnv.Spec.ClickHouseKeepers)
 
 	if resp.Diagnostics.HasError() {
-		resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, plannedClusters, plannedKeepers)...)
+		_, diags := recordAddedClickHouse(ctx, &resp.State, state, plannedClusters, plannedKeepers)
+		resp.Diagnostics.Append(diags...)
 		return
 	}
 
@@ -366,10 +374,13 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 }
 
 // On a failed update the response state is the prior one, which would lose entries the request did create.
-func recordAddedClickHouse(ctx context.Context, s *tfsdk.State, prior *AWSEnvResourceModel, clusters map[string]AWSEnvClickHouseClusterModel, keepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
-	diags := common.RecordAddedClickHouse(ctx, s, "clickhouse_clusters", prior.ClickHouseClusters, clusters)
-	diags.Append(common.RecordAddedClickHouse(ctx, s, "clickhouse_keepers", prior.ClickHouseKeepers, keepers)...)
-	return diags
+func recordAddedClickHouse(ctx context.Context, s *tfsdk.State, prior *AWSEnvResourceModel, clusters map[string]AWSEnvClickHouseClusterModel, keepers map[string]AWSEnvClickHouseKeeperModel) (common.ClickHouseNames, diag.Diagnostics) {
+	var added common.ClickHouseNames
+	var diags, d diag.Diagnostics
+	added.Clusters, diags = common.RecordAddedClickHouse(ctx, s, "clickhouse_clusters", prior.ClickHouseClusters, clusters)
+	added.Keepers, d = common.RecordAddedClickHouse(ctx, s, "clickhouse_keepers", prior.ClickHouseKeepers, keepers)
+	diags.Append(d...)
+	return added, diags
 }
 
 // The API refuses a new user without a password, and silently ignores a password type change without one.

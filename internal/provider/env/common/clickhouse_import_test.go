@@ -76,7 +76,7 @@ func TestSeedClickHouseImport(t *testing.T) {
 }
 
 func TestValidateClickHouseImport(t *testing.T) {
-	imported := ClickHouseImport{Clusters: []string{"ch1", "typo"}, Keepers: []string{"k"}}
+	imported := ClickHouseNames{Clusters: []string{"ch1", "typo"}, Keepers: []string{"k"}}
 	diags := ValidateClickHouseImport("prod", imported, []string{"ch1"}, []string{"k"})
 	if len(diags.Errors()) != 1 {
 		t.Fatalf("expected one error for the missing cluster, got %v", diags)

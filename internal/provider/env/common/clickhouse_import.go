@@ -1,8 +1,6 @@
 package env
 
 import (
-	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -12,27 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 )
 
-const clickHouseImportKey = "clickhouse_import"
-
-type ClickHouseImport struct {
-	Clusters []string `json:"clusters,omitempty"`
-	Keepers  []string `json:"keepers,omitempty"`
-}
-
-func (i ClickHouseImport) IsEmpty() bool {
-	return len(i.Clusters) == 0 && len(i.Keepers) == 0
-}
-
-type privateGetter interface {
-	GetKey(ctx context.Context, key string) ([]byte, diag.Diagnostics)
-}
-
-type privateSetter interface {
-	SetKey(ctx context.Context, key string, value []byte) diag.Diagnostics
-}
-
-func ParseClickHouseImportID(id string) (string, ClickHouseImport, error) {
-	var imported ClickHouseImport
+func ParseClickHouseImportID(id string) (string, ClickHouseNames, error) {
+	var imported ClickHouseNames
 	envName, entries, hasEntries := strings.Cut(id, ":")
 	if envName == "" {
 		return "", imported, errors.New("the environment name is empty")
@@ -96,35 +75,6 @@ func ClickHouseImportID(envName string, clusters, keepers []string) string {
 	return envName + ":" + strings.Join(entries, ";")
 }
 
-func SetClickHouseImport(ctx context.Context, private privateSetter, imported ClickHouseImport) diag.Diagnostics {
-	if imported.IsEmpty() {
-		return nil
-	}
-	value, err := json.Marshal(imported)
-	if err != nil {
-		var diags diag.Diagnostics
-		diags.AddError("Unable to Record Imported ClickHouse Entries", err.Error())
-		return diags
-	}
-	return private.SetKey(ctx, clickHouseImportKey, value)
-}
-
-func GetClickHouseImport(ctx context.Context, private privateGetter) (ClickHouseImport, diag.Diagnostics) {
-	var imported ClickHouseImport
-	value, diags := private.GetKey(ctx, clickHouseImportKey)
-	if diags.HasError() || len(value) == 0 {
-		return imported, diags
-	}
-	if err := json.Unmarshal(value, &imported); err != nil {
-		diags.AddError("Unable to Read Imported ClickHouse Entries", err.Error())
-	}
-	return imported, diags
-}
-
-func ClearClickHouseImport(ctx context.Context, private privateSetter) diag.Diagnostics {
-	return private.SetKey(ctx, clickHouseImportKey, nil)
-}
-
 // The read keeps only entries already in state, so listing a name there is what makes import take it over.
 func SeedClickHouseImport[M any](owned map[string]M, names []string) map[string]M {
 	if len(names) == 0 {
@@ -143,7 +93,7 @@ func SeedClickHouseImport[M any](owned map[string]M, names []string) map[string]
 }
 
 // A mistyped name would otherwise leave that entry silently unmanaged.
-func ValidateClickHouseImport(envName string, imported ClickHouseImport, clusters, keepers []string) diag.Diagnostics {
+func ValidateClickHouseImport(envName string, imported ClickHouseNames, clusters, keepers []string) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, name := range imported.Clusters {
 		if !slices.Contains(clusters, name) {

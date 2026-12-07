@@ -54,10 +54,10 @@ func ClickHouseAllToModel[M, S any](specs []*S, name func(*S) string, toModel fu
 }
 
 // A failed apply may still have created the added entries; the next refresh drops the ones it did not.
-func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attribute string, prior, planned map[string]M) diag.Diagnostics {
+func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attribute string, prior, planned map[string]M) ([]string, diag.Diagnostics) {
 	added := ClickHouseNamesAdded(prior, planned)
 	if len(added) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	merged := make(map[string]M, len(prior)+len(added))
@@ -67,7 +67,7 @@ func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attri
 	}
 	diags := state.SetAttribute(ctx, path.Root(attribute), merged)
 	if diags.HasError() {
-		return diags
+		return added, diags
 	}
 
 	// State cannot hold unknowns; the refresh fills these from the API.
@@ -79,10 +79,10 @@ func RecordAddedClickHouse[M any](ctx context.Context, state *tfsdk.State, attri
 	})
 	if err != nil {
 		diags.AddError("Unable to Record Added ClickHouse Entries", err.Error())
-		return diags
+		return added, diags
 	}
 	state.Raw = raw
-	return diags
+	return added, diags
 }
 
 // The API echoes an unset value, such as "no Keeper", as its zero value; the config omits the attribute instead.

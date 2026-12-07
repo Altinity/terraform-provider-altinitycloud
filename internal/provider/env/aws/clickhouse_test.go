@@ -776,7 +776,7 @@ func TestUpdateUsesPatchSoConsoleClustersSurvive(t *testing.T) {
 		}},
 	}
 
-	_, update, diags := model.toSDK(context.Background(), nil)
+	_, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
 	}
@@ -808,7 +808,7 @@ func TestUpdateNamesDroppedClickHouseEntriesForDeletion(t *testing.T) {
 	}
 	planned := AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"keep": minimalClusterModel()}}
 
-	_, update, diags := planned.toSDK(context.Background(), &prior)
+	_, update, diags := planned.toSDK(context.Background(), &prior, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
 	}
@@ -820,6 +820,55 @@ func TestUpdateNamesDroppedClickHouseEntriesForDeletion(t *testing.T) {
 	keepers := update.Spec.ClickHouseKeepersPatch
 	if keepers == nil || keepers.Replace != nil || len(keepers.Delete) != 1 || keepers.Delete[0] != "old-keeper" {
 		t.Errorf("expected only a delete for the dropped keeper, got %#v", keepers)
+	}
+}
+
+func TestUpdateResendsUnconfirmedClickHouseEntries(t *testing.T) {
+	prior := AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{
+		"same": minimalClusterModel(), "unconfirmed": minimalClusterModel(), "dropped": minimalClusterModel(),
+	}}
+	planned := AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{
+		"same": minimalClusterModel(), "unconfirmed": minimalClusterModel(),
+	}}
+
+	_, update, diags := planned.toSDK(context.Background(), &prior, common.ClickHouseNames{Clusters: []string{"unconfirmed", "dropped"}})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+
+	clusters := update.Spec.ClickHouseClustersPatch
+	if clusters == nil || len(clusters.Replace) != 1 || clusters.Replace[0].Name != "unconfirmed" {
+		t.Fatalf("expected only the unconfirmed cluster resent, got %#v", clusters)
+	}
+	if !slices.Equal(clusters.Delete, []string{"dropped"}) {
+		t.Errorf("an unconfirmed cluster dropped from the config may still exist, so it must be deleted, got %v", clusters.Delete)
+	}
+}
+
+func TestReadClearsUnconfirmedClickHouse(t *testing.T) {
+	ctx := context.Background()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"ch"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+	cfg := awsSchema(t)
+	state := tfsdk.State{Schema: cfg.Schema, Raw: buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
+		"name": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+	})}
+
+	resp := resource.ReadResponse{State: state}
+	newPrivateState(&resp.Private)
+	if diags := common.SetClickHouseUnconfirmed(ctx, resp.Private, common.ClickHouseNames{Clusters: []string{"ch"}}); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	r.Read(ctx, resource.ReadRequest{State: state, Private: resp.Private}, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("read failed: %v", resp.Diagnostics)
+	}
+	if got, _ := common.GetClickHouseUnconfirmed(ctx, resp.Private); !got.IsEmpty() {
+		t.Errorf("a refresh settles which entries exist, so the marker must be cleared, got %+v", got)
 	}
 }
 
@@ -841,7 +890,7 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 	// Replace rewrites whole entries, so a tag-only change must not resend clusters.
 	tagOnly := prior
 	tagOnly.Tags = []common.KeyValueModel{{Key: types.StringValue("team"), Value: types.StringValue("b")}}
-	_, update, diags := tagOnly.toSDK(context.Background(), &prior)
+	_, update, diags := tagOnly.toSDK(context.Background(), &prior, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
 	}
@@ -851,7 +900,7 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 
 	planned := prior
 	planned.ClickHouseClusters = map[string]AWSEnvClickHouseClusterModel{"same": minimalClusterModel(), "resized": resized, "added": minimalClusterModel()}
-	_, update, diags = planned.toSDK(context.Background(), &prior)
+	_, update, diags = planned.toSDK(context.Background(), &prior, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
 	}
@@ -865,7 +914,7 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 }
 
 func TestUpdateWithoutClickHouseSendsNoPatch(t *testing.T) {
-	_, update, diags := AWSEnvModel{}.toSDK(context.Background(), &AWSEnvModel{})
+	_, update, diags := AWSEnvModel{}.toSDK(context.Background(), &AWSEnvModel{}, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
 	}
@@ -1203,7 +1252,8 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 	prior := env(entries("ch"), none)
 	plan := env(entries("ch", "new"), entries("keeper"))
 
-	update := func(t *testing.T, liveClusters, mutation string) resource.UpdateResponse {
+	updateFrom := func(t *testing.T, from tftypes.Value, unconfirmed common.ClickHouseNames, liveClusters, mutation string) (resource.UpdateResponse, *string) {
+		var sent string
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			body, _ := io.ReadAll(r.Body)
 			w.Header().Set("Content-Type", "application/json")
@@ -1211,6 +1261,7 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 				fmt.Fprintf(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":%s}}}}`, liveClusters)
 				return
 			}
+			_, sent, _ = strings.Cut(string(body), `"variables":`)
 			if mutation == "" {
 				w.WriteHeader(http.StatusBadGateway)
 				return
@@ -1220,14 +1271,32 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 		t.Cleanup(srv.Close)
 		r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
 
-		resp := resource.UpdateResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: prior}}
+		resp := resource.UpdateResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: from}}
+		newPrivateState(&resp.Private)
+		if diags := common.SetClickHouseUnconfirmed(ctx, resp.Private, unconfirmed); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
 		r.Update(ctx, resource.UpdateRequest{
-			Config: tfsdk.Config{Schema: cfg.Schema, Raw: plan},
-			Plan:   tfsdk.Plan{Schema: cfg.Schema, Raw: plan},
-			State:  tfsdk.State{Schema: cfg.Schema, Raw: prior},
+			Config:  tfsdk.Config{Schema: cfg.Schema, Raw: plan},
+			Plan:    tfsdk.Plan{Schema: cfg.Schema, Raw: plan},
+			State:   tfsdk.State{Schema: cfg.Schema, Raw: from},
+			Private: resp.Private,
 		}, &resp)
+		return resp, &sent
+	}
+	update := func(t *testing.T, liveClusters, mutation string) resource.UpdateResponse {
+		resp, _ := updateFrom(t, prior, common.ClickHouseNames{}, liveClusters, mutation)
 		return resp
 	}
+	unconfirmed := func(t *testing.T, resp resource.UpdateResponse) common.ClickHouseNames {
+		t.Helper()
+		names, diags := common.GetClickHouseUnconfirmed(ctx, resp.Private)
+		if diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		return names
+	}
+	applied := `{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},{"name":"new"}],"clickHouseKeepers":[{"name":"keeper"}]}}}}`
 	keys := func(t *testing.T, s tfsdk.State, attribute string) []string {
 		t.Helper()
 		var m types.Map
@@ -1253,7 +1322,30 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 	}
 
 	t.Run("the request fails in transit", func(t *testing.T) {
-		assertRecorded(t, update(t, `[{"name":"ch"}]`, ""))
+		resp := update(t, `[{"name":"ch"}]`, "")
+		assertRecorded(t, resp)
+		if got := unconfirmed(t, resp); !slices.Equal(got.Clusters, []string{"new"}) || !slices.Equal(got.Keepers, []string{"keeper"}) {
+			t.Errorf("expected the added entries marked unconfirmed, got %+v", got)
+		}
+	})
+
+	t.Run("the next update resends what a failed one recorded, even without a refresh", func(t *testing.T) {
+		failed := update(t, `[{"name":"ch"}]`, "")
+		resp, sent := updateFrom(t, failed.State.Raw, unconfirmed(t, failed), `[{"name":"ch"}]`, applied)
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("errored: %v", resp.Diagnostics.Errors())
+		}
+		for _, name := range []string{"new", "keeper"} {
+			if !strings.Contains(*sent, fmt.Sprintf(`"name":%q`, name)) {
+				t.Errorf("expected %s resent, got %s", name, *sent)
+			}
+		}
+		if strings.Contains(*sent, `"name":"ch"`) {
+			t.Errorf("an unchanged cluster the API holds must not be resent, got %s", *sent)
+		}
+		if got := unconfirmed(t, resp); !got.IsEmpty() {
+			t.Errorf("a successful update must clear the marker, got %+v", got)
+		}
 	})
 
 	t.Run("the request succeeds but mapping the response fails", func(t *testing.T) {
@@ -1261,6 +1353,9 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 		resp := update(t, `[{"name":"ch"}]`,
 			`{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},`+overflowing+`],"clickHouseKeepers":[{"name":"keeper"}]}}}}`)
 		assertRecorded(t, resp)
+		if got := unconfirmed(t, resp); !got.IsEmpty() {
+			t.Errorf("an answered request created its entries, so none are unconfirmed, got %+v", got)
+		}
 		var quotas types.Map
 		if diags := resp.State.GetAttribute(ctx, path.Root("clickhouse_clusters").AtMapKey("new").AtName("quotas"), &quotas); diags.HasError() {
 			t.Fatalf("unexpected diags: %v", diags)
@@ -1271,12 +1366,16 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 	})
 
 	t.Run("a refused request keeps the prior state", func(t *testing.T) {
-		resp := update(t, `[{"name":"ch"}]`, `{"errors":[{"message":"invalid instance type","path":["updateAWSEnv"]}],"data":null}`)
+		earlier := common.ClickHouseNames{Clusters: []string{"ch"}}
+		resp, _ := updateFrom(t, prior, earlier, `[{"name":"ch"}]`, `{"errors":[{"message":"invalid instance type","path":["updateAWSEnv"]}],"data":null}`)
 		if !resp.Diagnostics.HasError() {
 			t.Fatal("expected the refusal to fail the update")
 		}
 		if !resp.State.Raw.Equal(prior) {
 			t.Errorf("a refused request created nothing and must not be recorded, got %v", resp.State.Raw)
+		}
+		if got := unconfirmed(t, resp); !slices.Equal(got.Clusters, earlier.Clusters) || len(got.Keepers) != 0 {
+			t.Errorf("a refused request settles nothing, so the earlier marker must stay as it was, got %+v", got)
 		}
 	})
 

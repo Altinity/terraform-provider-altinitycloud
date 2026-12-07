@@ -212,7 +212,8 @@ type AWSEnvClickHouseUserPasswordModel struct {
 }
 
 // prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.
-func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateAWSEnvInput, sdk.UpdateAWSEnvInput, diag.Diagnostics) {
+// Unconfirmed entries may not exist despite being in prior, so they are resent whole.
+func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel, unconfirmed common.ClickHouseNames) (sdk.CreateAWSEnvInput, sdk.UpdateAWSEnvInput, diag.Diagnostics) {
 	var zones []string
 	var allDiags diag.Diagnostics
 	if !e.Zones.IsUnknown() && !e.Zones.IsNull() {
@@ -229,9 +230,9 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel) (sdk.CreateA
 	if prior != nil {
 		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
 	}
-	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, priorClusters)
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, common.WithoutNames(priorClusters, unconfirmed.Clusters))
 	allDiags.Append(diags...)
-	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, priorKeepers)
+	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, common.WithoutNames(priorKeepers, unconfirmed.Keepers))
 	allDiags.Append(diags...)
 
 	var peeringConnections []*sdk.AWSEnvPeeringConnectionSpecInput

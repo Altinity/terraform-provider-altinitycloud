@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -21,7 +22,7 @@ func TestAWSEnvModel_toSDK_MFA(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			create, update, diags := AWSEnvModel{MFA: tt.mfa}.toSDK(context.Background(), nil)
+			create, update, diags := AWSEnvModel{MFA: tt.mfa}.toSDK(context.Background(), nil, common.ClickHouseNames{})
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}

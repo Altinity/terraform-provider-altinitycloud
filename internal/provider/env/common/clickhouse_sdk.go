@@ -114,6 +114,17 @@ func ClickHouseChanged[I any](planned, prior []*I, name func(*I) string) []*I {
 	return changed
 }
 
+func WithoutNames[M any](m map[string]M, names []string) map[string]M {
+	if len(names) == 0 {
+		return m
+	}
+	kept := maps.Clone(m)
+	for _, name := range names {
+		delete(kept, name)
+	}
+	return kept
+}
+
 // Patch Replace upserts by name, so an added name colliding with an unmanaged entry would overwrite it.
 func ClickHouseNamesAdded[M any](prior, planned map[string]M) []string {
 	return ClickHouseNamesToDelete(planned, prior)
