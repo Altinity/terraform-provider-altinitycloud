@@ -5,6 +5,7 @@ import (
 	"regexp"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
+	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/modifiers"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/validators"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -14,8 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -125,6 +128,28 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 				"profiles":        getClickHouseProfilesAttribute(),
 				"quotas":          common.GetClickHouseQuotasAttribute(),
 				"server_settings": getClickHouseSettingsAttribute(common.CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION),
+				"backup":          getClickHouseBackupAttribute(),
+			},
+		},
+	}
+}
+
+// No Default: the server picks it per env, and omitting backup on input keeps the stored value.
+func getClickHouseBackupAttribute() rschema.SingleNestedAttribute {
+	return rschema.SingleNestedAttribute{
+		Optional:            true,
+		Computed:            true,
+		MarkdownDescription: common.CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION,
+		PlanModifiers: []planmodifier.Object{
+			objectplanmodifier.UseNonNullStateForUnknown(),
+			modifiers.UnknownFieldsObject(),
+		},
+		Attributes: map[string]rschema.Attribute{
+			"enabled": rschema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
+				MarkdownDescription: common.CLICKHOUSE_CLUSTER_BACKUP_ENABLED_DESCRIPTION,
 			},
 		},
 	}

@@ -1290,3 +1290,98 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 		}
 	})
 }
+
+// The backup modifier plans a known object with unknown fields: an unknown object would not decode into the struct-pointer model.
+func TestPlanWithServerChosenBackupDecodes(t *testing.T) {
+	ctx := context.Background()
+	schemaResp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, schemaResp)
+
+	backup := path.Root("clickhouse_clusters").AtMapKey("ch").AtName("backup")
+	newPlan := func(t *testing.T) tfsdk.Plan {
+		t.Helper()
+		plan := tfsdk.Plan{Schema: schemaResp.Schema, Raw: tftypes.NewValue(schemaResp.Schema.Type().TerraformType(ctx), nil)}
+		if diags := plan.SetAttribute(ctx, path.Root("clickhouse_clusters").AtMapKey("ch").AtName("instance_type"), "m6i.large"); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		return plan
+	}
+
+	plan := newPlan(t)
+	if diags := plan.SetAttribute(ctx, backup.AtName("enabled"), types.BoolUnknown()); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	var model AWSEnvResourceModel
+	if diags := plan.Get(ctx, &model); diags.HasError() {
+		t.Fatalf("plan with unknown backup.enabled must decode: %v", diags)
+	}
+	input, diags := clickHouseClustersToSDK(ctx, model.ClickHouseClusters)
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if input[0].Backup != nil {
+		t.Errorf("unknown backup must be omitted so the server picks it, got %#v", input[0].Backup)
+	}
+
+	plan = newPlan(t)
+	attrTypes := map[string]attr.Type{"enabled": types.BoolType}
+	if diags := plan.SetAttribute(ctx, backup, types.ObjectUnknown(attrTypes)); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if diags := plan.Get(ctx, &AWSEnvResourceModel{}); !diags.HasError() {
+		t.Error("an unknown backup object now decodes; UnknownFieldsObject may no longer be needed")
+	}
+}
+
+func TestClickHouseBackupToSDK(t *testing.T) {
+	ctx := context.Background()
+	withBackup := func(b *AWSEnvClickHouseBackupModel) map[string]AWSEnvClickHouseClusterModel {
+		c := minimalClusterModel()
+		c.Backup = b
+		return map[string]AWSEnvClickHouseClusterModel{"ch": c}
+	}
+
+	tests := map[string]struct {
+		backup *AWSEnvClickHouseBackupModel
+		want   *sdk.AWSEnvClickHouseBackupSpecInput
+	}{
+		"omitted":       {backup: nil, want: nil},
+		"unknown":       {backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolUnknown()}, want: nil},
+		"null":          {backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolNull()}, want: nil},
+		"enabled":       {backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolValue(true)}, want: &sdk.AWSEnvClickHouseBackupSpecInput{Enabled: true}},
+		"disabled sent": {backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolValue(false)}, want: &sdk.AWSEnvClickHouseBackupSpecInput{Enabled: false}},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			got, diags := clickHouseClustersToSDK(ctx, withBackup(tc.backup))
+			if diags.HasError() {
+				t.Fatalf("unexpected diags: %v", diags)
+			}
+			if !reflect.DeepEqual(got[0].Backup, tc.want) {
+				t.Errorf("got %#v, want %#v", got[0].Backup, tc.want)
+			}
+		})
+	}
+}
+
+func TestClickHouseBackupReadsBack(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		fragment := minimalClusterFragment("ch")
+		fragment.Backup = sdk.AWSEnvSpecFragment_ClickHouseClusters_Backup{Enabled: enabled}
+		want := &AWSEnvClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
+
+		// Unknown is what a create plans when the config leaves backup to the server.
+		prior := map[string]AWSEnvClickHouseClusterModel{"ch": {Backup: &AWSEnvClickHouseBackupModel{Enabled: types.BoolUnknown()}}}
+		if got := chClustersToModel(t, prior, fragment)["ch"].Backup; !reflect.DeepEqual(got, want) {
+			t.Errorf("resource: got %#v, want %#v", got, want)
+		}
+		models, diags := clickHouseClustersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseClusters{fragment})
+		if diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if got := models["ch"].Backup; !reflect.DeepEqual(got, want) {
+			t.Errorf("data source: got %#v, want %#v", got, want)
+		}
+	}
+}
