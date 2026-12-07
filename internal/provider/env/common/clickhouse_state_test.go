@@ -89,8 +89,8 @@ func TestClickHouseAllToModel(t *testing.T) {
 		t.Errorf("expected every entry, got %#v", got)
 	}
 
-	if ClickHouseAllToModel[testEntryModel, testEntry](nil, testEntryName, testEntryToModel) != nil {
-		t.Error("an env without entries must stay null, not an empty map")
+	if got := ClickHouseAllToModel[testEntryModel, testEntry](nil, testEntryName, testEntryToModel); got == nil || len(got) != 0 {
+		t.Errorf("an env without entries must be an empty map, not null, got %#v", got)
 	}
 }
 

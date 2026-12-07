@@ -36,8 +36,8 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		Examples:
 		- "10.136.0.0/21"
 		- "172.20.0.0/21"
-- `clickhouse_clusters` (Attributes Map) ClickHouse clusters managed by this resource, keyed by cluster name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old cluster is deleted along with its data and a new, empty one is created. Clusters created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import). (see [below for nested schema](#nestedatt--clickhouse_clusters))
-- `clickhouse_keepers` (Attributes Map) ClickHouse Keepers managed by this resource, keyed by Keeper name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old Keeper is deleted along with its data and a new, empty one is created. Keepers created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import). (see [below for nested schema](#nestedatt--clickhouse_keepers))
+- `clickhouse_clusters` (Attributes Map) Every ClickHouse cluster in the environment, keyed by cluster name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_clusters))
+- `clickhouse_keepers` (Attributes Map) Every ClickHouse Keeper in the environment, keyed by Keeper name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_keepers))
 - `cloud_connect` (Boolean) `true` indicates that cloud resources are to be managed via altinity/cloud-connect and `false` means direct management (default `true`). **[IMMUTABLE]**
 - `custom_domain` (String, Deprecated) Deprecated. Use `custom_domains` instead.
 - `custom_domains` (List of String) Custom domains.
@@ -155,7 +155,7 @@ Optional:
 - `server_settings` (Attributes List) Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--server_settings))
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
-- `users` (Attributes Map) ClickHouse users, keyed by user name. `grafana`, `datadog`, `default`, `clickhouse_operator` and `swarm_access` are reserved for platform users and are rejected. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
+- `users` (Attributes Map) ClickHouse users, keyed by user name. Users the platform manages, such as `default` and `grafana`, are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
 - `zones` (List of String) Zones the cluster is spread across. All environment zones by default. **[IMMUTABLE]**
 
 <a id="nestedatt--clickhouse_clusters--disk"></a>

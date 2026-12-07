@@ -23,12 +23,15 @@ func clickHouseKeepersToDataSourceModel(keepers []*sdk.AWSEnvSpecFragment_ClickH
 	return common.ClickHouseAllToModel(keepers, (*sdk.AWSEnvSpecFragment_ClickHouseKeepers).GetName, clickHouseKeeperToModel)
 }
 
-// A data source reports the environment as it is, reserved users included.
+// A data source has no config whose null to echo, so its maps are empty when there is nothing, sparing callers a null check.
 func clickHouseClustersToDataSourceModel(clusters []*sdk.AWSEnvSpecFragment_ClickHouseClusters) (map[string]AWSEnvClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseAllToModel(clusters, (*sdk.AWSEnvSpecFragment_ClickHouseClusters).GetName,
 		func(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvSpecFragment_ClickHouseClusters) AWSEnvClickHouseClusterModel {
 			model := clickHouseClusterToModel(prior, c)
 			model.Users = clickHouseAllUsersToModel(c.Users)
+			model.ExtraDisks = common.EmptyIfNil(model.ExtraDisks)
+			model.Profiles = common.EmptyIfNil(model.Profiles)
+			model.Quotas = common.EmptyIfNil(model.Quotas)
 			return model
 		})
 	return models, validateClickHouseQuotaLimits(models, clusters)
@@ -123,13 +126,10 @@ func clickHouseUsersToModel(prior map[string]AWSEnvClickHouseUserModel, users []
 }
 
 func clickHouseAllUsersToModel(users []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users) map[string]AWSEnvClickHouseUserModel {
-	var models map[string]AWSEnvClickHouseUserModel
+	models := make(map[string]AWSEnvClickHouseUserModel, len(users))
 	for _, u := range users {
 		if u == nil {
 			continue
-		}
-		if models == nil {
-			models = make(map[string]AWSEnvClickHouseUserModel, len(users))
 		}
 		models[u.Name] = clickHouseUserToModel(AWSEnvClickHouseUserModel{}, u)
 	}

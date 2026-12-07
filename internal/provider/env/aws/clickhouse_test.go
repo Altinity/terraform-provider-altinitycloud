@@ -16,6 +16,7 @@ import (
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -467,8 +468,8 @@ func TestClickHouseUsersToModel(t *testing.T) {
 		if got := clickHouseAllUsersToModel(users(chUser("app"), chUser("grafana"))); len(got) != 2 {
 			t.Errorf("expected reserved users kept, got %#v", got)
 		}
-		if clickHouseAllUsersToModel(nil) != nil {
-			t.Error("a cluster without users must stay null")
+		if got := clickHouseAllUsersToModel(nil); got == nil || len(got) != 0 {
+			t.Errorf("a cluster without users must be an empty map, not null, got %#v", got)
 		}
 	})
 
@@ -718,13 +719,45 @@ func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	if len(got["mine"].Users) != 2 {
 		t.Errorf("expected reserved users kept, got %#v", got["mine"].Users)
 	}
-	if got, _ := clickHouseClustersToDataSourceModel(nil); got != nil {
-		t.Error("an env without clusters must stay null, not an empty map")
+	if got, _ := clickHouseClustersToDataSourceModel(nil); got == nil || len(got) != 0 {
+		t.Errorf("an env without clusters must be an empty map, not null, got %#v", got)
+	}
+	if got := clickHouseKeepersToDataSourceModel(nil); got == nil || len(got) != 0 {
+		t.Errorf("an env without keepers must be an empty map, not null, got %#v", got)
+	}
+	bare := got["made-in-the-console"]
+	if bare.Users == nil || bare.ExtraDisks == nil || bare.Profiles == nil || bare.Quotas == nil {
+		t.Errorf("a cluster's maps must be empty, not null, got %#v", bare)
 	}
 
 	keepers := clickHouseKeepersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseKeepers{{Name: "keeper", Replicas: 3}})
 	if len(keepers) != 1 || keepers["keeper"].Replicas.ValueInt64() != 3 {
 		t.Errorf("unexpected keepers: %#v", keepers)
+	}
+}
+
+func TestClickHouseDataSourceStateHasEmptyMaps(t *testing.T) {
+	ctx := context.Background()
+	var sresp datasource.SchemaResponse
+	(&AWSEnvDataSource{}).Schema(ctx, datasource.SchemaRequest{}, &sresp)
+	state := tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(sresp.Schema.Type().TerraformType(ctx), nil)}
+
+	clusters, diags := clickHouseClustersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseClusters{minimalClusterFragment("ch")})
+	diags.Append(state.SetAttribute(ctx, path.Root("clickhouse_clusters"), clusters)...)
+	diags.Append(state.SetAttribute(ctx, path.Root("clickhouse_keepers"), clickHouseKeepersToDataSourceModel(nil))...)
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+
+	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")
+	for _, p := range []path.Path{path.Root("clickhouse_keepers"), cluster.AtName("users"), cluster.AtName("extra_disks"), cluster.AtName("profiles"), cluster.AtName("quotas")} {
+		var m types.Map
+		if diags := state.GetAttribute(ctx, p, &m); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if m.IsNull() || len(m.Elements()) != 0 {
+			t.Errorf("%s: expected an empty map, got %v", p, m)
+		}
 	}
 }
 

@@ -45,11 +45,16 @@ func uniqueClickHouseNames(attribute, entry string) validator.List {
 var clickHouseExtraDiskNameRegex = regexp.MustCompile("^disk")
 
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	description, usersDescription := common.CLICKHOUSE_CLUSTERS_DESCRIPTION, common.CLICKHOUSE_USERS_DESCRIPTION
+	if computed {
+		description, usersDescription = common.CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION, common.CLICKHOUSE_USERS_DATA_SOURCE_DESCRIPTION
+	}
+
 	return rschema.MapNestedAttribute{
 		Required:            required,
 		Optional:            optional,
 		Computed:            computed,
-		MarkdownDescription: common.CLICKHOUSE_CLUSTERS_DESCRIPTION,
+		MarkdownDescription: description,
 		Validators: []validator.Map{
 			mapvalidator.SizeAtLeast(1),
 			mapvalidator.KeysAre(clickHouseNameValidator),
@@ -116,7 +121,7 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 				},
 				"disk":            getClickHouseDiskAttribute(),
 				"extra_disks":     getClickHouseExtraDisksAttribute(),
-				"users":           getClickHouseUsersAttribute(),
+				"users":           getClickHouseUsersAttribute(usersDescription),
 				"profiles":        getClickHouseProfilesAttribute(),
 				"quotas":          common.GetClickHouseQuotasAttribute(),
 				"server_settings": getClickHouseSettingsAttribute(common.CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION),
@@ -126,11 +131,16 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 }
 
 func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	description := common.CLICKHOUSE_KEEPERS_DESCRIPTION
+	if computed {
+		description = common.CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION
+	}
+
 	return rschema.MapNestedAttribute{
 		Required:            required,
 		Optional:            optional,
 		Computed:            computed,
-		MarkdownDescription: common.CLICKHOUSE_KEEPERS_DESCRIPTION,
+		MarkdownDescription: description,
 		Validators: []validator.Map{
 			mapvalidator.SizeAtLeast(1),
 			mapvalidator.KeysAre(clickHouseNameValidator),
@@ -279,10 +289,10 @@ func getClickHouseProfilesAttribute() rschema.MapNestedAttribute {
 	}
 }
 
-func getClickHouseUsersAttribute() rschema.MapNestedAttribute {
+func getClickHouseUsersAttribute(description string) rschema.MapNestedAttribute {
 	return rschema.MapNestedAttribute{
 		Optional:            true,
-		MarkdownDescription: common.CLICKHOUSE_USERS_DESCRIPTION,
+		MarkdownDescription: description,
 		Validators: []validator.Map{
 			mapvalidator.KeysAre(
 				stringvalidator.LengthAtLeast(1),

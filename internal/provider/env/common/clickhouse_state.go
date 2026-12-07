@@ -39,15 +39,12 @@ func ClickHouseOwnedToModel[M, S any](prior map[string]M, specs []*S, name func(
 	return models
 }
 
-// The data source takes every cluster and Keeper the environment has.
+// The data source takes every cluster and Keeper the environment has, as an empty map rather than null when there are none.
 func ClickHouseAllToModel[M, S any](specs []*S, name func(*S) string, toModel func(M, *S) M) map[string]M {
-	var models map[string]M
+	models := make(map[string]M, len(specs))
 	for _, s := range specs {
 		if s == nil {
 			continue
-		}
-		if models == nil {
-			models = make(map[string]M, len(specs))
 		}
 		var prior M
 		models[name(s)] = toModel(prior, s)
@@ -109,6 +106,13 @@ func EmptySliceLike[M any](prior []M) []M {
 		return nil
 	}
 	return []M{}
+}
+
+func EmptyIfNil[M any](m map[string]M) map[string]M {
+	if m == nil {
+		return map[string]M{}
+	}
+	return m
 }
 
 func EmptyMapLike[M any](prior map[string]M) map[string]M {
