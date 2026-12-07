@@ -34,6 +34,22 @@ func (r *AWSEnvResource) Metadata(ctx context.Context, req resource.MetadataRequ
 	resp.TypeName = req.ProviderTypeName + "_env_aws"
 }
 
+func (r *AWSEnvResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	envName, imported, err := common.ParseClickHouseImportID(req.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid Import ID",
+			fmt.Sprintf("Expected \"<env>\" or \"<env>:clusters=<name>,...;keepers=<name>,...\", got %q: %s.", req.ID, err))
+		return
+	}
+
+	req.ID = envName
+	r.EnvResourceBase.ImportState(ctx, req, resp)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(common.SetClickHouseImport(ctx, resp.Private, imported)...)
+}
+
 func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	r.EnvResourceBase.ModifyPlan(ctx, req, resp)
 	if req.Plan.Raw.IsNull() || resp.Diagnostics.HasError() {
@@ -219,6 +235,11 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
+	imported, diags := common.GetClickHouseImport(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	data.ClickHouseClusters = common.SeedClickHouseImport(data.ClickHouseClusters, imported.Clusters)
+	data.ClickHouseKeepers = common.SeedClickHouseImport(data.ClickHouseKeepers, imported.Keepers)
+
 	// Reorder node groups, zones and tags to respect order in the user's configuration
 	apiResp.AWSEnv.Spec.NodeGroups = common.ReorderByKey(data.NodeGroups, apiResp.AWSEnv.Spec.NodeGroups,
 		func(m common.NodeGroupsModel) string { return m.NodeType.ValueString() },
@@ -237,10 +258,15 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 	)
 	diags = data.toModel(*apiResp.AWSEnv)
 	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(common.ValidateClickHouseImport(envName, imported,
+		common.SortedKeys(data.ClickHouseClusters), common.SortedKeys(data.ClickHouseKeepers))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	data.Id = data.Name
+	if !imported.IsEmpty() {
+		resp.Diagnostics.Append(common.ClearClickHouseImport(ctx, resp.Private)...)
+	}
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
@@ -392,13 +418,19 @@ func (r *AWSEnvResource) rejectClickHouseCollisions(ctx context.Context, envName
 		}
 	}
 
-	for _, name := range common.ClickHouseCollisions(addedClusters, clusterNames) {
+	clusterCollisions := common.ClickHouseCollisions(addedClusters, clusterNames)
+	keeperCollisions := common.ClickHouseCollisions(addedKeepers, keeperNames)
+	importID := common.ClickHouseImportID(envName,
+		append(common.SortedKeys(priorClusters), clusterCollisions...),
+		append(common.SortedKeys(priorKeepers), keeperCollisions...))
+	adopt := fmt.Sprintf("To have Terraform manage the existing one instead, import the env with the ID %q, running terraform state rm on it first if it is already in the state.", importID)
+	for _, name := range clusterCollisions {
 		diags.AddAttributeError(path.Root("clickhouse_clusters"), "ClickHouse Cluster Already Exists",
-			fmt.Sprintf("Cluster %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new cluster or remove the unmanaged one first.", name, envName))
+			fmt.Sprintf("Cluster %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new cluster. %s", name, envName, adopt))
 	}
-	for _, name := range common.ClickHouseCollisions(addedKeepers, keeperNames) {
+	for _, name := range keeperCollisions {
 		diags.AddAttributeError(path.Root("clickhouse_keepers"), "ClickHouse Keeper Already Exists",
-			fmt.Sprintf("Keeper %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new Keeper or remove the unmanaged one first.", name, envName))
+			fmt.Sprintf("Keeper %q already exists in env %s but is not in the Terraform state, so applying would overwrite its configuration. Rename the new Keeper. %s", name, envName, adopt))
 	}
 
 	return diags

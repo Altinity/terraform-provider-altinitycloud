@@ -84,4 +84,13 @@ resource "altinitycloud_env_aws" "this" {
 Import is supported using the following syntax:
 
 {{codefile "shell" .ImportFile}}
+
+The same IDs work in an `import` block.
+
+An environment name on its own imports no ClickHouse clusters or Keepers. Terraform then leaves them alone, and declaring one of their names is rejected. To have Terraform manage existing clusters and Keepers, for example ones created in the console or ones whose state was lost, list them in the ID: `<env>:clusters=<name>,<name>;keepers=<name>`.
+
+- Only the listed entries are imported. The rest stay unmanaged.
+- The import fails if the environment has no cluster or Keeper with a listed name.
+- The API never returns user passwords, so the first apply after the import sends the passwords in your configuration again.
+- To take over more entries later, run `terraform state rm` on the environment, then import it again with an ID that lists every cluster and Keeper Terraform should manage, including the ones it already did.
 {{- end }}

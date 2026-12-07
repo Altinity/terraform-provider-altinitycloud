@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -901,6 +902,11 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 	if len(diags.Errors()) != 2 {
 		t.Fatalf("expected a cluster and a keeper collision, got %v", diags)
 	}
+	for _, d := range diags.Errors() {
+		if !strings.Contains(d.Detail(), `"env:clusters=mine,prod-ch;keepers=console-keeper"`) {
+			t.Errorf("expected the import ID that keeps owned entries and takes over the colliding ones, got %q", d.Detail())
+		}
+	}
 
 	if diags := r.rejectClickHouseCollisions(context.Background(), "env",
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "fresh": minimalClusterModel()},
@@ -909,35 +915,97 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 	}
 }
 
-func TestImportTakesNoClickHouse(t *testing.T) {
+// The framework's private state type is internal, so tests allocate it the way the server would.
+func newPrivateState[T any](field *T) {
+	v := reflect.ValueOf(field).Elem()
+	v.Set(reflect.New(v.Type().Elem()))
+}
+
+func TestImportTakesOnlyListedClickHouse(t *testing.T) {
 	ctx := context.Background()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"console-ch"}],"clickHouseKeepers":[{"name":"console-keeper"}]}}}}`)
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"ch1"},{"name":"console-ch"}],"clickHouseKeepers":[{"name":"keeper"},{"name":"console-keeper"}]}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
 
 	var sresp resource.SchemaResponse
 	r.Schema(ctx, resource.SchemaRequest{}, &sresp)
-	imported := resource.ImportStateResponse{State: tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(sresp.Schema.Type().TerraformType(ctx), nil)}}
-	r.ImportState(ctx, resource.ImportStateRequest{ID: "env"}, &imported)
-	if imported.Diagnostics.HasError() {
-		t.Fatalf("import failed: %v", imported.Diagnostics)
+
+	importAndRead := func(t *testing.T, id string) (resource.ImportStateResponse, resource.ReadResponse) {
+		t.Helper()
+		imported := resource.ImportStateResponse{State: tfsdk.State{Schema: sresp.Schema, Raw: tftypes.NewValue(sresp.Schema.Type().TerraformType(ctx), nil)}}
+		newPrivateState(&imported.Private)
+		r.ImportState(ctx, resource.ImportStateRequest{ID: id}, &imported)
+		if imported.Diagnostics.HasError() {
+			return imported, resource.ReadResponse{}
+		}
+		read := resource.ReadResponse{State: imported.State, Private: imported.Private}
+		r.Read(ctx, resource.ReadRequest{State: imported.State, Private: imported.Private}, &read)
+		return imported, read
+	}
+	keys := func(t *testing.T, s tfsdk.State, attribute string) []string {
+		t.Helper()
+		var m types.Map
+		if diags := s.GetAttribute(ctx, path.Root(attribute), &m); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if m.IsNull() {
+			return nil
+		}
+		return common.SortedKeys(m.Elements())
 	}
 
-	read := resource.ReadResponse{State: imported.State}
-	r.Read(ctx, resource.ReadRequest{State: imported.State}, &read)
-	if read.Diagnostics.HasError() {
-		t.Fatalf("read failed: %v", read.Diagnostics)
-	}
-	for _, attribute := range []string{"clickhouse_clusters", "clickhouse_keepers"} {
-		var m types.Map
-		read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root(attribute), &m)...)
-		if !m.IsNull() {
-			t.Errorf("import must leave %s out of the state, got %v (%v)", attribute, m, read.Diagnostics)
+	t.Run("a plain env name takes none", func(t *testing.T) {
+		_, read := importAndRead(t, "env")
+		if read.Diagnostics.HasError() {
+			t.Fatalf("read failed: %v", read.Diagnostics)
 		}
-	}
+		if got := keys(t, read.State, "clickhouse_clusters"); got != nil {
+			t.Errorf("expected no clusters, got %v", got)
+		}
+		if got := keys(t, read.State, "clickhouse_keepers"); got != nil {
+			t.Errorf("expected no keepers, got %v", got)
+		}
+	})
+
+	t.Run("listed entries are taken and the rest stay unmanaged", func(t *testing.T) {
+		_, read := importAndRead(t, "env:clusters=ch1;keepers=keeper")
+		if read.Diagnostics.HasError() {
+			t.Fatalf("read failed: %v", read.Diagnostics)
+		}
+		var name types.String
+		read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root("name"), &name)...)
+		if name.ValueString() != "env" {
+			t.Errorf("expected the env name without the list, got %q", name.ValueString())
+		}
+		if got := keys(t, read.State, "clickhouse_clusters"); !slices.Equal(got, []string{"ch1"}) {
+			t.Errorf("expected [ch1], got %v", got)
+		}
+		if got := keys(t, read.State, "clickhouse_keepers"); !slices.Equal(got, []string{"keeper"}) {
+			t.Errorf("expected [keeper], got %v", got)
+		}
+
+		// Later reads must keep only what state holds, not re-take the list.
+		if left, _ := common.GetClickHouseImport(ctx, read.Private); !left.IsEmpty() {
+			t.Errorf("the read must clear the import list, got %+v", left)
+		}
+	})
+
+	t.Run("a name the env does not have fails the import", func(t *testing.T) {
+		_, read := importAndRead(t, "env:clusters=ch1,typo")
+		if !read.Diagnostics.HasError() {
+			t.Fatal("expected the missing cluster to fail the read")
+		}
+	})
+
+	t.Run("a malformed ID fails before reading", func(t *testing.T) {
+		imported, _ := importAndRead(t, "env:clusters")
+		if !imported.Diagnostics.HasError() {
+			t.Fatal("expected the malformed ID to fail the import")
+		}
+	})
 }
 
 func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
