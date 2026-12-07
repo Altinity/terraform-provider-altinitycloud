@@ -127,6 +127,15 @@ func TestCustomDomainsToModel(t *testing.T) {
 			wantListNull:   true,
 		},
 		{
+			name:           "prior list null with several remote domains (import) -> surface list, scalar null",
+			prior:          types.ListNull(types.StringType),
+			specDomain:     strPtr("a.com"),
+			specDomains:    []string{"a.com", "b.com"},
+			wantDomainNull: true,
+			wantListNull:   false,
+			wantList:       []string{"a.com", "b.com"},
+		},
+		{
 			name:           "neither set -> both null",
 			prior:          types.ListNull(types.StringType),
 			specDomain:     nil,

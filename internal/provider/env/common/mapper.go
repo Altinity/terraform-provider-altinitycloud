@@ -38,13 +38,12 @@ func CustomDomainsToSDK(ctx context.Context, customDomain types.String, customDo
 	return customDomain.ValueStringPointer(), nil, allDiags
 }
 
-// Refreshes whichever field prior state manages and keeps the other null, so the
-// API's customDomains[0] echo can't flip a list-managed resource into a permanent
-// diff on the deprecated scalar. Resources only; data sources expose both fields.
+// Refreshes whichever field prior state manages, keeping the other null; resources only.
+// More than one remote domain can't fit the scalar, so it surfaces as the list or REPLACE would drop the rest unseen.
 func CustomDomainsToModel(priorCustomDomains types.List, specCustomDomain *string, specCustomDomains []string) (types.String, types.List, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	if !priorCustomDomains.IsNull() {
+	if !priorCustomDomains.IsNull() || len(specCustomDomains) > 1 {
 		list, d := ListToModel(specCustomDomains)
 		diags.Append(d...)
 		return types.StringNull(), list, diags
