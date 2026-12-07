@@ -1012,8 +1012,16 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 
 	t.Run("the request succeeds but mapping the response fails", func(t *testing.T) {
 		overflowing := `{"name":"new","quotas":[{"name":"q","intervals":[{"duration":3600,"readRows":18446744073709551615}]}]}`
-		assertRecorded(t, update(t, `[{"name":"ch"}]`,
-			`{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},`+overflowing+`],"clickHouseKeepers":[{"name":"keeper"}]}}}}`))
+		resp := update(t, `[{"name":"ch"}]`,
+			`{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"ch"},`+overflowing+`],"clickHouseKeepers":[{"name":"keeper"}]}}}}`)
+		assertRecorded(t, resp)
+		var quotas types.Map
+		if diags := resp.State.GetAttribute(ctx, path.Root("clickhouse_clusters").AtMapKey("new").AtName("quotas"), &quotas); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if !quotas.IsNull() {
+			t.Errorf("the planned cluster must be recorded, not the response that failed to map, got quotas %v", quotas)
+		}
 	})
 
 	t.Run("a refused request keeps the prior state", func(t *testing.T) {

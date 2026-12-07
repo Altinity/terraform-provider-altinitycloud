@@ -283,10 +283,13 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
 		// A refused request created nothing, and recording it could claim a same-named console entry made before the refresh.
 		if client.MayHaveApplied(err) {
-			resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data)...)
+			resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data.ClickHouseClusters, data.ClickHouseKeepers)...)
 		}
 		return
 	}
+
+	// Mapping overwrites these, and a failed mapping can leave values it could not represent.
+	plannedClusters, plannedKeepers := data.ClickHouseClusters, data.ClickHouseKeepers
 
 	// Reorder node groups, zones and tags to respect order in the user's configuration
 	apiResp.UpdateAWSEnv.Spec.NodeGroups = common.ReorderByKey(data.NodeGroups, apiResp.UpdateAWSEnv.Spec.NodeGroups,
@@ -315,7 +318,7 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.UpdateAWSEnv.Spec.ClickHouseKeepers)
 
 	if resp.Diagnostics.HasError() {
-		resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, data)...)
+		resp.Diagnostics.Append(recordAddedClickHouse(ctx, &resp.State, state, plannedClusters, plannedKeepers)...)
 		return
 	}
 
@@ -325,9 +328,9 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 }
 
 // On a failed update the response state is the prior one, which would lose entries the request did create.
-func recordAddedClickHouse(ctx context.Context, s *tfsdk.State, prior, planned *AWSEnvResourceModel) diag.Diagnostics {
-	diags := common.RecordAddedClickHouse(ctx, s, "clickhouse_clusters", prior.ClickHouseClusters, planned.ClickHouseClusters)
-	diags.Append(common.RecordAddedClickHouse(ctx, s, "clickhouse_keepers", prior.ClickHouseKeepers, planned.ClickHouseKeepers)...)
+func recordAddedClickHouse(ctx context.Context, s *tfsdk.State, prior *AWSEnvResourceModel, clusters map[string]AWSEnvClickHouseClusterModel, keepers map[string]AWSEnvClickHouseKeeperModel) diag.Diagnostics {
+	diags := common.RecordAddedClickHouse(ctx, s, "clickhouse_clusters", prior.ClickHouseClusters, clusters)
+	diags.Append(common.RecordAddedClickHouse(ctx, s, "clickhouse_keepers", prior.ClickHouseKeepers, keepers)...)
 	return diags
 }
 
