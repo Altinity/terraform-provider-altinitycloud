@@ -72,7 +72,7 @@ Altinity-hosted GCP environment data source.
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
 - `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
-- `private_service_consumers` (List of String) Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `["project1", "project2=5"]`).
+- `private_service_consumers` (List of String) Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format. `connectionLimit` is the maximum number of Private Service Connect endpoints the project can create against the environment and defaults to 1 when omitted (e.g. `["project1", "project2=5"]`).
 - `region` (String) GCP region ([docs](https://cloud.google.com/about/locations)). **[IMMUTABLE]**
 
 		Examples:

@@ -110,7 +110,7 @@ func getPrivateServiceConsumersAttribute(required, optional, computed bool) rsch
 		Required:            required,
 		Optional:            optional,
 		Computed:            computed,
-		MarkdownDescription: common.HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION,
+		MarkdownDescription: common.GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION,
 	}
 
 	if optional || required {
