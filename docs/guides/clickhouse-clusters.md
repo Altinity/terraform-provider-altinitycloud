@@ -7,7 +7,7 @@ description: |-
 
 # ClickHouse clusters
 
-ClickHouse clusters and Keepers are not standalone resources. They are nested maps on the environment resource, `clickhouse_clusters` and `clickhouse_keepers`, keyed by name. Adding a key creates the entry, editing it updates the entry, and removing the key deletes it. Users, profiles, quotas and extra disks inside a cluster are keyed by name the same way, so the plan always shows exactly which entry changes.
+ClickHouse clusters and Keepers are not standalone resources. They are nested maps on the environment resource, `clickhouse_clusters` and `clickhouse_keepers`, keyed by name. Adding a key creates the entry, editing it updates the entry, and removing the key deletes it along with its data, which the plan only allows with `allow_clickhouse_data_loss = true` (see [Changes that delete data](#changes-that-delete-data)). Users, profiles, quotas and extra disks inside a cluster are keyed by name the same way, so the plan always shows exactly which entry changes.
 
 ~> **Note:** Only `altinitycloud_env_aws` supports `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow.
 
@@ -16,7 +16,7 @@ How the pieces fit together:
 - The environment provides **node groups**. Each node group has `reservations` that say what it may run.
 - A Keeper needs a node group with a `ZOOKEEPER` reservation whose `node_type` matches the Keeper's `instance_type`.
 - A cluster needs a node group with a `CLICKHOUSE` reservation whose `node_type` matches the cluster's `instance_type`.
-- A Keeper is only needed for replication: a cluster with `replicas` greater than 1 must set `keeper` to the name of one of the entries in `clickhouse_keepers`.
+- A Keeper is only needed for replication: a cluster with `replicas` greater than 1 must set `keeper` to the name of a Keeper: an entry in `clickhouse_keepers`, or one that already exists in the environment.
 
 For the complete attribute reference, see [`clickhouse_clusters`](../resources/env_aws#nestedatt--clickhouse_clusters) and `clickhouse_keepers` in the `altinitycloud_env_aws` docs.
 
@@ -266,7 +266,7 @@ resource "altinitycloud_env_aws" "this" {
 }
 ```
 
-~> **Note:** The API applies Keeper changes before cluster changes, and refuses to stop a Keeper that a running cluster uses. To stop both, stop the cluster in one apply and the Keeper in the next. Starting both in one apply works.
+~> **Note:** The API refuses to stop a Keeper while a running cluster uses it. Stop the clusters that use it in the same apply or an earlier one.
 
 ### Upgrade
 
@@ -316,11 +316,31 @@ Once the user exists, `password.enc_value` can be omitted to keep the current pa
 
 Create a new `altinitycloud_env_secret` from the new digest and point the user's `enc_value` at it.
 
-### Remove a cluster
+### Changes that delete data
 
-Remove its key from `clickhouse_clusters`. This deletes the cluster and its data.
+The plan fails on these changes unless `allow_clickhouse_data_loss = true` is set on the environment:
 
-~> **Warning:** Changing a cluster's or Keeper's key is **not** a rename. The old cluster is deleted along with its data and a new, empty one is created.
+- Removing a key from `clickhouse_clusters` or `clickhouse_keepers` deletes that cluster or Keeper and its data.
+- Lowering a cluster's `shards` deletes the data on the removed shards.
+- Removing a key from a cluster's `extra_disks` deletes the data on that disk.
+
+While the flag is `true`, the plan still shows a warning for each of these changes. To allow them for one apply only, set the flag from a variable and pass `-var allow_clickhouse_data_loss=true` to that apply:
+
+```terraform
+variable "allow_clickhouse_data_loss" {
+  type    = bool
+  default = false
+}
+
+resource "altinitycloud_env_aws" "this" {
+  # ...
+  allow_clickhouse_data_loss = var.allow_clickhouse_data_loss
+}
+```
+
+The flag does not affect `terraform destroy`. See [Destroy](#destroy).
+
+~> **Warning:** Changing a cluster's, Keeper's or extra disk's key is **not** a rename. The old entry is deleted along with its data and a new, empty one is created.
 
 ~> **Warning:** `zones` is immutable on both clusters and Keepers.
 
@@ -332,13 +352,23 @@ Terraform only manages the clusters and Keepers declared in the configuration:
 
 - Clusters and Keepers created elsewhere, for example in the ACM console, are left alone.
 - Declaring a name that already exists in the environment is rejected rather than overwritten.
-- To bring existing clusters under Terraform, import the environment. This adopts every existing cluster and Keeper into state:
+- To bring existing clusters and Keepers under Terraform, for example ones created in the console or ones whose state was lost, list them in the import ID:
 
 ```shell
-terraform import altinitycloud_env_aws.this "<env-name>"
+terraform import altinitycloud_env_aws.this "<env>:clusters=<name>,<name>;keepers=<name>"
 ```
 
-After the import, make your configuration match what was adopted and run `terraform plan` to review any differences.
+The same ID works in an `import` block.
+
+- An environment name on its own imports no clusters or Keepers.
+- Only the listed entries are imported. The rest stay unmanaged.
+- The import fails if the environment has no cluster or Keeper with a listed name.
+- The API never returns user passwords, so the first apply after the import sends the passwords in your configuration again.
+- To take over more entries later, run `terraform state rm` on the environment, then import it again with an ID that lists every cluster and Keeper Terraform should manage, including the ones it already did.
+
+After the import, make your configuration match what was imported and run `terraform plan` to review any differences.
+
+The `altinitycloud_env_aws` data source lists every cluster and Keeper in the environment, including the ones Terraform does not manage.
 
 Inside a cluster Terraform manages, the configuration is authoritative: users, profiles, quotas and server settings changed elsewhere, for example a user added in the ACM console, show up as drift in the next plan and are reverted on apply. Add them to the configuration to keep them.
 
@@ -485,7 +515,7 @@ users = {
 
 `grants` cannot be combined with `databases`, `access_management`, `named_collection_control` or `show_named_collections_secrets`.
 
-The user names `grafana`, `datadog`, `default`, `clickhouse_operator` and `swarm_access` are reserved for platform users and are rejected.
+The user names `grafana`, `datadog`, `default`, `clickhouse_operator`, `swarm_access` and `altinity_cloud_backup` are reserved for platform users and are rejected.
 
 ### Multiple clusters sharing a Keeper
 
@@ -622,8 +652,8 @@ resource "altinitycloud_env_aws" "this" {
       ]
       users = {
         app = {
-          profile = "default"
-          quota   = "default"
+          profile = "app"
+          quota   = "app"
           networks = {
             ips = ["10.0.0.0/8"]
           }
@@ -643,7 +673,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       profiles = {
-        default = {
+        app = {
           settings = [
             {
               key   = "max_execution_time"
@@ -653,7 +683,7 @@ resource "altinitycloud_env_aws" "this" {
         }
       }
       quotas = {
-        default = {
+        app = {
           intervals = [
             {
               duration = 3600
