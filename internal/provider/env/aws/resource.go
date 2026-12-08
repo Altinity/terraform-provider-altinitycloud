@@ -231,6 +231,11 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
+	// A state written before the attribute existed holds null, which the default would plan as a change.
+	if data.AllowClickHouseDataLoss.IsNull() {
+		data.AllowClickHouseDataLoss = types.BoolValue(false)
+	}
+
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "getting environment", map[string]interface{}{"name": envName})
 	apiResp, err := r.Client.GetAWSEnv(ctx, envName)

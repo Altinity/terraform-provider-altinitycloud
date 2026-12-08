@@ -1604,3 +1604,30 @@ func TestFailedUpdateRecordsAddedClickHouse(t *testing.T) {
 		}
 	})
 }
+
+func TestReadDefaultsAllowClickHouseDataLossInOlderStates(t *testing.T) {
+	ctx := context.Background()
+	cfg := awsSchema(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+	old := tfsdk.State{Schema: cfg.Schema, Raw: buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
+		"name": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+	})}
+	read := resource.ReadResponse{State: old}
+	newPrivateState(&read.Private)
+	r.Read(ctx, resource.ReadRequest{State: old, Private: read.Private}, &read)
+	if read.Diagnostics.HasError() {
+		t.Fatalf("read failed: %v", read.Diagnostics)
+	}
+
+	var allow types.Bool
+	read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), &allow)...)
+	if allow.IsNull() || allow.ValueBool() {
+		t.Errorf("expected false, so upgrading the provider plans no change, got %v", allow)
+	}
+}
