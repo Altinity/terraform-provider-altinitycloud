@@ -214,7 +214,7 @@ const GCP_PRIVATE_SERVICE_CONNECTIONS_DESCRIPTION = "Private service connections
 const GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection."
 const GCP_PRIVATE_SERVICE_CONNECTION_TARGET_DESCRIPTION = "GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`)."
 const GCP_PRIVATE_SERVICE_CONNECTION_ALIAS_DESCRIPTION = "Alias of the private service connection."
-const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "List of project IDs representing the network's private service consumers."
+const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format. `connectionLimit` is the maximum number of Private Service Connect endpoints the project can create against the environment and defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
 const GCP_LABELS_DESCRIPTION = "Labels to apply to GCP resources."
 
 // K8S descriptions.
@@ -374,7 +374,6 @@ const HOSTED_GCP_CUSTOM_DOMAINS_DESCRIPTION = CUSTOM_DOMAINS_DESCRIPTION + `
 		- ` + "`" + `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
 		- ` + "`" + `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
 `
-const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
 const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
 const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."
 
