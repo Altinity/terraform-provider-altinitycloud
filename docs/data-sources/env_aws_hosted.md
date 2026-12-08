@@ -30,7 +30,6 @@ Altinity-hosted AWS environment data source.
 
 ### Read-Only
 
-- `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
 - `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
 - `cidr` (String) VPC CIDR block assigned to the environment.
@@ -60,8 +59,6 @@ Altinity-hosted AWS environment data source.
 - `datadog` (Attributes) Datadog agent configuration. (see [below for nested schema](#nestedatt--datadog))
 - `endpoints` (Attributes List) AWS environment VPC endpoint configuration (see [below for nested schema](#nestedatt--endpoints))
 - `external_buckets` (Attributes Set) List of external S3 buckets to allow access to. The environment IAM roles are granted access to every bucket listed here. (see [below for nested schema](#nestedatt--external_buckets))
-- `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
-- `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.
 - `iceberg` (Attributes) Iceberg configuration for Apache Iceberg table format support. (see [below for nested schema](#nestedatt--iceberg))
 - `id` (String) ID of the environment (automatically generated based on the name)
 - `kms_key_arn` (String) ARN of the customer's KMS key for encrypting Altinity-provisioned data buckets and EBS volumes. **[IMMUTABLE]**
@@ -76,9 +73,8 @@ Altinity-hosted AWS environment data source.
 		- "us-east-1"
 		- "sa-east-1"
 - `resource_prefix` (String) Prefix applied to the names of the cloud resources created for this environment. **[IMMUTABLE]**
-- `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
 - `spec_revision` (Number) Spec revision
-- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required.
+- `zone_ids` (List of String) Explicit list of AWS availability zone ids. At least 2 required. ⚠️ Existing zones cannot be removed or replaced once added; only new zones may be appended.
 
 		Examples:
 		- ["usw2-az1", "usw2-az2"]

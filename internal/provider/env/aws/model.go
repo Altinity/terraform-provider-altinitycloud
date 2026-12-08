@@ -43,18 +43,18 @@ type AWSEnvModel struct {
 	ClickHouseClusters           map[string]AWSEnvClickHouseClusterModel `tfsdk:"clickhouse_clusters"`
 	ClickHouseKeepers            map[string]AWSEnvClickHouseKeeperModel  `tfsdk:"clickhouse_keepers"`
 
-	SpecRevision                 types.Int64 `tfsdk:"spec_revision"`
-	ForceDestroy                 types.Bool  `tfsdk:"force_destroy"`
-	ForceDestroyClusters         types.Bool  `tfsdk:"force_destroy_clusters"`
-	SkipDeprovisionOnDestroy     types.Bool  `tfsdk:"skip_deprovision_on_destroy"`
-	AllowDeleteWhileDisconnected types.Bool  `tfsdk:"allow_delete_while_disconnected"`
+	SpecRevision types.Int64 `tfsdk:"spec_revision"`
 }
 
-// Split models: `timeouts` and `allow_clickhouse_data_loss` only exist on the resource schema and the framework requires an exact struct/schema match.
+// Split models: `timeouts`, the delete flags and `allow_clickhouse_data_loss` only exist on the resource schema and the framework requires an exact struct/schema match.
 type AWSEnvResourceModel struct {
 	AWSEnvModel
-	AllowClickHouseDataLoss types.Bool     `tfsdk:"allow_clickhouse_data_loss"`
-	Timeouts                timeouts.Value `tfsdk:"timeouts"`
+	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
+	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
+	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
+	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
+	AllowClickHouseDataLoss      types.Bool     `tfsdk:"allow_clickhouse_data_loss"`
+	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
 type AWSEnvDataSourceModel struct {
