@@ -45,6 +45,7 @@ func (r *AWSEnvResource) ImportState(ctx context.Context, req resource.ImportSta
 
 	req.ID = envName
 	r.EnvResourceBase.ImportState(ctx, req, resp)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), false)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -61,21 +62,10 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	resp.Diagnostics.Append(diags...)
 	plannedKeepers, priorKeepers, removedKeepers, keepersKnown, diags := readClickHouse[AWSEnvClickHouseKeeperModel](ctx, req, "clickhouse_keepers")
 	resp.Diagnostics.Append(diags...)
-	var forceDestroyClusters types.Bool
-	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("force_destroy_clusters"), &forceDestroyClusters)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(forceDestroyClusters, removedClusters, removedKeepers)...)
-
-	resp.Diagnostics.Append(validateClickHouseUserPasswords(priorClusters, plannedClusters)...)
-
-	// An unknown map would read as every entry removed; Update repeats these checks once it is known.
-	if !clustersKnown || !keepersKnown {
-		return
-	}
-
+	var allowDataLoss types.Bool
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), &allowDataLoss)...)
+	var clusters types.Map
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("clickhouse_clusters"), &clusters)...)
 	var envName, priorEnvName types.String
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("name"), &envName)...)
 	if !req.State.Raw.IsNull() {
@@ -86,6 +76,21 @@ func (r *AWSEnvResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	}
 	// A new name replaces the env, and the new one starts with only what the config declares.
 	envExists := !req.State.Raw.IsNull() && envName.Equal(priorEnvName)
+
+	// Destroying the old env on a rename is force_destroy_clusters' call, not a loss to report here.
+	if envExists {
+		losses := append(common.ClickHouseRemovalDataLoss(removedClusters, removedKeepers),
+			clickHouseClusterDataLoss(priorClusters, plannedClusters, unknownExtraDisks(clusters))...)
+		resp.Diagnostics.Append(common.ValidateClickHouseDataLoss(allowDataLoss, losses)...)
+	}
+
+	resp.Diagnostics.Append(validateClickHouseUserPasswords(priorClusters, plannedClusters)...)
+
+	// An unknown map would read as every entry removed; Update repeats these checks once it is known.
+	if !clustersKnown || !keepersKnown {
+		return
+	}
+
 	if !envExists {
 		priorClusters, priorKeepers = nil, nil
 	}
@@ -310,10 +315,12 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	resp.Diagnostics.Append(diags...)
 	// Names unknown at plan time slip past the ModifyPlan checks, and the env can change between plan and apply.
 	resp.Diagnostics.Append(validateClickHouseUserPasswords(state.ClickHouseClusters, data.ClickHouseClusters)...)
-	resp.Diagnostics.Append(common.ValidateClickHouseRemovals(data.ForceDestroyClusters,
+	losses := append(common.ClickHouseRemovalDataLoss(
 		common.ClickHouseNamesToDelete(state.ClickHouseClusters, data.ClickHouseClusters),
 		common.ClickHouseNamesToDelete(state.ClickHouseKeepers, data.ClickHouseKeepers),
-	)...)
+	), clickHouseClusterDataLoss(state.ClickHouseClusters, data.ClickHouseClusters, nil)...)
+	// The plan already warned about the allowed ones.
+	resp.Diagnostics.Append(common.ValidateClickHouseDataLoss(data.AllowClickHouseDataLoss, losses).Errors()...)
 	resp.Diagnostics.Append(r.validateClickHouseAgainstEnv(ctx, envName, true, state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -409,6 +416,46 @@ func validateClickHouseUserPasswords(prior, planned map[string]AWSEnvClickHouseC
 	}
 
 	return diags
+}
+
+func clickHouseClusterDataLoss(prior, planned map[string]AWSEnvClickHouseClusterModel, unknownDisks map[string]bool) []common.ClickHouseDataLoss {
+	var losses []common.ClickHouseDataLoss
+	for _, name := range common.SortedKeys(planned) {
+		before, ok := prior[name]
+		if !ok {
+			continue
+		}
+		after := planned[name]
+		cluster := path.Root("clickhouse_clusters").AtMapKey(name)
+
+		if !after.Shards.IsNull() && !after.Shards.IsUnknown() && after.Shards.ValueInt64() < before.Shards.ValueInt64() {
+			losses = append(losses, common.ClickHouseDataLoss{Path: cluster.AtName("shards"),
+				Detail: fmt.Sprintf("Lowering shards of cluster %q from %d to %d deletes the data on the removed shards.", name, before.Shards.ValueInt64(), after.Shards.ValueInt64())})
+		}
+		if unknownDisks[name] {
+			continue
+		}
+		for _, disk := range common.ClickHouseNamesToDelete(before.ExtraDisks, after.ExtraDisks) {
+			losses = append(losses, common.ClickHouseDataLoss{Path: cluster.AtName("extra_disks"),
+				Detail: fmt.Sprintf("Removing extra disk %q from cluster %q deletes the data on it.", disk, name)})
+		}
+	}
+	return losses
+}
+
+// The lenient plan conversion reads an unknown extra_disks as no disks, which would look like removing all of them.
+func unknownExtraDisks(clusters types.Map) map[string]bool {
+	unknown := map[string]bool{}
+	for name, e := range clusters.Elements() {
+		obj, ok := e.(types.Object)
+		if !ok || obj.IsNull() || obj.IsUnknown() {
+			unknown[name] = true
+			continue
+		}
+		disks, ok := obj.Attributes()["extra_disks"]
+		unknown[name] = !ok || disks.IsUnknown()
+	}
+	return unknown
 }
 
 type envClickHouse struct {

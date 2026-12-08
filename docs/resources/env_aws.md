@@ -1024,6 +1024,7 @@ data "altinitycloud_env_aws_status" "this" {
 
 ### Optional
 
+- `allow_clickhouse_data_loss` (Boolean) Set to `true` to allow an update that deletes ClickHouse data: removing an entry from `clickhouse_clusters` or `clickhouse_keepers`, lowering a cluster's `shards`, or removing a key from its `extra_disks` (renaming a key removes the old disk). Without it, such a plan fails. While `true`, the plan still warns about each of these changes. It does not affect `terraform destroy`, see `force_destroy_clusters` (default `false`).
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
 - `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
@@ -1069,7 +1070,7 @@ data "altinitycloud_env_aws_status" "this" {
 
 		See the "AWS environment with external S3 buckets" example. (see [below for nested schema](#nestedatt--external_buckets))
 - `force_destroy` (Boolean) Locks the environment for accidental deletion when running `terraform destroy` command. Your environment will be deleted, only when setting this parameter to `true`. Once this parameter is set to `true`, there must be a successful `terraform apply` run (before running the `terraform destroy`) to update this value in the state. Without a successful `terraform apply` after this parameter is set, this flag will have no effect. (default `false`)
-- `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process. It is also required to remove an entry from `clickhouse_clusters` or `clickhouse_keepers`, which deletes that cluster and its data.
+- `force_destroy_clusters` (Boolean) By default, the destroy operation will not delete any provisioned clusters and the deletion will fail until the clusters get removed. Set to `true` to remove all provisioned clusters as part of the environment deletion process.
 - `iceberg` (Attributes) Iceberg configuration for Apache Iceberg table format support. (see [below for nested schema](#nestedatt--iceberg))
 - `kms_key_arn` (String) ARN of the customer's KMS key for encrypting Altinity-provisioned data buckets and EBS volumes. **[IMMUTABLE]**
 - `load_balancers` (Attributes) Load balancers configuration. (see [below for nested schema](#nestedatt--load_balancers))
@@ -1528,6 +1529,29 @@ Required:
 Optional:
 
 - `delete` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
+
+## Changes that delete ClickHouse data
+
+The plan fails on these updates unless `allow_clickhouse_data_loss = true`:
+
+- Removing an entry from `clickhouse_clusters` or `clickhouse_keepers` deletes that cluster or Keeper and its data.
+- Lowering a cluster's `shards` deletes the data on the removed shards.
+- Removing a key from a cluster's `extra_disks` deletes the data on that disk. Renaming a key removes the old disk.
+
+While the flag is `true`, the plan still shows a warning for each of these changes. To allow them for one apply only, set the flag from a variable and pass `-var allow_clickhouse_data_loss=true` to that apply:
+
+```hcl
+variable "allow_clickhouse_data_loss" {
+  type    = bool
+  default = false
+}
+
+resource "altinitycloud_env_aws" "this" {
+  # ... other configuration ...
+
+  allow_clickhouse_data_loss = var.allow_clickhouse_data_loss
+}
+```
 
 ## Deprovision / Destroy
 

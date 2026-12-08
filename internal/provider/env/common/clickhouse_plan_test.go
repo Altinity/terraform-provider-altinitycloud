@@ -2,6 +2,7 @@ package env
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
@@ -68,17 +69,25 @@ func unknownValue(t *testing.T, ctx context.Context, at attr.Type) attr.Value {
 	return v
 }
 
-func TestValidateClickHouseRemovals(t *testing.T) {
-	if diags := ValidateClickHouseRemovals(types.BoolValue(false), []string{"ch"}, []string{"keeper"}); len(diags.Errors()) != 2 {
-		t.Fatalf("expected one error per removed entry, got %v", diags)
+func TestValidateClickHouseDataLoss(t *testing.T) {
+	losses := ClickHouseRemovalDataLoss([]string{"ch"}, []string{"keeper"})
+
+	diags := ValidateClickHouseDataLoss(types.BoolValue(false), losses)
+	if len(diags.Errors()) != 2 {
+		t.Fatalf("expected one error per loss, got %v", diags)
 	}
-	if diags := ValidateClickHouseRemovals(types.BoolValue(true), []string{"ch"}, nil); diags.HasError() {
-		t.Fatalf("force_destroy_clusters should allow removal, got %v", diags)
+	if detail := diags.Errors()[0].Detail(); !strings.Contains(detail, `"ch"`) || !strings.Contains(detail, "allow_clickhouse_data_loss = true") {
+		t.Errorf("expected the error to name the cluster and the flag, got %q", detail)
 	}
-	if diags := ValidateClickHouseRemovals(types.BoolUnknown(), []string{"ch"}, nil); diags.HasError() {
+
+	diags = ValidateClickHouseDataLoss(types.BoolValue(true), losses)
+	if diags.HasError() || len(diags.Warnings()) != 2 {
+		t.Fatalf("an allowed loss should still warn, got %v", diags)
+	}
+	if diags := ValidateClickHouseDataLoss(types.BoolUnknown(), losses); len(diags) != 0 {
 		t.Fatalf("an unknown flag is left to the apply-time check, got %v", diags)
 	}
-	if diags := ValidateClickHouseRemovals(types.BoolValue(false), nil, nil); diags.HasError() {
-		t.Fatalf("nothing removed should pass, got %v", diags)
+	if diags := ValidateClickHouseDataLoss(types.BoolValue(false), nil); len(diags) != 0 {
+		t.Fatalf("no loss should pass, got %v", diags)
 	}
 }

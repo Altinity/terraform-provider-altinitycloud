@@ -1276,9 +1276,9 @@ func TestEmptyClickHouseMapRemovesTheLastEntry(t *testing.T) {
 	}
 	env := func(clusters func(tftypes.Type) tftypes.Value) tftypes.Value {
 		return buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
-			"name":                   func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
-			"force_destroy_clusters": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, true) },
-			"clickhouse_clusters":    clusters,
+			"name":                       func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+			"allow_clickhouse_data_loss": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, true) },
+			"clickhouse_clusters":        clusters,
 		})
 	}
 	var sent string
@@ -1376,6 +1376,11 @@ func TestImportTakesOnlyListedClickHouse(t *testing.T) {
 		_, read := importAndRead(t, "env")
 		if read.Diagnostics.HasError() {
 			t.Fatalf("read failed: %v", read.Diagnostics)
+		}
+		var allow types.Bool
+		read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), &allow)...)
+		if allow.IsNull() || allow.ValueBool() {
+			t.Errorf("expected allow_clickhouse_data_loss = false after import so the first plan shows no diff, got %v", allow)
 		}
 		if got := keys(t, read.State, "clickhouse_clusters"); got != nil {
 			t.Errorf("expected no clusters, got %v", got)

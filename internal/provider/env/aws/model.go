@@ -50,10 +50,11 @@ type AWSEnvModel struct {
 	AllowDeleteWhileDisconnected types.Bool  `tfsdk:"allow_delete_while_disconnected"`
 }
 
-// Split models: `timeouts` only exists on the resource schema and the framework requires an exact struct/schema match.
+// Split models: `timeouts` and `allow_clickhouse_data_loss` only exist on the resource schema and the framework requires an exact struct/schema match.
 type AWSEnvResourceModel struct {
 	AWSEnvModel
-	Timeouts timeouts.Value `tfsdk:"timeouts"`
+	AllowClickHouseDataLoss types.Bool     `tfsdk:"allow_clickhouse_data_loss"`
+	Timeouts                timeouts.Value `tfsdk:"timeouts"`
 }
 
 type AWSEnvDataSourceModel struct {

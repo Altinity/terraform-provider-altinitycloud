@@ -31,20 +31,35 @@ func ObjectsFromMap[M any](ctx context.Context, m types.Map) (map[string]M, diag
 	return models, diags
 }
 
-// Dropping an entry deletes the cluster and its data, so it takes the same opt-in as destroying the env with clusters.
-func ValidateClickHouseRemovals(forceDestroyClusters types.Bool, clusters, keepers []string) diag.Diagnostics {
+type ClickHouseDataLoss struct {
+	Path   path.Path
+	Detail string
+}
+
+func ClickHouseRemovalDataLoss(clusters, keepers []string) []ClickHouseDataLoss {
+	var losses []ClickHouseDataLoss
+	for _, name := range clusters {
+		losses = append(losses, ClickHouseDataLoss{path.Root("clickhouse_clusters"), fmt.Sprintf("Removing cluster %q deletes it and its data.", name)})
+	}
+	for _, name := range keepers {
+		losses = append(losses, ClickHouseDataLoss{path.Root("clickhouse_keepers"), fmt.Sprintf("Removing Keeper %q deletes it and its data.", name)})
+	}
+	return losses
+}
+
+// Allowed losses still warn: the flag tends to stay true long after the change it was set for.
+func ValidateClickHouseDataLoss(allow types.Bool, losses []ClickHouseDataLoss) diag.Diagnostics {
 	var diags diag.Diagnostics
-	if forceDestroyClusters.IsUnknown() || forceDestroyClusters.ValueBool() {
+	if allow.IsUnknown() {
 		return diags
 	}
 
-	for _, name := range clusters {
-		diags.AddAttributeError(path.Root("clickhouse_clusters"), "ClickHouse Cluster Deletion Locked",
-			fmt.Sprintf("Removing cluster %q deletes it and its data. Set force_destroy_clusters = true to allow it.", name))
-	}
-	for _, name := range keepers {
-		diags.AddAttributeError(path.Root("clickhouse_keepers"), "ClickHouse Keeper Deletion Locked",
-			fmt.Sprintf("Removing Keeper %q deletes it and its data. Set force_destroy_clusters = true to allow it.", name))
+	for _, l := range losses {
+		if allow.ValueBool() {
+			diags.AddAttributeWarning(l.Path, "ClickHouse Data Loss", l.Detail)
+			continue
+		}
+		diags.AddAttributeError(l.Path, "ClickHouse Data Loss Not Allowed", l.Detail+" Set allow_clickhouse_data_loss = true to allow it.")
 	}
 
 	return diags

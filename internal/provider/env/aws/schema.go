@@ -63,9 +63,10 @@ func (r *AWSEnvResource) Schema(ctx context.Context, req resource.SchemaRequest,
 
 			"spec_revision":                   common.SpecRevisionAttribute,
 			"force_destroy":                   common.GetForceDestroyAttribute(false, true, true),
-			"force_destroy_clusters":          common.GetForceDestroyClickHouseClustersAttribute(),
+			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, true, true),
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, true, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, true, true),
+			"allow_clickhouse_data_loss":      common.GetAllowClickHouseDataLossAttribute(),
 		},
 		Blocks: map[string]rschema.Block{
 			"timeouts": timeouts.Block(ctx, timeouts.Opts{
