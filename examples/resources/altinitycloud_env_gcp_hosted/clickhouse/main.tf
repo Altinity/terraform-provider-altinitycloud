@@ -1,0 +1,113 @@
+variable "trusted_client_cidrs" {
+  description = "CIDR blocks allowed to reach the public load balancer, e.g. office or VPN egress ranges."
+  type        = list(string)
+}
+
+resource "altinitycloud_env_certificate" "this" {
+  env_name = "acme-staging"
+}
+
+// SHA256 hex digest of the user's password, stored encrypted via the secret resource.
+// A password is required to create a user; it can be omitted later to keep the current one.
+variable "app_password_sha256_hex" {
+  type      = string
+  sensitive = true
+}
+
+resource "altinitycloud_env_secret" "app_password" {
+  pem   = altinitycloud_env_certificate.this.pem
+  value = var.app_password_sha256_hex
+}
+
+locals {
+  region = "us-west1"
+  zones  = ["us-west1-a", "us-west1-b"]
+}
+
+resource "altinitycloud_env_gcp_hosted" "this" {
+  name   = altinitycloud_env_certificate.this.env_name
+  region = local.region
+  zones  = local.zones
+
+  load_balancers = {
+    public = {
+      enabled          = true
+      source_ip_ranges = var.trusted_client_cidrs
+    }
+  }
+
+  node_groups = [
+    {
+      node_type         = "e2-standard-2"
+      capacity_per_zone = 10
+      zones             = local.zones
+      reservations      = ["SYSTEM", "ZOOKEEPER"]
+    },
+    {
+      node_type         = "n2d-standard-2"
+      capacity_per_zone = 10
+      zones             = local.zones
+      reservations      = ["CLICKHOUSE"]
+    }
+  ]
+
+  // Keyed by name: renaming a key deletes that cluster or Keeper and creates a new, empty one.
+  clickhouse_keepers = {
+    keeper = {
+      machine_type = "e2-standard-2"
+      zones        = local.zones
+      replicas     = 3
+      disk = {
+        size_in_gib = 30
+      }
+    }
+  }
+
+  clickhouse_clusters = {
+    analytics = {
+      machine_type = "n2d-standard-2"
+      zones        = local.zones
+      shards       = 1
+      replicas     = 2
+      keeper       = "keeper" // must name one of clickhouse_keepers
+      disk = {
+        size_in_gib = 100
+      }
+      // Extra volumes join the default storage policy; names must start with "disk".
+      extra_disks = {
+        diskcold = {
+          size_in_gib = 500
+        }
+      }
+      users = {
+        app = {
+          profile   = "app"
+          databases = ["analytics"]
+          password = {
+            type      = "SHA256_HEX"
+            enc_value = altinitycloud_env_secret.app_password.secret_value
+          }
+        }
+      }
+      profiles = {
+        app = {
+          settings = [
+            {
+              key   = "max_execution_time"
+              value = "30"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+
+// ⚠️ Environment provisioning is asynchronous.
+// Without this data source, Terraform cannot detect provisioning failures.
+// This data source waits until the environment is fully reconciled and reports errors.
+// Cluster endpoints (https://<cluster>.<env>.altinity.cloud:8443) come up shortly after it returns.
+data "altinitycloud_env_gcp_hosted_status" "this" {
+  name                           = altinitycloud_env_gcp_hosted.this.name
+  wait_for_applied_spec_revision = altinitycloud_env_gcp_hosted.this.spec_revision
+}

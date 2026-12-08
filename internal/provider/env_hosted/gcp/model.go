@@ -12,31 +12,34 @@ import (
 )
 
 type GCPEnvHostedModel struct {
-	Id                        types.String                    `tfsdk:"id"`
-	Name                      types.String                    `tfsdk:"name"`
-	Region                    types.String                    `tfsdk:"region"`
-	CIDR                      types.String                    `tfsdk:"cidr"`
-	Zones                     types.List                      `tfsdk:"zones"`
-	CustomDomains             types.List                      `tfsdk:"custom_domains"`
-	LoadBalancers             *LoadBalancersModel             `tfsdk:"load_balancers"`
-	NodeGroups                []common.NodeGroupsModel        `tfsdk:"node_groups"`
-	MaintenanceWindows        []common.MaintenanceWindowModel `tfsdk:"maintenance_windows"`
-	PrivateServiceConsumers   types.List                      `tfsdk:"private_service_consumers"`
-	PrivateServiceConnections []PrivateServiceConnectionModel `tfsdk:"private_service_connections"`
-	MetricsEndpoint           *common.MetricsEndpointModel    `tfsdk:"metrics_endpoint"`
-	Datadog                   *common.DatadogModel            `tfsdk:"datadog"`
-	MFA                       types.Bool                      `tfsdk:"mfa"`
+	Id                        types.String                                  `tfsdk:"id"`
+	Name                      types.String                                  `tfsdk:"name"`
+	Region                    types.String                                  `tfsdk:"region"`
+	CIDR                      types.String                                  `tfsdk:"cidr"`
+	Zones                     types.List                                    `tfsdk:"zones"`
+	CustomDomains             types.List                                    `tfsdk:"custom_domains"`
+	LoadBalancers             *LoadBalancersModel                           `tfsdk:"load_balancers"`
+	NodeGroups                []common.NodeGroupsModel                      `tfsdk:"node_groups"`
+	MaintenanceWindows        []common.MaintenanceWindowModel               `tfsdk:"maintenance_windows"`
+	PrivateServiceConsumers   types.List                                    `tfsdk:"private_service_consumers"`
+	PrivateServiceConnections []PrivateServiceConnectionModel               `tfsdk:"private_service_connections"`
+	MetricsEndpoint           *common.MetricsEndpointModel                  `tfsdk:"metrics_endpoint"`
+	Datadog                   *common.DatadogModel                          `tfsdk:"datadog"`
+	MFA                       types.Bool                                    `tfsdk:"mfa"`
+	ClickHouseClusters        map[string]GCPEnvHostedClickHouseClusterModel `tfsdk:"clickhouse_clusters"`
+	ClickHouseKeepers         map[string]GCPEnvHostedClickHouseKeeperModel  `tfsdk:"clickhouse_keepers"`
 
 	SpecRevision types.Int64 `tfsdk:"spec_revision"`
 }
 
-// Split models: `timeouts` and the delete flags only exist on the resource schema and the framework requires an exact struct/schema match.
+// Split models: `timeouts`, the delete flags and `allow_clickhouse_data_loss` only exist on the resource schema and the framework requires an exact struct/schema match.
 type GCPEnvHostedResourceModel struct {
 	GCPEnvHostedModel
 	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
 	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
 	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
 	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
+	AllowClickHouseDataLoss      types.Bool     `tfsdk:"allow_clickhouse_data_loss"`
 	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -58,8 +61,27 @@ type PrivateServiceConnectionModel struct {
 	Target types.String `tfsdk:"target"`
 }
 
-func (e GCPEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvHostedInput, sdk.UpdateGCPEnvHostedInput, diag.Diagnostics) {
+// prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.
+// Unconfirmed entries may not exist despite being in prior, so they are resent whole.
+func (e GCPEnvHostedModel) toSDK(ctx context.Context, prior *GCPEnvHostedModel, unconfirmed common.ClickHouseNames) (sdk.CreateGCPEnvHostedInput, sdk.UpdateGCPEnvHostedInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
+
+	clickHouseClusters, diags := clickHouseClustersToSDK(ctx, e.ClickHouseClusters)
+	allDiags.Append(diags...)
+	clickHouseKeepers, diags := clickHouseKeepersToSDK(ctx, e.ClickHouseKeepers)
+	allDiags.Append(diags...)
+	var priorClusters map[string]GCPEnvHostedClickHouseClusterModel
+	var priorKeepers map[string]GCPEnvHostedClickHouseKeeperModel
+	if prior != nil {
+		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
+	}
+	confirmedClusters := common.WithoutNames(priorClusters, unconfirmed.Clusters)
+	updateClusters, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(e.ClickHouseClusters, confirmedClusters))
+	allDiags.Append(diags...)
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(confirmedClusters, confirmedClusters))
+	allDiags.Append(diags...)
+	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, common.WithoutNames(priorKeepers, unconfirmed.Keepers))
+	allDiags.Append(diags...)
 
 	zones, diags := hosted.OptionalListToSDK(ctx, e.Zones)
 	allDiags.Append(diags...)
@@ -98,6 +120,8 @@ func (e GCPEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvHostedInp
 			MetricsEndpoint:           metricsEndpoint,
 			Datadog:                   datadog,
 			Mfa:                       e.MFA.ValueBoolPointer(),
+			ClickHouseClusters:        clickHouseClusters,
+			ClickHouseKeepers:         clickHouseKeepers,
 		},
 	}
 
@@ -116,6 +140,8 @@ func (e GCPEnvHostedModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvHostedInp
 			MetricsEndpoint:           metricsEndpoint,
 			Datadog:                   datadog,
 			Mfa:                       e.MFA.ValueBoolPointer(),
+			ClickHouseClustersPatch:   clickHouseClustersPatch(updateClusters, priorClusterInputs, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
+			ClickHouseKeepersPatch:    clickHouseKeepersPatch(clickHouseKeepers, priorKeeperInputs, common.ClickHouseNamesToDelete(priorKeepers, e.ClickHouseKeepers)),
 		},
 	}
 
@@ -168,6 +194,9 @@ func (model *GCPEnvHostedModel) applySpec(ctx context.Context, name string, spec
 	model.PrivateServiceConnections = privateServiceConnectionsToModel(spec.PrivateServiceConnections)
 	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, spec.MetricsEndpoint.Enabled, spec.MetricsEndpoint.SourceIPRanges)
 	model.Datadog = common.DatadogToModel(model.Datadog, spec.Datadog.Enabled, spec.Datadog.Domain, spec.Datadog.LogsEnabled, spec.Datadog.MetricsEnabled)
+	model.ClickHouseClusters, diags = clickHouseClustersToModel(model.ClickHouseClusters, spec.ClickHouseClusters)
+	allDiags.Append(diags...)
+	model.ClickHouseKeepers = clickHouseKeepersToModel(model.ClickHouseKeepers, spec.ClickHouseKeepers)
 
 	return allDiags
 }

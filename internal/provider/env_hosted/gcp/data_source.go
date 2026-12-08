@@ -61,6 +61,10 @@ func (d *GCPEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 	consumers, diags := common.ListToModel(apiResp.GCPEnvHosted.Spec.PrivateServiceConsumers)
 	resp.Diagnostics.Append(diags...)
 	data.PrivateServiceConsumers = consumers
+	// A data source reports the environment as it is, ownership filter skipped.
+	data.ClickHouseClusters, diags = clickHouseClustersToDataSourceModel(apiResp.GCPEnvHosted.Spec.ClickHouseClusters)
+	resp.Diagnostics.Append(diags...)
+	data.ClickHouseKeepers = clickHouseKeepersToDataSourceModel(apiResp.GCPEnvHosted.Spec.ClickHouseKeepers)
 	data.Id = data.Name
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
