@@ -555,3 +555,19 @@ func getEksLoggingAttribute(required, optional, computed bool) rschema.BoolAttri
 		Default:             booldefault.StaticBool(false),
 	}
 }
+
+func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	performance := common.GetClickHouseDiskPerformanceAttributes()
+	return common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"instance_type": common.GetClickHouseNodeTypeAttribute(common.CLICKHOUSE_CLUSTER_INSTANCE_TYPE_DESCRIPTION),
+		"disk":          common.GetClickHouseDiskAttribute(performance),
+		"extra_disks":   common.GetClickHouseExtraDisksAttribute(performance),
+	})
+}
+
+func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	return common.GetClickHouseKeepersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"instance_type": common.GetClickHouseNodeTypeAttribute(common.CLICKHOUSE_KEEPER_INSTANCE_TYPE_DESCRIPTION),
+		"disk":          common.GetClickHouseDiskAttribute(common.GetClickHouseDiskPerformanceAttributes()),
+	})
+}
