@@ -426,7 +426,7 @@ func storageClassesToSDK(storageClasses []StorageClassModel) []*client.K8SEnvSto
 	return sdkStorageClasses
 }
 
-// Empty API list (discovered from the cluster) maps to null so an omitted attribute stays consistent.
+// Empty API list maps to null so an omitted attribute stays consistent.
 func storageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageClasses) []StorageClassModel {
 	var modelStorageClasses []StorageClassModel
 	for _, sc := range storageClasses {

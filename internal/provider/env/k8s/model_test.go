@@ -2244,7 +2244,7 @@ func TestToSDKStorageClasses(t *testing.T) {
 
 func TestDataSourceStorageClassesToModel(t *testing.T) {
 	if got := dataSourceStorageClassesToModel(nil); got == nil || len(got) != 0 {
-		t.Errorf("discovered: expected empty non-nil list, got %#v", got)
+		t.Errorf("empty: expected empty non-nil list, got %#v", got)
 	}
 
 	got := dataSourceStorageClassesToModel([]*client.K8SEnvSpecFragment_StorageClasses{{Name: "gp3"}})
@@ -2259,7 +2259,7 @@ func TestToModelStorageClasses(t *testing.T) {
 		api      []*client.K8SEnvSpecFragment_StorageClasses
 		expected []string
 	}{
-		"discovered (empty) stays null": {
+		"empty stays null": {
 			config:   nil,
 			api:      []*client.K8SEnvSpecFragment_StorageClasses{},
 			expected: nil,

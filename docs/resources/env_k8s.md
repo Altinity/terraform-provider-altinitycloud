@@ -418,7 +418,7 @@ resource "altinitycloud_env_k8s" "this" {
 - `metrics_endpoint` (Attributes) Metrics endpoint configuration. (see [below for nested schema](#nestedatt--metrics_endpoint))
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
-- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. If omitted on create, classes are discovered from the Kubernetes cluster; setting them explicitly is recommended. Removing the attribute keeps the current list. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list. (see [below for nested schema](#nestedatt--storage_classes))
+- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. Required on create: at least one. Removing the attribute keeps the current list. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list. (see [below for nested schema](#nestedatt--storage_classes))
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
