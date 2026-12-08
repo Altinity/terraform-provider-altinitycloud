@@ -934,6 +934,114 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 	}
 }
 
+func TestUpdateResendsClickHousePasswordsOnlyWhenChanged(t *testing.T) {
+	type passwords = map[string]*AWSEnvClickHouseUserPasswordModel
+	password := func(passwordType, encValue string) *AWSEnvClickHouseUserPasswordModel {
+		return &AWSEnvClickHouseUserPasswordModel{Type: types.StringValue(passwordType), EncValue: types.StringValue(encValue)}
+	}
+	env := func(diskGiB int64, users passwords) AWSEnvModel {
+		c := minimalClusterModel()
+		c.Disk = &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(diskGiB)}
+		c.Users = map[string]AWSEnvClickHouseUserModel{}
+		for name, p := range users {
+			c.Users[name] = AWSEnvClickHouseUserModel{Databases: types.ListNull(types.StringType), Grants: types.ListNull(types.StringType), Password: p}
+		}
+		return AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"ch": c}}
+	}
+	sentPasswords := func(users []*sdk.AWSEnvClickHouseUserSpecInput) map[string]string {
+		sent := map[string]string{}
+		for _, u := range users {
+			sent[u.Name] = ""
+			if u.Password != nil && u.Password.EncValue != nil {
+				sent[u.Name] = *u.Password.EncValue
+			}
+		}
+		return sent
+	}
+	prior := env(100, passwords{"alice": password("SHA256_HEX", "a1"), "bob": password("SHA256_HEX", "b1")})
+
+	tests := []struct {
+		name        string
+		diskGiB     int64
+		users       passwords
+		unconfirmed common.ClickHouseNames
+		want        map[string]string // enc_value sent per user, "" for none; nil when the cluster is not resent
+	}{
+		{
+			name:    "unchanged users resend nothing",
+			diskGiB: 100,
+			users:   passwords{"alice": password("SHA256_HEX", "a1"), "bob": password("SHA256_HEX", "b1")},
+		},
+		{
+			name:    "a disk resize leaves the passwords alone",
+			diskGiB: 200,
+			users:   passwords{"alice": password("SHA256_HEX", "a1"), "bob": password("SHA256_HEX", "b1")},
+			want:    map[string]string{"alice": "", "bob": ""},
+		},
+		{
+			name:    "a changed enc_value is sent",
+			diskGiB: 100,
+			users:   passwords{"alice": password("SHA256_HEX", "a2"), "bob": password("SHA256_HEX", "b1")},
+			want:    map[string]string{"alice": "a2", "bob": ""},
+		},
+		{
+			name:    "a changed type is sent with its enc_value",
+			diskGiB: 100,
+			users:   passwords{"alice": password("DOUBLE_SHA1_HEX", "a1"), "bob": password("SHA256_HEX", "b1")},
+			want:    map[string]string{"alice": "a1", "bob": ""},
+		},
+		{
+			name:    "a new user gets its password",
+			diskGiB: 100,
+			users:   passwords{"alice": password("SHA256_HEX", "a1"), "bob": password("SHA256_HEX", "b1"), "carol": password("SHA256_HEX", "c1")},
+			want:    map[string]string{"alice": "", "bob": "", "carol": "c1"},
+		},
+		{
+			name:        "an unconfirmed cluster may lack its users, so every password is sent",
+			diskGiB:     100,
+			users:       passwords{"alice": password("SHA256_HEX", "a1"), "bob": password("SHA256_HEX", "b1")},
+			unconfirmed: common.ClickHouseNames{Clusters: []string{"ch"}},
+			want:        map[string]string{"alice": "a1", "bob": "b1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			planned := env(tt.diskGiB, tt.users)
+			create, update, diags := planned.toSDK(context.Background(), &prior, tt.unconfirmed)
+			if diags.HasError() {
+				t.Fatalf("unexpected diags: %v", diags)
+			}
+
+			patch := update.Spec.ClickHouseClustersPatch
+			if tt.want == nil {
+				if patch != nil {
+					t.Fatalf("expected no cluster patch, got %#v", patch)
+				}
+			} else {
+				if patch == nil || len(patch.Replace) != 1 {
+					t.Fatalf("expected the cluster resent, got %#v", patch)
+				}
+				if got := sentPasswords(patch.Replace[0].Users); !reflect.DeepEqual(got, tt.want) {
+					t.Errorf("sent passwords = %v, want %v", got, tt.want)
+				}
+			}
+
+			// The create input and the planned model, which becomes the new state, keep every enc_value.
+			wantAll := map[string]string{}
+			for name, p := range tt.users {
+				wantAll[name] = p.EncValue.ValueString()
+			}
+			if got := sentPasswords(create.Spec.ClickHouseClusters[0].Users); !reflect.DeepEqual(got, wantAll) {
+				t.Errorf("create sent passwords = %v, want %v", got, wantAll)
+			}
+			if !reflect.DeepEqual(planned, env(tt.diskGiB, tt.users)) {
+				t.Errorf("toSDK must not modify the planned model, got %#v", planned.ClickHouseClusters)
+			}
+		})
+	}
+}
+
 func TestUpdateWithoutClickHouseSendsNoPatch(t *testing.T) {
 	_, update, diags := AWSEnvModel{}.toSDK(context.Background(), &AWSEnvModel{}, common.ClickHouseNames{})
 	if diags.HasError() {

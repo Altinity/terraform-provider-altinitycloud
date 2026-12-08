@@ -230,7 +230,10 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel, unconfirmed 
 	if prior != nil {
 		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
 	}
-	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, common.WithoutNames(priorClusters, unconfirmed.Clusters))
+	confirmedClusters := common.WithoutNames(priorClusters, unconfirmed.Clusters)
+	updateClusters, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(e.ClickHouseClusters, confirmedClusters))
+	allDiags.Append(diags...)
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(confirmedClusters, confirmedClusters))
 	allDiags.Append(diags...)
 	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, common.WithoutNames(priorKeepers, unconfirmed.Keepers))
 	allDiags.Append(diags...)
@@ -357,7 +360,7 @@ func (e AWSEnvModel) toSDK(ctx context.Context, prior *AWSEnvModel, unconfirmed 
 			EksLogging:              e.EksLogging.ValueBoolPointer(),
 			Mfa:                     e.MFA.ValueBoolPointer(),
 			EksAccessEntries:        eksAccessEntries,
-			ClickHouseClustersPatch: clickHouseClustersPatch(clickHouseClusters, priorClusterInputs, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
+			ClickHouseClustersPatch: clickHouseClustersPatch(updateClusters, priorClusterInputs, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
 			ClickHouseKeepersPatch:  clickHouseKeepersPatch(clickHouseKeepers, priorKeeperInputs, common.ClickHouseNamesToDelete(priorKeepers, e.ClickHouseKeepers)),
 		},
 	}

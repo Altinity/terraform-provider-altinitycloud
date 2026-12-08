@@ -2,6 +2,7 @@ package env
 
 import (
 	"context"
+	"maps"
 	"slices"
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
@@ -321,6 +322,27 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickH
 	}
 
 	return input, allDiags
+}
+
+// The API applies every enc_value it is sent, so resending an unchanged one would undo a password changed outside Terraform.
+func withoutUnchangedPasswords(clusters, prior map[string]AWSEnvClickHouseClusterModel) map[string]AWSEnvClickHouseClusterModel {
+	stripped := maps.Clone(clusters)
+	for clusterName, c := range clusters {
+		priorUsers := prior[clusterName].Users
+		users := maps.Clone(c.Users)
+		for userName, u := range c.Users {
+			p, ok := priorUsers[userName]
+			if !ok || u.Password == nil || p.Password == nil ||
+				!u.Password.Type.Equal(p.Password.Type) || !u.Password.EncValue.Equal(p.Password.EncValue) {
+				continue
+			}
+			u.Password = &AWSEnvClickHouseUserPasswordModel{Type: u.Password.Type, EncValue: types.StringNull()}
+			users[userName] = u
+		}
+		c.Users = users
+		stripped[clusterName] = c
+	}
+	return stripped
 }
 
 // A nil patch leaves the API's entries untouched; one is sent only when Terraform owns a change.
