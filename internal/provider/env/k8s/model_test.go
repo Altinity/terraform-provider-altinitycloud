@@ -2200,7 +2200,6 @@ func TestToSDKStorageClasses(t *testing.T) {
 		model    []StorageClassModel
 		expected []string
 	}{
-		"omitted is not sent": {},
 		"set is sent on create and update": {
 			model:    []StorageClassModel{{Name: types.StringValue("gp3")}, {Name: types.StringValue("standard")}},
 			expected: []string{"gp3", "standard"},
@@ -2223,12 +2222,6 @@ func TestToSDKStorageClasses(t *testing.T) {
 				"create": create.Spec.StorageClasses,
 				"update": update.Spec.StorageClasses,
 			} {
-				if tc.expected == nil {
-					if got != nil {
-						t.Errorf("%s: expected nil, got %+v", op, got)
-					}
-					continue
-				}
 				if len(got) != len(tc.expected) {
 					t.Fatalf("%s: expected %v, got %+v", op, tc.expected, got)
 				}
@@ -2264,7 +2257,7 @@ func TestToModelStorageClasses(t *testing.T) {
 			api:      []*client.K8SEnvSpecFragment_StorageClasses{},
 			expected: nil,
 		},
-		"kept by API after removal from config": {
+		"imported before config is read": {
 			config:   nil,
 			api:      []*client.K8SEnvSpecFragment_StorageClasses{{Name: "gp3"}},
 			expected: []string{"gp3"},

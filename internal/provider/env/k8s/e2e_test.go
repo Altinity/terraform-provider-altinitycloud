@@ -150,6 +150,8 @@ resource "%s" "dummy" {
   name         = "%s"
   distribution = "CUSTOM"
 
+  storage_classes = [{ name = "standard" }]
+
   node_groups = [{
     node_type         = "small"
     zones             = ["us-east-1a"]

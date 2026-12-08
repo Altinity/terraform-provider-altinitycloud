@@ -374,6 +374,7 @@ resource "altinitycloud_env_k8s" "this" {
 		Examples:
 		- "acme-staging" (where "acme" is your account name)
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
+- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. At least one required. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list. (see [below for nested schema](#nestedatt--storage_classes))
 
 ### Optional
 
@@ -418,7 +419,6 @@ resource "altinitycloud_env_k8s" "this" {
 - `metrics_endpoint` (Attributes) Metrics endpoint configuration. (see [below for nested schema](#nestedatt--metrics_endpoint))
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `skip_deprovision_on_destroy` (Boolean) Set to `true` will delete without waiting for environment deprovisioning. Use this with precaution, it may end up with dangling resources in your cloud provider (default `false`).
-- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. Required on create: at least one. Removing the attribute keeps the current list. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list. (see [below for nested schema](#nestedatt--storage_classes))
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
@@ -475,6 +475,14 @@ Required:
 		- "EXISTS"
 - `value` (String) Taint value, e.g. 'clickhouse'
 
+
+
+<a id="nestedatt--storage_classes"></a>
+### Nested Schema for `storage_classes`
+
+Required:
+
+- `name` (String) Storage class name
 
 
 <a id="nestedatt--custom_node_types"></a>
@@ -626,14 +634,6 @@ Optional:
 
 - `enabled` (Boolean) Set to `true` if metrics endpoint is enabled, `false` otherwise (default `false`).
 - `source_ip_ranges` (List of String) IP addresses/blocks to allow traffic from when metrics endpoint is enabled.
-
-
-<a id="nestedatt--storage_classes"></a>
-### Nested Schema for `storage_classes`
-
-Required:
-
-- `name` (String) Storage class name
 
 
 <a id="nestedblock--timeouts"></a>

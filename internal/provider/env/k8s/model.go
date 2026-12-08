@@ -426,7 +426,6 @@ func storageClassesToSDK(storageClasses []StorageClassModel) []*client.K8SEnvSto
 	return sdkStorageClasses
 }
 
-// Empty API list maps to null so an omitted attribute stays consistent.
 func storageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageClasses) []StorageClassModel {
 	var modelStorageClasses []StorageClassModel
 	for _, sc := range storageClasses {
@@ -438,7 +437,7 @@ func storageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageCl
 	return modelStorageClasses
 }
 
-// Data sources have no omitted attribute to stay consistent with, so the API's empty list is exposed as-is.
+// Data sources expose the API's empty list as-is; the resource keeps it null.
 func dataSourceStorageClassesToModel(storageClasses []*client.K8SEnvSpecFragment_StorageClasses) []StorageClassModel {
 	if model := storageClassesToModel(storageClasses); len(model) > 0 {
 		return model

@@ -24,6 +24,8 @@ resource "altinitycloud_env_k8s" "this" {
   name         = "acme-staging"
   distribution = "EKS"
 
+  storage_classes = [{ name = "gp3" }]
+
   node_groups = [
     {
       node_type         = "t4g.large"
