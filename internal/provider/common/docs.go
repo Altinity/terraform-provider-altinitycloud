@@ -379,7 +379,7 @@ const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the priv
 const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."
 
 const CLICKHOUSE_CLUSTERS_DESCRIPTION = "ClickHouse clusters managed by this resource, keyed by cluster name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old cluster is deleted along with its data and a new, empty one is created. Clusters created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import)."
-const CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse cluster in the environment, keyed by cluster name, including ones created outside Terraform."
+const CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse cluster the API exposes in the environment, keyed by cluster name, including ones created outside Terraform. Clusters launched from ACM and swarm clusters are not listed."
 const CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION = "Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs."
 const CLICKHOUSE_CLUSTER_INSTANCE_TYPE_DESCRIPTION = "Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation."
 const CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION = "Zones the cluster is spread across. The first three environment zones by default. **[IMMUTABLE]**"
@@ -390,7 +390,7 @@ const CLICKHOUSE_CLUSTER_KEEPER_DESCRIPTION = "Name of the Keeper this cluster c
 const CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION = "Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings."
 
 const CLICKHOUSE_KEEPERS_DESCRIPTION = "ClickHouse Keepers managed by this resource, keyed by Keeper name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old Keeper is deleted along with its data and a new, empty one is created. Keepers created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import)."
-const CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse Keeper in the environment, keyed by Keeper name, including ones created outside Terraform."
+const CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse Keeper the API exposes in the environment, keyed by Keeper name, including ones created outside Terraform. Keepers used by clusters launched from ACM are not listed."
 const CLICKHOUSE_KEEPER_INSTANCE_TYPE_DESCRIPTION = "Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation."
 const CLICKHOUSE_KEEPER_ZONES_DESCRIPTION = "Zones the Keeper is spread across. The first three environment zones by default. **[IMMUTABLE]**"
 const CLICKHOUSE_KEEPER_REPLICAS_DESCRIPTION = "Number of Keeper nodes. Either 1 (single node) or 3 (highly-available ensemble). An ensemble cannot be shrunk back to a single node."

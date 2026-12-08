@@ -209,7 +209,39 @@ Things to note:
 - The password is the SHA256 hex digest of the real password (`echo -n 'secret' | sha256sum`), encrypted through `altinitycloud_env_secret`. The plain password never appears in the configuration.
 - When `networks.ips` is omitted or empty, the user can only connect from localhost (`127.0.0.1` and `::1`). List CIDRs to open it up.
 - Provisioning is asynchronous. `altinitycloud_env_aws_status` with `wait_for_applied_spec_revision` waits for the environment to be reconciled and surfaces provisioning errors. Without it, Terraform cannot detect failures.
-- The cluster endpoint, `https://<cluster>.<env>.altinity.cloud:8443`, comes up shortly after the data source returns.
+- The cluster endpoint comes up shortly after the data source returns. See [Connect](#connect).
+
+## Connect
+
+With the public load balancer enabled, each cluster is reachable at `<cluster>.<env>.altinity.cloud`:
+
+| Port | Protocol |
+|------|----------|
+| `8443` | HTTPS |
+| `9440` | Native protocol over TLS |
+
+```shell
+clickhouse-client --host hello.acme-staging.altinity.cloud --port 9440 --secure --user admin --password '<password>'
+
+curl --user 'admin:<password>' 'https://hello.acme-staging.altinity.cloud:8443/?query=SELECT+version()'
+```
+
+The user's `networks.ips` must include the address you connect from.
+
+To get the endpoint of every cluster in an environment, including ones Terraform does not manage, read them from the data source:
+
+```terraform
+data "altinitycloud_env_aws" "current" {
+  name = "acme-staging"
+}
+
+output "clickhouse_endpoints" {
+  value = {
+    for name, cluster in data.altinitycloud_env_aws.current.clickhouse_clusters :
+    name => "https://${name}.${data.altinitycloud_env_aws.current.name}.altinity.cloud:8443"
+  }
+}
+```
 
 ## Day-2 operations
 
@@ -350,9 +382,9 @@ The flag does not affect `terraform destroy`. See [Destroy](#destroy).
 
 Terraform only manages the clusters and Keepers declared in the configuration:
 
-- Clusters and Keepers created elsewhere, for example in the ACM console, are left alone.
+- Clusters and Keepers created elsewhere are left alone.
 - Declaring a name that already exists in the environment is rejected rather than overwritten.
-- To bring existing clusters and Keepers under Terraform, for example ones created in the console or ones whose state was lost, list them in the import ID:
+- To bring existing clusters and Keepers under Terraform, for example ones created through the API or ones whose state was lost, list them in the import ID:
 
 ```shell
 terraform import altinitycloud_env_aws.this "<env>:clusters=<name>,<name>;keepers=<name>"
@@ -368,9 +400,11 @@ The same ID works in an `import` block.
 
 After the import, make your configuration match what was imported and run `terraform plan` to review any differences.
 
-The `altinitycloud_env_aws` data source lists every cluster and Keeper in the environment, including the ones Terraform does not manage.
+The `altinitycloud_env_aws` data source lists every cluster and Keeper the API exposes, including the ones Terraform does not manage.
 
-Inside a cluster Terraform manages, the configuration is authoritative: users, profiles, quotas and server settings changed elsewhere, for example a user added in the ACM console, show up as drift in the next plan and are reverted on apply. Add them to the configuration to keep them.
+~> **Note:** The API does not expose clusters launched from ACM, the Keepers they use, or swarm clusters. Terraform cannot list, import or change them, and declaring one of their names fails at apply time instead of at plan time.
+
+Inside a cluster Terraform manages, the configuration is authoritative: users, profiles, quotas and server settings changed elsewhere, for example a user added through the API, show up as drift in the next plan and are reverted on apply. Add them to the configuration to keep them.
 
 ## Advanced configuration
 
