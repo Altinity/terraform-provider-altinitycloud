@@ -56,7 +56,6 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 		Computed:            computed,
 		MarkdownDescription: description,
 		Validators: []validator.Map{
-			mapvalidator.SizeAtLeast(1),
 			mapvalidator.KeysAre(clickHouseNameValidator),
 		},
 		NestedObject: rschema.NestedAttributeObject{
@@ -142,7 +141,6 @@ func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.Ma
 		Computed:            computed,
 		MarkdownDescription: description,
 		Validators: []validator.Map{
-			mapvalidator.SizeAtLeast(1),
 			mapvalidator.KeysAre(clickHouseNameValidator),
 		},
 		NestedObject: rschema.NestedAttributeObject{

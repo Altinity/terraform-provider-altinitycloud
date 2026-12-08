@@ -23,15 +23,12 @@ func ClickHouseOwnedToModel[M, S any](prior map[string]M, specs []*S, name func(
 		return nil
 	}
 
-	var models map[string]M
+	models := make(map[string]M, len(prior))
 	for _, s := range specs {
 		if s == nil {
 			continue
 		}
 		if p, ok := prior[name(s)]; ok {
-			if models == nil {
-				models = make(map[string]M, len(prior))
-			}
 			models[name(s)] = toModel(p, s)
 		}
 	}

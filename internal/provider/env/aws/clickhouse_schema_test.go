@@ -4,10 +4,13 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -23,6 +26,27 @@ func clickHouseEntryAttributes(t *testing.T, name string) map[string]rschema.Att
 		t.Fatalf("expected %s to be a map nested attribute, got %T", name, resp.Schema.Attributes[name])
 	}
 	return entries.NestedObject.Attributes
+}
+
+// Maps built with a filtering for expression can end up empty.
+func TestClickHouseMapsAcceptEmpty(t *testing.T) {
+	ctx := context.Background()
+	resp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, resp)
+	for _, name := range []string{"clickhouse_clusters", "clickhouse_keepers"} {
+		entries, ok := resp.Schema.Attributes[name].(rschema.MapNestedAttribute)
+		if !ok {
+			t.Fatalf("expected %s to be a map nested attribute, got %T", name, resp.Schema.Attributes[name])
+		}
+		empty := types.MapValueMust(entries.NestedObject.Type(), map[string]attr.Value{})
+		for _, v := range entries.Validators {
+			validated := &validator.MapResponse{}
+			v.ValidateMap(ctx, validator.MapRequest{Path: path.Root(name), ConfigValue: empty}, validated)
+			if validated.Diagnostics.HasError() {
+				t.Errorf("%s: expected {} to be accepted, got %v", name, validated.Diagnostics)
+			}
+		}
+	}
 }
 
 // A cluster added to an existing env has state for the resource but not for the entry: computed values must stay unknown.

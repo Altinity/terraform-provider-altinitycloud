@@ -1250,6 +1250,87 @@ func TestValidateClickHouseKeeperReferences(t *testing.T) {
 }
 
 // The framework's private state type is internal, so tests allocate it the way the server would.
+func TestEmptyClickHouseMapRemovesTheLastEntry(t *testing.T) {
+	ctx := context.Background()
+	cfg := awsSchema(t)
+	clusters := func(names ...string) func(tftypes.Type) tftypes.Value {
+		return func(at tftypes.Type) tftypes.Value {
+			mapType, ok := at.(tftypes.Map)
+			if !ok {
+				t.Fatalf("expected a map type, got %T", at)
+			}
+			objType, ok := mapType.ElementType.(tftypes.Object)
+			if !ok {
+				t.Fatalf("expected an object element type, got %T", mapType.ElementType)
+			}
+			elems := map[string]tftypes.Value{}
+			for _, n := range names {
+				vals := map[string]tftypes.Value{}
+				for name, attrType := range objType.AttributeTypes {
+					vals[name] = tftypes.NewValue(attrType, nil)
+				}
+				elems[n] = tftypes.NewValue(objType, vals)
+			}
+			return tftypes.NewValue(mapType, elems)
+		}
+	}
+	env := func(clusters func(tftypes.Type) tftypes.Value) tftypes.Value {
+		return buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
+			"name":                   func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+			"force_destroy_clusters": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, true) },
+			"clickhouse_clusters":    clusters,
+		})
+	}
+	var sent string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		if strings.Contains(string(body), "mutation") {
+			sent = string(body)
+			fmt.Fprint(w, `{"data":{"updateAWSEnv":{"specRevision":2,"spec":{"clickHouseClusters":[{"name":"console"}]}}}}`)
+			return
+		}
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"console"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+	assertEmpty := func(t *testing.T, s tfsdk.State) {
+		t.Helper()
+		var m types.Map
+		if diags := s.GetAttribute(ctx, path.Root("clickhouse_clusters"), &m); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		if m.IsNull() || m.IsUnknown() || len(m.Elements()) != 0 {
+			t.Errorf("a configured {} must stay {} in state, got %v", m)
+		}
+	}
+
+	prior, plan := env(clusters("ch")), env(clusters())
+	updated := resource.UpdateResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: prior}}
+	newPrivateState(&updated.Private)
+	r.Update(ctx, resource.UpdateRequest{
+		Config:  tfsdk.Config{Schema: cfg.Schema, Raw: plan},
+		Plan:    tfsdk.Plan{Schema: cfg.Schema, Raw: plan},
+		State:   tfsdk.State{Schema: cfg.Schema, Raw: prior},
+		Private: updated.Private,
+	}, &updated)
+	if updated.Diagnostics.HasError() {
+		t.Fatalf("update failed: %v", updated.Diagnostics)
+	}
+	if !strings.Contains(sent, `"delete":["ch"]`) {
+		t.Errorf("expected the last cluster deleted, sent %s", sent)
+	}
+	assertEmpty(t, updated.State)
+
+	read := resource.ReadResponse{State: updated.State}
+	newPrivateState(&read.Private)
+	r.Read(ctx, resource.ReadRequest{State: updated.State, Private: read.Private}, &read)
+	if read.Diagnostics.HasError() {
+		t.Fatalf("read failed: %v", read.Diagnostics)
+	}
+	assertEmpty(t, read.State)
+}
+
 func newPrivateState[T any](field *T) {
 	v := reflect.ValueOf(field).Elem()
 	v.Set(reflect.New(v.Type().Elem()))

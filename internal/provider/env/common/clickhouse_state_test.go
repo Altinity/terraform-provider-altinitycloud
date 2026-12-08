@@ -72,6 +72,18 @@ func TestClickHouseOwnedToModel(t *testing.T) {
 		}
 	})
 
+	t.Run("an empty prior map stays empty rather than null", func(t *testing.T) {
+		for name, prior := range map[string]map[string]testEntryModel{
+			"configured as {}":                {},
+			"every managed entry was deleted": {"gone": {}},
+		} {
+			got := ClickHouseOwnedToModel(prior, []*testEntry{{Name: "made-in-the-console"}}, testEntryName, testEntryToModel)
+			if got == nil || len(got) != 0 {
+				t.Errorf("%s: expected an empty, non-nil map, got %#v", name, got)
+			}
+		}
+	})
+
 	t.Run("the mapper is handed the entry's own prior model", func(t *testing.T) {
 		prior := map[string]testEntryModel{"mine": {From: "state"}}
 		got := ClickHouseOwnedToModel(prior, []*testEntry{nil, {Name: "mine"}}, testEntryName,
