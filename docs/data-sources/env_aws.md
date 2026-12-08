@@ -35,8 +35,8 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 		Examples:
 		- "10.136.0.0/21"
 		- "172.20.0.0/21"
-- `clickhouse_clusters` (Attributes Map) Every ClickHouse cluster in the environment, keyed by cluster name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_clusters))
-- `clickhouse_keepers` (Attributes Map) Every ClickHouse Keeper in the environment, keyed by Keeper name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_keepers))
+- `clickhouse_clusters` (Attributes Map) Every ClickHouse cluster the API exposes in the environment, keyed by cluster name, including ones created outside Terraform. Clusters launched from ACM and swarm clusters are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters))
+- `clickhouse_keepers` (Attributes Map) Every ClickHouse Keeper the API exposes in the environment, keyed by Keeper name, including ones created outside Terraform. Keepers used by clusters launched from ACM are not listed. (see [below for nested schema](#nestedatt--clickhouse_keepers))
 - `cloud_connect` (Boolean) `true` indicates that cloud resources are to be managed via altinity/cloud-connect and `false` means direct management (default `true`). **[IMMUTABLE]**
 - `custom_domain` (String, Deprecated) Deprecated. Use `custom_domains` instead.
 - `custom_domains` (List of String) Custom domains.

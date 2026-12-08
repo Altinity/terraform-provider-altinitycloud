@@ -49,7 +49,8 @@ provider "altinitycloud" {
 
 For comprehensive examples covering all supported cloud platforms and use cases, see the [examples directory](examples/):
 
-- **Resources**: AWS, Azure, GCP, Hetzner Cloud, and Kubernetes environments with various configurations
+- **Resources**: AWS, Azure, GCP, Hetzner Cloud, Kubernetes and Altinity-hosted environments with various configurations
+- **ClickHouse clusters**: clusters and Keepers declared inside the environment, see the [ClickHouse clusters guide](https://registry.terraform.io/providers/altinity/altinitycloud/latest/docs/guides/clickhouse-clusters) (`altinitycloud_env_aws` only for now)
 - **Data Sources**: Environment status monitoring and validation examples
 - **Advanced Configurations**: VPC peering, custom networking, secrets management, and more
 
@@ -87,9 +88,11 @@ resource "altinitycloud_env_aws" "example" {
 | Resource | Description |
 |----------|-------------|
 | `altinitycloud_env_certificate` | Generate environment certificates for cloud connection |
-| `altinitycloud_env_aws` | Manage AWS-based ClickHouse environments |
+| `altinitycloud_env_aws` | Manage AWS-based ClickHouse environments and their ClickHouse clusters |
+| `altinitycloud_env_aws_hosted` | Manage Altinity-hosted AWS ClickHouse environments |
 | `altinitycloud_env_azure` | Manage Azure-based ClickHouse environments |
 | `altinitycloud_env_gcp` | Manage GCP-based ClickHouse environments |
+| `altinitycloud_env_gcp_hosted` | Manage Altinity-hosted GCP ClickHouse environments |
 | `altinitycloud_env_hcloud` | Manage Hetzner Cloud-based ClickHouse environments |
 | `altinitycloud_env_k8s` | Manage Kubernetes-based ClickHouse environments |
 | `altinitycloud_env_secret` | Manage environment secrets and configuration |
@@ -98,9 +101,12 @@ resource "altinitycloud_env_aws" "example" {
 
 | Data Source | Description |
 |-------------|-------------|
+| `altinitycloud_env_aws`, `_aws_hosted`, `_azure`, `_gcp`, `_gcp_hosted`, `_hcloud`, `_k8s` | Read an existing environment |
 | `altinitycloud_env_aws_status` | Monitor AWS environment provisioning status |
+| `altinitycloud_env_aws_hosted_status` | Monitor Altinity-hosted AWS environment provisioning status |
 | `altinitycloud_env_azure_status` | Monitor Azure environment provisioning status |
 | `altinitycloud_env_gcp_status` | Monitor GCP environment provisioning status |
+| `altinitycloud_env_gcp_hosted_status` | Monitor Altinity-hosted GCP environment provisioning status |
 | `altinitycloud_env_hcloud_status` | Monitor Hetzner Cloud environment provisioning status |
 | `altinitycloud_env_k8s_status` | Monitor Kubernetes environment provisioning status |
 

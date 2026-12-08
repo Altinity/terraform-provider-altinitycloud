@@ -1508,7 +1508,7 @@ terraform import altinitycloud_env_aws.this "replace-with-environment-name:clust
 
 The same IDs work in an `import` block.
 
-An environment name on its own imports no ClickHouse clusters or Keepers. Terraform then leaves them alone, and declaring one of their names is rejected. To have Terraform manage existing clusters and Keepers, for example ones created in the console or ones whose state was lost, list them in the ID: `<env>:clusters=<name>,<name>;keepers=<name>`.
+An environment name on its own imports no ClickHouse clusters or Keepers. Terraform then leaves them alone, and declaring one of their names is rejected. To have Terraform manage existing clusters and Keepers, for example ones created through the API or ones whose state was lost, list them in the ID: `<env>:clusters=<name>,<name>;keepers=<name>`.
 
 - Only the listed entries are imported. The rest stay unmanaged.
 - The import fails if the environment has no cluster or Keeper with a listed name.
