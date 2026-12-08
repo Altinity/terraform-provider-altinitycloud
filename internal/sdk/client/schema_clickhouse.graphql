@@ -1,0 +1,21 @@
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+  name
+  keyedBy
+  ipv4PrefixBits
+  ipv6PrefixBits
+  intervals {
+    duration
+    queries
+    querySelects
+    queryInserts
+    errors
+    resultRows
+    resultBytes
+    readRows
+    readBytes
+    writtenBytes
+    executionTime
+    failedSequentialAuthentications
+    queriesPerNormalizedHash
+  }
+}

@@ -79,6 +79,35 @@ func ListStringToSDK(input []basetypes.StringValue) []string {
 	return list
 }
 
+// The framework's ValueXPointer turns unknown into a pointer to "", 0 or false; these send nil so the API applies its default.
+func KnownStringPointer(value types.String) *string {
+	if value.IsUnknown() {
+		return nil
+	}
+	return value.ValueStringPointer()
+}
+
+func KnownInt64Pointer(value types.Int64) *int64 {
+	if value.IsUnknown() {
+		return nil
+	}
+	return value.ValueInt64Pointer()
+}
+
+func KnownBoolPointer(value types.Bool) *bool {
+	if value.IsUnknown() {
+		return nil
+	}
+	return value.ValueBoolPointer()
+}
+
+func knownFloat64Pointer(value types.Float64) *float64 {
+	if value.IsUnknown() {
+		return nil
+	}
+	return value.ValueFloat64Pointer()
+}
+
 func ListStringToModel(input []string) []types.String {
 	var list []types.String
 	for _, str := range input {

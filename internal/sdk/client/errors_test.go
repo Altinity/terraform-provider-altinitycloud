@@ -268,3 +268,22 @@ func TestParseErrorSkipsNilGraphQLError(t *testing.T) {
 		t.Errorf("unexpected message: %s", parsed.GraphqlErrors[0].Message)
 	}
 }
+
+func TestMayHaveApplied(t *testing.T) {
+	cases := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"no error", nil, false},
+		{"no answer", errors.New("read tcp: connection reset by peer"), true},
+		{"server error", networkFailure(502, "bad gateway"), true},
+		{"client error", networkFailure(400, "bad request"), false},
+		{"graphql error", graphQLResponse(codedErr("conflict", "CONFLICT")), false},
+	}
+	for _, tc := range cases {
+		if got := MayHaveApplied(tc.err); got != tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

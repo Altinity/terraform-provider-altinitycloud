@@ -46,8 +46,33 @@ AWS environments require the [terraform-altinitycloud-connect-aws](https://githu
 
 ### AWS environment with EKS access entries:
 {{tffile "examples/resources/altinitycloud_env_aws/eks-access-entries/main.tf"}}
+### AWS environment with ClickHouse clusters and keepers:
+{{tffile "examples/resources/altinitycloud_env_aws/clickhouse/main.tf"}}
 
 {{ .SchemaMarkdown | trimspace }}
+
+## Changes that delete ClickHouse data
+
+The plan fails on these updates unless `allow_clickhouse_data_loss = true`:
+
+- Removing an entry from `clickhouse_clusters` or `clickhouse_keepers` deletes that cluster or Keeper and its data.
+- Lowering a cluster's `shards` deletes the data on the removed shards.
+- Removing a key from a cluster's `extra_disks` deletes the data on that disk. Renaming a key removes the old disk.
+
+While the flag is `true`, the plan still shows a warning for each of these changes. To allow them for one apply only, set the flag from a variable and pass `-var allow_clickhouse_data_loss=true` to that apply:
+
+```hcl
+variable "allow_clickhouse_data_loss" {
+  type    = bool
+  default = false
+}
+
+resource "altinitycloud_env_aws" "this" {
+  # ... other configuration ...
+
+  allow_clickhouse_data_loss = var.allow_clickhouse_data_loss
+}
+```
 
 ## Deprovision / Destroy
 
@@ -82,4 +107,13 @@ resource "altinitycloud_env_aws" "this" {
 Import is supported using the following syntax:
 
 {{codefile "shell" .ImportFile}}
+
+The same IDs work in an `import` block.
+
+An environment name on its own imports no ClickHouse clusters or Keepers. Terraform then leaves them alone, and declaring one of their names is rejected. To have Terraform manage existing clusters and Keepers, for example ones created in the console or ones whose state was lost, list them in the ID: `<env>:clusters=<name>,<name>;keepers=<name>`.
+
+- Only the listed entries are imported. The rest stay unmanaged.
+- The import fails if the environment has no cluster or Keeper with a listed name.
+- The API never returns user passwords, so the first apply after the import sends the passwords in your configuration again.
+- To take over more entries later, run `terraform state rm` on the environment, then import it again with an ID that lists every cluster and Keeper Terraform should manage, including the ones it already did.
 {{- end }}

@@ -164,4 +164,69 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
     metricsEnabled
   }
   mfa
+  clickHouseClusters {
+    name
+    image
+    instanceType
+    zones
+    shards
+    replicas
+    stopped
+    keeper
+    disk {
+      sizeInGiB
+      iops
+      throughputInMiBps
+    }
+    extraDisks {
+      name
+      sizeInGiB
+      iops
+      throughputInMiBps
+    }
+    users {
+      name
+      profile
+      quota
+      networks {
+        ips
+      }
+      accessManagement
+      namedCollectionControl
+      showNamedCollectionsSecrets
+      databases {
+        name
+      }
+      grants
+      password {
+        type
+      }
+    }
+    profiles {
+      name
+      settings {
+        key
+        value
+      }
+    }
+    quotas {
+      ...ClickHouseQuotaSpecFragment
+    }
+    serverSettings {
+      key
+      value
+    }
+  }
+  clickHouseKeepers {
+    name
+    instanceType
+    zones
+    replicas
+    stopped
+    disk {
+      sizeInGiB
+      iops
+      throughputInMiBps
+    }
+  }
 }

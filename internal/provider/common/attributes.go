@@ -221,6 +221,15 @@ func GetForceDestroyAttribute(required, optional, computed bool) rschema.BoolAtt
 	}
 }
 
+func GetAllowClickHouseDataLossAttribute() rschema.BoolAttribute {
+	return rschema.BoolAttribute{
+		Optional:            true,
+		Computed:            true,
+		MarkdownDescription: ALLOW_CLICKHOUSE_DATA_LOSS_DESCRIPTION,
+		Default:             booldefault.StaticBool(false),
+	}
+}
+
 func GetForceDestroyClustersAttribute(required, optional, computed bool) rschema.BoolAttribute {
 	return rschema.BoolAttribute{
 		Required:            required,

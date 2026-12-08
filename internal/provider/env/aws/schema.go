@@ -58,12 +58,15 @@ func (r *AWSEnvResource) Schema(ctx context.Context, req resource.SchemaRequest,
 			"eks_logging":                     getEksLoggingAttribute(false, true, true),
 			"mfa":                             common.GetMFAAttribute(false, true, true),
 			"eks_access_entries":              getEksAccessEntriesAttribute(false, true, false),
+			"clickhouse_clusters":             getClickHouseClustersAttribute(false, true, false),
+			"clickhouse_keepers":              getClickHouseKeepersAttribute(false, true, false),
 
 			"spec_revision":                   common.SpecRevisionAttribute,
 			"force_destroy":                   common.GetForceDestroyAttribute(false, true, true),
 			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, true, true),
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, true, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, true, true),
+			"allow_clickhouse_data_loss":      common.GetAllowClickHouseDataLossAttribute(),
 		},
 		Blocks: map[string]rschema.Block{
 			"timeouts": timeouts.Block(ctx, timeouts.Opts{
@@ -106,6 +109,8 @@ func (d *AWSEnvDataSource) Schema(ctx context.Context, req datasource.SchemaRequ
 			"eks_logging":                     getEksLoggingAttribute(false, false, true),
 			"mfa":                             common.GetMFAAttribute(false, false, true),
 			"eks_access_entries":              getEksAccessEntriesAttribute(false, false, true),
+			"clickhouse_clusters":             getClickHouseClustersAttribute(false, false, true),
+			"clickhouse_keepers":              getClickHouseKeepersAttribute(false, false, true),
 			"spec_revision":                   common.SpecRevisionAttribute,
 		},
 	}
