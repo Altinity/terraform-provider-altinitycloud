@@ -75,7 +75,7 @@ func minimalSpec() *sdk.GCPEnvHostedSpecFragment {
 }
 
 func TestToSDK_MinimalConfigLeavesOptionalInputsUnset(t *testing.T) {
-	create, update, diags := minimalModel().toSDK(context.Background())
+	create, update, diags := minimalModel().toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
@@ -107,7 +107,7 @@ func TestToSDK_SendsPrivateServiceSettings(t *testing.T) {
 		{Name: types.StringValue("db"), Target: types.StringValue("projects/p/regions/us-west1/serviceAttachments/db")},
 	}
 
-	create, update, diags := model.toSDK(context.Background())
+	create, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
@@ -174,7 +174,7 @@ func TestApplySpec_ImportSurfacesRemoteConsumersAndDomains(t *testing.T) {
 		t.Errorf("custom_domains = %v, want [example.com]", model.CustomDomains)
 	}
 
-	_, update, diags := model.toSDK(context.Background())
+	_, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
@@ -283,7 +283,7 @@ func TestToSDK_MFA(t *testing.T) {
 		{name: "false is sent rather than dropped", mfa: types.BoolValue(false), want: boolPtr(false)},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			create, update, diags := GCPEnvHostedModel{MFA: tt.mfa}.toSDK(context.Background())
+			create, update, diags := GCPEnvHostedModel{MFA: tt.mfa}.toSDK(context.Background(), nil, common.ClickHouseNames{})
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}

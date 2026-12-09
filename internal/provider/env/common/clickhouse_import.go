@@ -1,6 +1,7 @@
 package env
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 
 func ParseClickHouseImportID(id string) (string, ClickHouseNames, error) {
@@ -108,4 +110,21 @@ func ValidateClickHouseImport(envName string, imported ClickHouseNames, clusters
 		}
 	}
 	return diags
+}
+
+func (r *EnvResourceBase) ImportStateWithClickHouse(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	envName, imported, err := ParseClickHouseImportID(req.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid Import ID",
+			fmt.Sprintf("Expected \"<env>\" or \"<env>:clusters=<name>,...;keepers=<name>,...\", got %q: %s.", req.ID, err))
+		return
+	}
+
+	req.ID = envName
+	r.ImportState(ctx, req, resp)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), false)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(SetClickHouseImport(ctx, resp.Private, imported)...)
 }

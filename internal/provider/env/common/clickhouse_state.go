@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 
+	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -253,4 +254,103 @@ func ValidateClickHouseQuotaLimits(cluster string, quotas []*sdk.ClickHouseQuota
 		}
 	}
 	return diags
+}
+
+// Platform-injected users can never be declared, so keeping them would diverge state from plan.
+func ClickHouseUsersToModel(prior map[string]ClickHouseUserModel, users []ClickHouseUserSpec) map[string]ClickHouseUserModel {
+	models := make(map[string]ClickHouseUserModel, len(users))
+	for _, u := range users {
+		if slices.Contains(clientsupport.ReservedClickHouseUsers, u.Name) {
+			continue
+		}
+		models[u.Name] = clickHouseUserToModel(prior[u.Name], u)
+	}
+
+	if len(models) == 0 {
+		return EmptyMapLike(prior)
+	}
+	return models
+}
+
+func ClickHouseAllUsersToModel(users []ClickHouseUserSpec) map[string]ClickHouseUserModel {
+	models := make(map[string]ClickHouseUserModel, len(users))
+	for _, u := range users {
+		if slices.Contains(clientsupport.ReservedClickHouseUsers, u.Name) {
+			continue
+		}
+		model := clickHouseUserToModel(ClickHouseUserModel{}, u)
+		model.Databases = EmptyStringListIfNull(model.Databases)
+		model.Grants = EmptyStringListIfNull(model.Grants)
+		if model.Networks == nil {
+			model.Networks = &ClickHouseUserNetworksModel{Ips: types.ListNull(types.StringType)}
+		}
+		model.Networks.Ips = EmptyStringListIfNull(model.Networks.Ips)
+		models[u.Name] = model
+	}
+
+	return models
+}
+
+func clickHouseUserToModel(prior ClickHouseUserModel, u ClickHouseUserSpec) ClickHouseUserModel {
+	// The API never returns enc_value, so it can only come from the config.
+	encValue := types.StringNull()
+	if prior.Password != nil {
+		encValue = prior.Password.EncValue
+	}
+
+	// The API always returns networks, so an omitted block stays null unless it lists addresses.
+	var networks *ClickHouseUserNetworksModel
+	if prior.Networks != nil || len(u.Ips) > 0 {
+		priorIps := types.ListNull(types.StringType)
+		if prior.Networks != nil {
+			priorIps = prior.Networks.Ips
+		}
+		networks = &ClickHouseUserNetworksModel{Ips: StringListToModel(priorIps, u.Ips)}
+	}
+
+	return ClickHouseUserModel{
+		Profile:                     StringOrNull(u.Profile),
+		Quota:                       StringOrNull(u.Quota),
+		Networks:                    networks,
+		AccessManagement:            types.BoolValue(u.AccessManagement),
+		NamedCollectionControl:      types.BoolValue(u.NamedCollectionControl),
+		ShowNamedCollectionsSecrets: types.BoolValue(u.ShowNamedCollectionsSecrets),
+		Databases:                   StringListToModel(prior.Databases, u.Databases),
+		Grants:                      StringListToModel(prior.Grants, u.Grants),
+		Password: &ClickHouseUserPasswordModel{
+			Type:     types.StringValue(u.PasswordType),
+			EncValue: encValue,
+		},
+	}
+}
+
+func ClickHouseProfilesToModel(prior map[string]ClickHouseProfileModel, profiles []ClickHouseProfileSpec) map[string]ClickHouseProfileModel {
+	if len(profiles) == 0 {
+		return EmptyMapLike(prior)
+	}
+
+	models := make(map[string]ClickHouseProfileModel, len(profiles))
+	for _, p := range profiles {
+		models[p.Name] = ClickHouseProfileModel{Settings: ClickHouseSettingsToModel(prior[p.Name].Settings, p.Settings)}
+	}
+
+	return models
+}
+
+func ClickHouseSettingsToModel(prior, settings []ClickHouseSettingModel) []ClickHouseSettingModel {
+	if len(settings) == 0 {
+		return EmptySliceLike(prior)
+	}
+	key := func(m ClickHouseSettingModel) string { return m.Key.ValueString() }
+	return ReorderByKey(prior, settings, key, key)
+}
+
+// The data source has no config whose null to echo, so nested collections are empty when there is nothing.
+func ClickHouseProfilesForDataSource(profiles map[string]ClickHouseProfileModel) map[string]ClickHouseProfileModel {
+	profiles = EmptyIfNil(profiles)
+	for name, p := range profiles {
+		p.Settings = EmptySliceIfNil(p.Settings)
+		profiles[name] = p
+	}
+	return profiles
 }

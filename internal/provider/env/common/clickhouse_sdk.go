@@ -145,3 +145,26 @@ func ClickHouseCollisions(added, existing []string) []string {
 
 	return collisions
 }
+
+// The API applies every enc_value it is sent, so resending an unchanged one would undo a password changed outside Terraform.
+func ClickHouseWithoutUnchangedPasswords[C ClickHouseClusterModel](clusters, prior map[string]C, withUsers func(C, map[string]ClickHouseUserModel) C) map[string]C {
+	stripped := maps.Clone(clusters)
+	for clusterName, c := range clusters {
+		var priorUsers map[string]ClickHouseUserModel
+		if p, ok := prior[clusterName]; ok {
+			priorUsers = p.ClickHouseUsers()
+		}
+		users := maps.Clone(c.ClickHouseUsers())
+		for userName, u := range c.ClickHouseUsers() {
+			p, ok := priorUsers[userName]
+			if !ok || u.Password == nil || p.Password == nil ||
+				!u.Password.Type.Equal(p.Password.Type) || !u.Password.EncValue.Equal(p.Password.EncValue) {
+				continue
+			}
+			u.Password = &ClickHouseUserPasswordModel{Type: u.Password.Type, EncValue: types.StringNull()}
+			users[userName] = u
+		}
+		stripped[clusterName] = withUsers(c, users)
+	}
+	return stripped
+}
