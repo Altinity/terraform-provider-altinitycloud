@@ -9,7 +9,7 @@ description: |-
 
 {{ .Description | trimspace }}
 
-Unlike `altinitycloud_env_gcp`, an Altinity-hosted environment runs in a GCP project owned by Altinity: there is no cloud connect certificate, no GCP project id and no peering configuration. To reach the environment privately from your own projects, list them in `private_service_consumers` and create a Private Service Connect endpoint against the `private_service_attachment_uri` exposed by `altinitycloud_env_gcp_hosted_status`.
+Unlike `altinitycloud_env_gcp`, an Altinity-hosted environment runs in a GCP project owned by Altinity: there is no cloud connect certificate, no GCP project id and no peering configuration. To reach the environment privately from your own projects, list them in `private_service_consumers` and create a Private Service Connect endpoint against the `private_service_attachment_uri` exposed by `altinitycloud_env_gcp_hosted_status`, then point `*.psc.$env_name.altinity.cloud` at that endpoint from a private DNS zone (see the Private Service Connect example below).
 
 ## Example Usage
 
@@ -18,6 +18,9 @@ Unlike `altinitycloud_env_gcp`, an Altinity-hosted environment runs in a GCP pro
 
 ### Altinity-hosted GCP environment accessible over Private Service Connect:
 {{tffile "examples/resources/altinitycloud_env_gcp_hosted/psc/main.tf"}}
+
+### Altinity-hosted GCP environment connecting to a service in your project:
+{{tffile "examples/resources/altinitycloud_env_gcp_hosted/private-service-connections/main.tf"}}
 
 {{ .SchemaMarkdown | trimspace }}
 
