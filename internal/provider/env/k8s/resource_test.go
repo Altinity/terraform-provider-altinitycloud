@@ -62,6 +62,8 @@ resource "%s" "dummy" {
   name         = "%s"
   distribution = "CUSTOM"
 
+  storage_classes = [{ name = "standard" }]
+
   load_balancers = {
     public = {
       source_ip_ranges = ["0.0.0.0/0"]

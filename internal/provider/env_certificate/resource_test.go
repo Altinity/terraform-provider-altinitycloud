@@ -50,6 +50,7 @@ func GetK8SEnvResource(envName string) string {
 resource "altinitycloud_env_k8s" "dummy" {
 	name         = "%s"
 	distribution = "CUSTOM"
+	storage_classes = [{ name = "standard" }]
 	node_groups  = [{
 		zones             = ["us-east-1a"]
 		node_type         = "small"

@@ -39,7 +39,7 @@ func (r *K8SEnvResource) Schema(ctx context.Context, req resource.SchemaRequest,
 			"distribution":                    getDistributionAttribute(true, false, false),
 			"node_groups":                     getNodeGroupsAttribute(true, false, false),
 			"custom_node_types":               getCustomNodeTypes(false, true, false),
-			"storage_classes":                 getStorageClassesAttribute(false, true, true),
+			"storage_classes":                 getStorageClassesAttribute(true, false, false),
 			"metrics_endpoint":                common.GetMetricsEndpointAttribute(false, true, true),
 			"datadog":                         common.GetDatadogAttribute(false, true, false),
 			"mfa":                             common.GetMFAAttribute(false, true, true),
@@ -145,7 +145,7 @@ func getCustomNodeTypes(required, optional, computed bool) rschema.ListNestedAtt
 
 func getStorageClassesAttribute(required, optional, computed bool) rschema.ListNestedAttribute {
 	description := common.STORAGE_CLASSES_DESCRIPTION
-	if !optional {
+	if computed {
 		description = common.STORAGE_CLASSES_DATA_SOURCE_DESCRIPTION
 	}
 
@@ -156,9 +156,6 @@ func getStorageClassesAttribute(required, optional, computed bool) rschema.ListN
 		MarkdownDescription: description,
 		Validators: []validator.List{
 			listvalidator.SizeAtLeast(1),
-		},
-		PlanModifiers: []planmodifier.List{
-			modifiers.KeepStateList(),
 		},
 		NestedObject: rschema.NestedAttributeObject{
 			Attributes: map[string]rschema.Attribute{
