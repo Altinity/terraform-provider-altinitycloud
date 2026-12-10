@@ -463,6 +463,18 @@ func getIcebergAttribute(required, optional, computed bool) rschema.SingleNested
 								),
 							},
 						},
+						"custom_s3_bucket": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_BUCKET_DESCRIPTION,
+						},
+						"custom_s3_bucket_path": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_BUCKET_PATH_DESCRIPTION,
+						},
+						"custom_s3_table_bucket_arn": rschema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: common.ICEBERG_CATALOG_CUSTOM_S3_TABLE_BUCKET_ARN_DESCRIPTION,
+						},
 						"anonymous_access_enabled": rschema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
