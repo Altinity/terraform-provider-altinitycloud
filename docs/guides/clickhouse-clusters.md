@@ -114,15 +114,20 @@ resource "altinitycloud_env_certificate" "this" {
   env_name = "acme-staging"
 }
 
-// SHA256 hex digest of the password, e.g. `echo -n 'secret' | sha256sum`.
-variable "admin_password_sha256_hex" {
+// Altinity.Cloud requires 12+ characters but only ever receives the digest, so the length is checked here.
+variable "admin_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.admin_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
 resource "altinitycloud_env_secret" "admin_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.admin_password_sha256_hex
+  value = sha256(var.admin_password)
 }
 
 locals {
@@ -206,7 +211,8 @@ output "clickhouse_endpoint" {
 
 Things to note:
 
-- The password is the SHA256 hex digest of the real password (`echo -n 'secret' | sha256sum`), encrypted through `altinitycloud_env_secret`. The plain password never appears in the configuration.
+- The variable takes the real password. `sha256()` turns it into the SHA256 hex digest and `altinitycloud_env_secret` encrypts that, so the plain password is never written to the state or sent to the API. If you already have a digest, pass it to the secret's `value` directly.
+- Altinity.Cloud requires passwords of at least 12 characters, but the API only receives the digest and cannot check it. The variable's `validation` block does, at plan time.
 - When `networks.ips` is omitted or empty, the user can only connect from localhost (`127.0.0.1` and `::1`). List CIDRs to open it up.
 - Provisioning is asynchronous. `altinitycloud_env_aws_status` with `wait_for_applied_spec_revision` waits for the environment to be reconciled and surfaces provisioning errors. Without it, Terraform cannot detect failures.
 - The cluster endpoint comes up shortly after the data source returns. See [Connect](#connect).
@@ -587,26 +593,36 @@ resource "altinitycloud_env_certificate" "this" {
   env_name = "acme-staging"
 }
 
-// SHA256 hex digests of each user's password, stored encrypted via the secret resource.
+// Altinity.Cloud requires 12+ characters but only ever receives the digest, so the length is checked here.
 // A password is required to create a user; it can be omitted later to keep the current one.
-variable "app_password_sha256_hex" {
+variable "app_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.app_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
-variable "readonly_password_sha256_hex" {
+variable "readonly_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.readonly_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
 resource "altinitycloud_env_secret" "app_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.app_password_sha256_hex
+  value = sha256(var.app_password)
 }
 
 resource "altinitycloud_env_secret" "readonly_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.readonly_password_sha256_hex
+  value = sha256(var.readonly_password)
 }
 
 locals {
