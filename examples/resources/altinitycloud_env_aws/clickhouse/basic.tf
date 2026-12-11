@@ -2,15 +2,20 @@ resource "altinitycloud_env_certificate" "this" {
   env_name = "acme-staging"
 }
 
-// SHA256 hex digest of the password, e.g. `echo -n 'secret' | sha256sum`.
-variable "admin_password_sha256_hex" {
+// Altinity.Cloud requires 12+ characters but only ever receives the digest, so the length is checked here.
+variable "admin_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.admin_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
 resource "altinitycloud_env_secret" "admin_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.admin_password_sha256_hex
+  value = sha256(var.admin_password)
 }
 
 locals {

@@ -2,26 +2,36 @@ resource "altinitycloud_env_certificate" "this" {
   env_name = "acme-staging"
 }
 
-// SHA256 hex digests of each user's password, stored encrypted via the secret resource.
+// Altinity.Cloud requires 12+ characters but only ever receives the digest, so the length is checked here.
 // A password is required to create a user; it can be omitted later to keep the current one.
-variable "app_password_sha256_hex" {
+variable "app_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.app_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
-variable "readonly_password_sha256_hex" {
+variable "readonly_password" {
   type      = string
   sensitive = true
+
+  validation {
+    condition     = length(var.readonly_password) >= 12
+    error_message = "The password must be at least 12 characters long."
+  }
 }
 
 resource "altinitycloud_env_secret" "app_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.app_password_sha256_hex
+  value = sha256(var.app_password)
 }
 
 resource "altinitycloud_env_secret" "readonly_password" {
   pem   = altinitycloud_env_certificate.this.pem
-  value = var.readonly_password_sha256_hex
+  value = sha256(var.readonly_password)
 }
 
 locals {
