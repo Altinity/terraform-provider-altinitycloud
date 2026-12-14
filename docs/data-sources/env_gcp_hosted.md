@@ -31,8 +31,8 @@ Altinity-hosted GCP environment data source.
 ### Read-Only
 
 - `cidr` (String) Network CIDR block assigned to the environment.
-- `clickhouse_clusters` (Attributes Map) Every ClickHouse cluster in the environment, keyed by cluster name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_clusters))
-- `clickhouse_keepers` (Attributes Map) Every ClickHouse Keeper in the environment, keyed by Keeper name, including ones created outside Terraform. (see [below for nested schema](#nestedatt--clickhouse_keepers))
+- `clickhouse_clusters` (Attributes Map) Every ClickHouse cluster the API exposes in the environment, keyed by cluster name, including ones created outside Terraform. Clusters launched from ACM and swarm clusters are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters))
+- `clickhouse_keepers` (Attributes Map) Every ClickHouse Keeper the API exposes in the environment, keyed by Keeper name, including ones created outside Terraform. Keepers used by clusters launched from ACM are not listed. (see [below for nested schema](#nestedatt--clickhouse_keepers))
 - `custom_domains` (List of String) Custom domains.
 
 		Examples:
@@ -74,7 +74,7 @@ Altinity-hosted GCP environment data source.
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
 - `private_service_connections` (Attributes Set) Private service connections. Each `name` must be unique. (see [below for nested schema](#nestedatt--private_service_connections))
-- `private_service_consumers` (List of String) Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `["project1", "project2=5"]`).
+- `private_service_consumers` (List of String) Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format. `connectionLimit` is the maximum number of Private Service Connect endpoints the project can create against the environment and defaults to 1 when omitted (e.g. `["project1", "project2=5"]`).
 - `region` (String) GCP region ([docs](https://cloud.google.com/about/locations)). **[IMMUTABLE]**
 
 		Examples:
@@ -105,7 +105,7 @@ Optional:
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
 - `users` (Attributes Map) ClickHouse users, keyed by user name. Users the platform manages, such as `default` and `grafana`, are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
-- `zones` (List of String) Zones the cluster is spread across. All environment zones by default. **[IMMUTABLE]**
+- `zones` (List of String) Zones the cluster is spread across. The first three environment zones by default. **[IMMUTABLE]**
 
 <a id="nestedatt--clickhouse_clusters--disk"></a>
 ### Nested Schema for `clickhouse_clusters.disk`
@@ -249,7 +249,7 @@ Optional:
 
 - `replicas` (Number) Number of Keeper nodes. Either 1 (single node) or 3 (highly-available ensemble). An ensemble cannot be shrunk back to a single node.
 - `stopped` (Boolean) Whether the Keeper is kept stopped.
-- `zones` (List of String) Zones the Keeper is spread across. All environment zones by default. **[IMMUTABLE]**
+- `zones` (List of String) Zones the Keeper is spread across. The first three environment zones by default. **[IMMUTABLE]**
 
 <a id="nestedatt--clickhouse_keepers--disk"></a>
 ### Nested Schema for `clickhouse_keepers.disk`

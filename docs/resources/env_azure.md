@@ -20,7 +20,7 @@ Azure environments require the Altinity.Cloud service principal to have `Owner` 
 ### Azure environment with public Load Balancer:
 ```terraform
 provider "azurerm" {
-  skip_provider_registration = true
+  resource_provider_registrations = "none"
   features {}
 }
 
@@ -47,7 +47,7 @@ resource "azurerm_role_assignment" "altinity_cloud" {
   principal_id         = data.azuread_service_principal.altinity_cloud.object_id
 }
 
-resource "altinitycloud_env_azure" "azure" {
+resource "altinitycloud_env_azure" "this" {
   name            = "acme-staging"
   cidr            = "10.136.0.0/21"
   region          = "eastus"
@@ -97,7 +97,7 @@ resource "altinitycloud_env_secret" "datadog" {
 }
 
 provider "azurerm" {
-  skip_provider_registration = true
+  resource_provider_registrations = "none"
   features {}
 }
 

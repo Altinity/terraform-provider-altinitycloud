@@ -74,7 +74,7 @@ Bring Your Own Kubernetes (BYOK) environment data source.
 - `mfa` (Boolean) `true` requires MFA confirmation for destructive operations on the environment (default `true`). Can be enabled on an existing environment, but cannot be disabled once enabled.
 - `node_groups` (Attributes List) List of node groups. At least one required. (see [below for nested schema](#nestedatt--node_groups))
 - `spec_revision` (Number) Spec revision
-- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. Empty when they are discovered from the Kubernetes cluster. (see [below for nested schema](#nestedatt--storage_classes))
+- `storage_classes` (Attributes List) Kubernetes storage classes available to clusters and keepers. (see [below for nested schema](#nestedatt--storage_classes))
 
 <a id="nestedatt--custom_node_types"></a>
 ### Nested Schema for `custom_node_types`

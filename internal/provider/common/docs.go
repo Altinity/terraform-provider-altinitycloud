@@ -214,7 +214,7 @@ const GCP_PRIVATE_SERVICE_CONNECTIONS_DESCRIPTION = "Private service connections
 const GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection."
 const GCP_PRIVATE_SERVICE_CONNECTION_TARGET_DESCRIPTION = "GCP service attachment resource name (e.g. `projects/my-service-project/regions/us-central1/serviceAttachments/my-service`)."
 const GCP_PRIVATE_SERVICE_CONNECTION_ALIAS_DESCRIPTION = "Alias of the private service connection."
-const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "List of project IDs representing the network's private service consumers."
+const GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format. `connectionLimit` is the maximum number of Private Service Connect endpoints the project can create against the environment and defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
 const GCP_LABELS_DESCRIPTION = "Labels to apply to GCP resources."
 
 // K8S descriptions.
@@ -233,8 +233,8 @@ const CUSTOM_NODE_TYPES_DESCRIPTION = "Custom node types"
 const CUSTOM_NODE_TYPES_NAME_DESCRIPTION = "Custom node type unique identifier"
 const CUSTOM_NODE_TYPES_CPU_ALLOCATABLE_DESCRIPTION = "Number of allocatable virtual cores"
 const CUSTOM_NODE_TYPES_MEMORY_ALLOCATABLE__DESCRIPTION = "Amount of allocatable memory in bytes"
-const STORAGE_CLASSES_DESCRIPTION = "Kubernetes storage classes available to clusters and keepers. If omitted on create, classes are discovered from the Kubernetes cluster; setting them explicitly is recommended. Removing the attribute keeps the current list. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list."
-const STORAGE_CLASSES_DATA_SOURCE_DESCRIPTION = "Kubernetes storage classes available to clusters and keepers. Empty when they are discovered from the Kubernetes cluster."
+const STORAGE_CLASSES_DESCRIPTION = "Kubernetes storage classes available to clusters and keepers. At least one required. Classes must already exist in the Kubernetes cluster (not validated by the API). A class used by a cluster or keeper of this environment cannot be removed from the list."
+const STORAGE_CLASSES_DATA_SOURCE_DESCRIPTION = "Kubernetes storage classes available to clusters and keepers."
 const STORAGE_CLASSES_NAME_DESCRIPTION = "Storage class name"
 const LOGS_DESCRIPTION = "Kubernetes environment logs configuration"
 const STORAGE_DESCRIPTION = "Storage backend configuration"
@@ -374,16 +374,15 @@ const HOSTED_GCP_CUSTOM_DOMAINS_DESCRIPTION = CUSTOM_DOMAINS_DESCRIPTION + `
 		- ` + "`" + `CNAME psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
 		- ` + "`" + `CNAME *.psc.<custom_domain>. _.psc.$env_name.altinity.cloud.` + "`" + `
 `
-const HOSTED_GCP_PRIVATE_SERVICE_CONSUMERS_DESCRIPTION = "Project IDs allowed to connect through Private Service Connect, in `projectID=connectionLimit` format; the connection limit defaults to 1 when omitted (e.g. `[\"project1\", \"project2=5\"]`)."
 const HOSTED_GCP_PRIVATE_SERVICE_CONNECTION_NAME_DESCRIPTION = "Name of the private service connection. Each connection gets a `$name.$env_name.altinity.cloud` DNS record."
 const STATUS_PRIVATE_SERVICE_ATTACHMENT_URI_DESCRIPTION = "Private Service Connect service attachment URI. Null until `private_service_consumers` is set."
 
 const CLICKHOUSE_CLUSTERS_DESCRIPTION = "ClickHouse clusters managed by this resource, keyed by cluster name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old cluster is deleted along with its data and a new, empty one is created. Clusters created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import)."
-const CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse cluster in the environment, keyed by cluster name, including ones created outside Terraform."
+const CLICKHOUSE_CLUSTERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse cluster the API exposes in the environment, keyed by cluster name, including ones created outside Terraform. Clusters launched from ACM and swarm clusters are not listed."
 const CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION = "Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs."
 const HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION = CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION + " Altinity-hosted environments only accept `altinity/clickhouse-server` and `clickhouse/clickhouse-server` images."
 const CLICKHOUSE_CLUSTER_INSTANCE_TYPE_DESCRIPTION = "Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation."
-const CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION = "Zones the cluster is spread across. All environment zones by default. **[IMMUTABLE]**"
+const CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION = "Zones the cluster is spread across. The first three environment zones by default. **[IMMUTABLE]**"
 const CLICKHOUSE_CLUSTER_SHARDS_DESCRIPTION = "Number of shards."
 const CLICKHOUSE_CLUSTER_REPLICAS_DESCRIPTION = "Number of replicas per shard."
 const CLICKHOUSE_CLUSTER_STOPPED_DESCRIPTION = "Whether the cluster is kept stopped."
@@ -391,9 +390,9 @@ const CLICKHOUSE_CLUSTER_KEEPER_DESCRIPTION = "Name of the Keeper this cluster c
 const CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION = "Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings."
 
 const CLICKHOUSE_KEEPERS_DESCRIPTION = "ClickHouse Keepers managed by this resource, keyed by Keeper name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old Keeper is deleted along with its data and a new, empty one is created. Keepers created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import)."
-const CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse Keeper in the environment, keyed by Keeper name, including ones created outside Terraform."
+const CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse Keeper the API exposes in the environment, keyed by Keeper name, including ones created outside Terraform. Keepers used by clusters launched from ACM are not listed."
 const CLICKHOUSE_KEEPER_INSTANCE_TYPE_DESCRIPTION = "Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation."
-const CLICKHOUSE_KEEPER_ZONES_DESCRIPTION = "Zones the Keeper is spread across. All environment zones by default. **[IMMUTABLE]**"
+const CLICKHOUSE_KEEPER_ZONES_DESCRIPTION = "Zones the Keeper is spread across. The first three environment zones by default. **[IMMUTABLE]**"
 const CLICKHOUSE_KEEPER_REPLICAS_DESCRIPTION = "Number of Keeper nodes. Either 1 (single node) or 3 (highly-available ensemble). An ensemble cannot be shrunk back to a single node."
 const CLICKHOUSE_KEEPER_STOPPED_DESCRIPTION = "Whether the Keeper is kept stopped."
 
@@ -426,7 +425,7 @@ const CLICKHOUSE_USER_PASSWORD_TYPE_DESCRIPTION = `Form the password digest is s
 		- "SHA256_HEX"
 		- "DOUBLE_SHA1_HEX" (only for legacy MySQL clients; otherwise discouraged)
 `
-const CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DESCRIPTION = "Encrypted password digest, in the form declared by `type`. Required when the user is created; omit it afterwards to keep the current password. Write-only: the API never returns it, so the value is kept from the configuration and never refreshed. It is sent only when it or `type` changes in the configuration, so a password changed outside Terraform stays in place until then."
+const CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DESCRIPTION = "Encrypted password digest, in the form declared by `type`. Required when the user is created; omit it afterwards to keep the current password. Write-only: the API never returns it, so the value is kept from the configuration and never refreshed. It is sent only when it or `type` changes in the configuration, so a password changed outside Terraform stays in place until then. Altinity.Cloud requires passwords of at least 12 characters, but the API only receives the digest and cannot check it: validate the length before hashing."
 const CLICKHOUSE_USER_PASSWORD_ENC_VALUE_DATA_SOURCE_DESCRIPTION = "Always null: the API never returns passwords."
 
 const CLICKHOUSE_QUOTAS_DESCRIPTION = "Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key."
