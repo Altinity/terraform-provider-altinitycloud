@@ -46,7 +46,7 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 	cluster := minimalClusterModel()
 	cluster.Keeper = types.StringValue("keeper")
 	cluster.ExtraDisks = map[string]GCPEnvHostedClickHouseDiskModel{"disk2": {SizeGiB: types.Int64Value(50)}}
-	cluster.Users = map[string]common.ClickHouseUserModel{"app": {
+	cluster.Users = map[string]GCPEnvHostedClickHouseUserModel{"app": {
 		Profile:   types.StringValue("readonly"),
 		Databases: stringList("db"),
 		Grants:    types.ListNull(types.StringType),
@@ -135,6 +135,13 @@ func TestClickHouseToModelKeepsOnlyOwnedEntriesAndEchoesNulls(t *testing.T) {
 	}
 	if ch.ExtraDisks != nil || ch.Users != nil || ch.Profiles != nil || ch.Quotas != nil || ch.ServerSettings != nil {
 		t.Errorf("collections the config omitted must stay null, got %#v", ch)
+	}
+
+	emptyUsers := minimalClusterModel()
+	emptyUsers.Users = map[string]GCPEnvHostedClickHouseUserModel{}
+	got, _ = clickHouseClustersToModel(map[string]GCPEnvHostedClickHouseClusterModel{"ch": emptyUsers}, []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters{owned})
+	if users := got["ch"].Users; users == nil || len(users) != 0 {
+		t.Errorf("an empty users map must stay empty, not null, got %#v", users)
 	}
 
 	if got, _ := clickHouseClustersToModel(nil, []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters{console}); got != nil {

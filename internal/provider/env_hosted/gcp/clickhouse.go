@@ -20,10 +20,22 @@ type GCPEnvHostedClickHouseClusterModel struct {
 	Keeper         types.String                               `tfsdk:"keeper"`
 	Disk           *GCPEnvHostedClickHouseDiskModel           `tfsdk:"disk"`
 	ExtraDisks     map[string]GCPEnvHostedClickHouseDiskModel `tfsdk:"extra_disks"`
-	Users          map[string]common.ClickHouseUserModel      `tfsdk:"users"`
+	Users          map[string]GCPEnvHostedClickHouseUserModel `tfsdk:"users"`
 	Profiles       map[string]common.ClickHouseProfileModel   `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel     `tfsdk:"quotas"`
 	ServerSettings []common.ClickHouseSettingModel            `tfsdk:"server_settings"`
+}
+
+// The shared user model minus `networks`, which this resource does not expose.
+type GCPEnvHostedClickHouseUserModel struct {
+	Profile                     types.String                        `tfsdk:"profile"`
+	Quota                       types.String                        `tfsdk:"quota"`
+	AccessManagement            types.Bool                          `tfsdk:"access_management"`
+	NamedCollectionControl      types.Bool                          `tfsdk:"named_collection_control"`
+	ShowNamedCollectionsSecrets types.Bool                          `tfsdk:"show_named_collections_secrets"`
+	Databases                   types.List                          `tfsdk:"databases"`
+	Grants                      types.List                          `tfsdk:"grants"`
+	Password                    *common.ClickHouseUserPasswordModel `tfsdk:"password"`
 }
 
 type GCPEnvHostedClickHouseKeeperModel struct {
@@ -44,7 +56,47 @@ func (c GCPEnvHostedClickHouseClusterModel) ClickHouseExtraDiskNames() []string 
 	return common.SortedKeys(c.ExtraDisks)
 }
 func (c GCPEnvHostedClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
-	return c.Users
+	return clickHouseUsersToCommon(c.Users)
+}
+
+func clickHouseUsersToCommon(users map[string]GCPEnvHostedClickHouseUserModel) map[string]common.ClickHouseUserModel {
+	if users == nil {
+		return nil
+	}
+	models := make(map[string]common.ClickHouseUserModel, len(users))
+	for name, u := range users {
+		models[name] = common.ClickHouseUserModel{
+			Profile:                     u.Profile,
+			Quota:                       u.Quota,
+			AccessManagement:            u.AccessManagement,
+			NamedCollectionControl:      u.NamedCollectionControl,
+			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
+			Databases:                   u.Databases,
+			Grants:                      u.Grants,
+			Password:                    u.Password,
+		}
+	}
+	return models
+}
+
+func clickHouseUsersFromCommon(users map[string]common.ClickHouseUserModel) map[string]GCPEnvHostedClickHouseUserModel {
+	if users == nil {
+		return nil
+	}
+	models := make(map[string]GCPEnvHostedClickHouseUserModel, len(users))
+	for name, u := range users {
+		models[name] = GCPEnvHostedClickHouseUserModel{
+			Profile:                     u.Profile,
+			Quota:                       u.Quota,
+			AccessManagement:            u.AccessManagement,
+			NamedCollectionControl:      u.NamedCollectionControl,
+			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
+			Databases:                   u.Databases,
+			Grants:                      u.Grants,
+			Password:                    u.Password,
+		}
+	}
+	return models
 }
 
 func clickHouseClustersToModel(prior map[string]GCPEnvHostedClickHouseClusterModel, clusters []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) (map[string]GCPEnvHostedClickHouseClusterModel, diag.Diagnostics) {
@@ -71,7 +123,7 @@ func clickHouseClustersToDataSourceModel(clusters []*sdk.GCPEnvHostedSpecFragmen
 		func(prior GCPEnvHostedClickHouseClusterModel, c *sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) GCPEnvHostedClickHouseClusterModel {
 			model := clickHouseClusterToModel(prior, c)
 			model.Zones = common.EmptyStringListIfNull(model.Zones)
-			model.Users = common.ClickHouseAllUsersToModel(clickHouseUserSpecs(c.Users))
+			model.Users = clickHouseUsersFromCommon(common.ClickHouseAllUsersToModel(clickHouseUserSpecs(c.Users)))
 			model.ExtraDisks = common.EmptyIfNil(model.ExtraDisks)
 			model.Profiles = common.ClickHouseProfilesForDataSource(model.Profiles)
 			model.Quotas = common.EmptyIfNil(model.Quotas)
@@ -127,7 +179,7 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 		Keeper:         common.StringOrNull(c.Keeper),
 		Disk:           &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(c.Disk.SizeInGiB)},
 		ExtraDisks:     extraDisks,
-		Users:          common.ClickHouseUsersToModel(prior.Users, clickHouseUserSpecs(c.Users)),
+		Users:          clickHouseUsersFromCommon(common.ClickHouseUsersToModel(clickHouseUsersToCommon(prior.Users), clickHouseUserSpecs(c.Users))),
 		Profiles:       common.ClickHouseProfilesToModel(prior.Profiles, profiles),
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
@@ -160,7 +212,6 @@ func clickHouseUserSpecs(users []*sdk.GCPEnvHostedSpecFragment_ClickHouseCluster
 			Name:                        u.Name,
 			Profile:                     u.Profile,
 			Quota:                       u.Quota,
-			Ips:                         u.Networks.Ips,
 			AccessManagement:            u.AccessManagement,
 			NamedCollectionControl:      u.NamedCollectionControl,
 			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
@@ -268,7 +319,7 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]GCPEnvHosted
 	return input, allDiags
 }
 
-func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHouseUserModel) ([]*sdk.GCPEnvHostedClickHouseUserSpecInput, diag.Diagnostics) {
+func clickHouseUsersToSDK(ctx context.Context, users map[string]GCPEnvHostedClickHouseUserModel) ([]*sdk.GCPEnvHostedClickHouseUserSpecInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 	var input []*sdk.GCPEnvHostedClickHouseUserSpecInput
 
@@ -284,13 +335,6 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 			databases = append(databases, &sdk.GCPEnvHostedClickHouseUserDatabaseSpecInput{Name: name})
 		}
 
-		var networks *sdk.GCPEnvHostedClickHouseUserNetworksSpecInput
-		if u.Networks != nil {
-			ips, diags := common.StringListToSDK(ctx, u.Networks.Ips)
-			allDiags.Append(diags...)
-			networks = &sdk.GCPEnvHostedClickHouseUserNetworksSpecInput{Ips: ips}
-		}
-
 		var password *sdk.GCPEnvHostedClickHouseUserPasswordSpecInput
 		if u.Password != nil {
 			password = &sdk.GCPEnvHostedClickHouseUserPasswordSpecInput{
@@ -303,7 +347,6 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 			Name:                        name,
 			Profile:                     common.KnownStringPointer(u.Profile),
 			Quota:                       common.KnownStringPointer(u.Quota),
-			Networks:                    networks,
 			AccessManagement:            common.KnownBoolPointer(u.AccessManagement),
 			NamedCollectionControl:      common.KnownBoolPointer(u.NamedCollectionControl),
 			ShowNamedCollectionsSecrets: common.KnownBoolPointer(u.ShowNamedCollectionsSecrets),
@@ -319,7 +362,7 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 func withoutUnchangedPasswords(clusters, prior map[string]GCPEnvHostedClickHouseClusterModel) map[string]GCPEnvHostedClickHouseClusterModel {
 	return common.ClickHouseWithoutUnchangedPasswords(clusters, prior,
 		func(c GCPEnvHostedClickHouseClusterModel, users map[string]common.ClickHouseUserModel) GCPEnvHostedClickHouseClusterModel {
-			c.Users = users
+			c.Users = clickHouseUsersFromCommon(users)
 			return c
 		})
 }

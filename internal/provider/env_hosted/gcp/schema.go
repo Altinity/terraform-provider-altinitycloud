@@ -167,6 +167,9 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 		image.MarkdownDescription = common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION
 		clusters.NestedObject.Attributes["image"] = image
 	}
+	if users, ok := clusters.NestedObject.Attributes["users"].(rschema.MapNestedAttribute); ok {
+		delete(users.NestedObject.Attributes, "networks")
+	}
 	return clusters
 }
 

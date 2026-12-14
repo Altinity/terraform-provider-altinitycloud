@@ -3016,17 +3016,6 @@ func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks) GetSizeInGiB() 
 	return t.SizeInGiB
 }
 
-type GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks struct {
-	Ips []string "json:\"ips\" graphql:\"ips\""
-}
-
-func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks) GetIps() []string {
-	if t == nil {
-		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks{}
-	}
-	return t.Ips
-}
-
 type GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Databases struct {
 	Name string "json:\"name\" graphql:\"name\""
 }
@@ -3055,7 +3044,6 @@ type GCPEnvHostedSpecFragment_ClickHouseClusters_Users struct {
 	Grants                      []string                                                       "json:\"grants\" graphql:\"grants\""
 	Name                        string                                                         "json:\"name\" graphql:\"name\""
 	NamedCollectionControl      bool                                                           "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
-	Networks                    GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks     "json:\"networks\" graphql:\"networks\""
 	Password                    GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
 	Profile                     string                                                         "json:\"profile\" graphql:\"profile\""
 	Quota                       string                                                         "json:\"quota\" graphql:\"quota\""
@@ -3091,12 +3079,6 @@ func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetNamedCollectionCo
 		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
 	}
 	return t.NamedCollectionControl
-}
-func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetNetworks() *GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks {
-	if t == nil {
-		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
-	}
-	return &t.Networks
 }
 func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetPassword() *GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password {
 	if t == nil {
@@ -10350,17 +10332,6 @@ func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCl
 	return t.SizeInGiB
 }
 
-type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks struct {
-	Ips []string "json:\"ips\" graphql:\"ips\""
-}
-
-func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks) GetIps() []string {
-	if t == nil {
-		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks{}
-	}
-	return t.Ips
-}
-
 type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Databases struct {
 	Name string "json:\"name\" graphql:\"name\""
 }
@@ -10389,7 +10360,6 @@ type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCluste
 	Grants                      []string                                                                                         "json:\"grants\" graphql:\"grants\""
 	Name                        string                                                                                           "json:\"name\" graphql:\"name\""
 	NamedCollectionControl      bool                                                                                             "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
-	Networks                    GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks     "json:\"networks\" graphql:\"networks\""
 	Password                    GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
 	Profile                     string                                                                                           "json:\"profile\" graphql:\"profile\""
 	Quota                       string                                                                                           "json:\"quota\" graphql:\"quota\""
@@ -10425,12 +10395,6 @@ func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCl
 		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
 	}
 	return t.NamedCollectionControl
-}
-func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetNetworks() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks {
-	if t == nil {
-		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
-	}
-	return &t.Networks
 }
 func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetPassword() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password {
 	if t == nil {
@@ -11069,17 +11033,6 @@ func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.SizeInGiB
 }
 
-type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks struct {
-	Ips []string "json:\"ips\" graphql:\"ips\""
-}
-
-func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks) GetIps() []string {
-	if t == nil {
-		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks{}
-	}
-	return t.Ips
-}
-
 type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Databases struct {
 	Name string "json:\"name\" graphql:\"name\""
 }
@@ -11108,7 +11061,6 @@ type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHo
 	Grants                      []string                                                                                                  "json:\"grants\" graphql:\"grants\""
 	Name                        string                                                                                                    "json:\"name\" graphql:\"name\""
 	NamedCollectionControl      bool                                                                                                      "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
-	Networks                    CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks     "json:\"networks\" graphql:\"networks\""
 	Password                    CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
 	Profile                     string                                                                                                    "json:\"profile\" graphql:\"profile\""
 	Quota                       string                                                                                                    "json:\"quota\" graphql:\"quota\""
@@ -11144,12 +11096,6 @@ func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
 	}
 	return t.NamedCollectionControl
-}
-func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetNetworks() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks {
-	if t == nil {
-		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
-	}
-	return &t.Networks
 }
 func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetPassword() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password {
 	if t == nil {
@@ -11713,17 +11659,6 @@ func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.SizeInGiB
 }
 
-type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks struct {
-	Ips []string "json:\"ips\" graphql:\"ips\""
-}
-
-func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks) GetIps() []string {
-	if t == nil {
-		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks{}
-	}
-	return t.Ips
-}
-
 type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Databases struct {
 	Name string "json:\"name\" graphql:\"name\""
 }
@@ -11752,7 +11687,6 @@ type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHo
 	Grants                      []string                                                                                                  "json:\"grants\" graphql:\"grants\""
 	Name                        string                                                                                                    "json:\"name\" graphql:\"name\""
 	NamedCollectionControl      bool                                                                                                      "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
-	Networks                    UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks     "json:\"networks\" graphql:\"networks\""
 	Password                    UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
 	Profile                     string                                                                                                    "json:\"profile\" graphql:\"profile\""
 	Quota                       string                                                                                                    "json:\"quota\" graphql:\"quota\""
@@ -11788,12 +11722,6 @@ func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
 	}
 	return t.NamedCollectionControl
-}
-func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetNetworks() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Networks {
-	if t == nil {
-		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users{}
-	}
-	return &t.Networks
 }
 func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users) GetPassword() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Users_Password {
 	if t == nil {
@@ -16504,9 +16432,6 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 			name
 			profile
 			quota
-			networks {
-				ips
-			}
 			accessManagement
 			namedCollectionControl
 			showNamedCollectionsSecrets
@@ -16688,9 +16613,6 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 			name
 			profile
 			quota
-			networks {
-				ips
-			}
 			accessManagement
 			namedCollectionControl
 			showNamedCollectionsSecrets
@@ -16838,9 +16760,6 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 			name
 			profile
 			quota
-			networks {
-				ips
-			}
 			accessManagement
 			namedCollectionControl
 			showNamedCollectionsSecrets

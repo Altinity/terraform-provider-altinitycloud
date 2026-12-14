@@ -112,9 +112,6 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
       name
       profile
       quota
-      networks {
-        ips
-      }
       accessManagement
       namedCollectionControl
       showNamedCollectionsSecrets
