@@ -1618,3 +1618,30 @@ func TestValidateClickHouseUpdateRefusesStaleEnv(t *testing.T) {
 		})
 	}
 }
+
+func TestClickHouseBackupRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	cluster := minimalClusterModel()
+	cluster.Backup = &common.ClickHouseBackupModel{Enabled: types.BoolValue(false)}
+
+	input, diags := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": cluster})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if input[0].Backup == nil || input[0].Backup.Enabled {
+		t.Errorf("expected backups disabled to be sent, got %#v", input[0].Backup)
+	}
+
+	cluster.Backup = nil
+	if input, _ := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": cluster}); input[0].Backup != nil {
+		t.Errorf("an omitted backup must not be sent, got %#v", input[0].Backup)
+	}
+
+	got := clickHouseClusterToModel(AWSEnvClickHouseClusterModel{}, &sdk.AWSEnvSpecFragment_ClickHouseClusters{
+		Name:   "ch",
+		Backup: sdk.AWSEnvSpecFragment_ClickHouseClusters_Backup{Enabled: true},
+	})
+	if got.Backup == nil || !got.Backup.Enabled.ValueBool() {
+		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
+	}
+}

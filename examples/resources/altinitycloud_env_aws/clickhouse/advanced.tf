@@ -103,6 +103,10 @@ resource "altinitycloud_env_aws" "this" {
           size_in_gib = 500
         }
       }
+      // When omitted, a new cluster gets the environment's default and an existing one keeps its setting.
+      backup = {
+        enabled = true
+      }
       server_settings = {
         max_concurrent_queries = "200"
       }

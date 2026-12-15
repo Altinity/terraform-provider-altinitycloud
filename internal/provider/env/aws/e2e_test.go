@@ -173,6 +173,9 @@ resource "%s" "dummy" {
       server_settings = {
         max_concurrent_queries = "200"
       }
+      backup = {
+        enabled = false
+      }
     }
   }
 

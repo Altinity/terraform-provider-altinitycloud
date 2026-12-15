@@ -23,6 +23,22 @@ type ClickHouseUserModel struct {
 	Password                    *ClickHouseUserPasswordModel `tfsdk:"password"`
 }
 
+type ClickHouseBackupModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
+}
+
+// Unknown until the API picks the default, and leaving it out keeps the current value.
+func (b *ClickHouseBackupModel) KnownEnabled() *bool {
+	if b == nil {
+		return nil
+	}
+	return KnownBoolPointer(b.Enabled)
+}
+
+func ClickHouseBackupToModel(enabled bool) *ClickHouseBackupModel {
+	return &ClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
+}
+
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.
 type ClickHouseUserPasswordModel struct {
 	Type     types.String `tfsdk:"type"`

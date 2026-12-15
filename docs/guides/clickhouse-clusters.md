@@ -299,6 +299,26 @@ resource "altinitycloud_env_aws" "this" {
 
 ~> **Note:** The API refuses to stop a Keeper while a running cluster uses it. Stop the clusters that use it in the same apply or an earlier one.
 
+### Backups
+
+A new cluster gets the environment's default, which runs scheduled backups when the environment has usable backup storage. Set `backup.enabled` to turn them on or off:
+
+```terraform
+resource "altinitycloud_env_aws" "this" {
+  # ...
+  clickhouse_clusters = {
+    hello = {
+      backup = {
+        enabled = false
+      }
+      # ...
+    }
+  }
+}
+```
+
+Leaving `backup` out keeps the cluster's current setting. The backup schedule and retention are managed in the Altinity Cloud Manager.
+
 ### Upgrade
 
 Change `image`, tag included. When `image` is omitted, the platform picks a current image.
@@ -682,6 +702,10 @@ resource "altinitycloud_env_aws" "this" {
         disk1 = {
           size_in_gib = 500
         }
+      }
+      // When omitted, a new cluster gets the environment's default and an existing one keeps its setting.
+      backup = {
+        enabled = true
       }
       server_settings = {
         max_concurrent_queries = "200"

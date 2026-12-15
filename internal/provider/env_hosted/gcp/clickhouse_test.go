@@ -310,3 +310,28 @@ func TestGCPHostedUpdateRefusesStaleEnv(t *testing.T) {
 		t.Errorf("expected a current env to pass, got %v", diags)
 	}
 }
+
+func TestClickHouseBackupRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	cluster := minimalClusterModel()
+	cluster.Backup = &common.ClickHouseBackupModel{Enabled: types.BoolValue(false)}
+
+	input, diags := clickHouseClustersToSDK(ctx, map[string]GCPEnvHostedClickHouseClusterModel{"ch": cluster})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if input[0].Backup == nil || input[0].Backup.Enabled {
+		t.Errorf("expected backups disabled to be sent, got %#v", input[0].Backup)
+	}
+
+	cluster.Backup = &common.ClickHouseBackupModel{Enabled: types.BoolUnknown()}
+	if input, _ := clickHouseClustersToSDK(ctx, map[string]GCPEnvHostedClickHouseClusterModel{"ch": cluster}); input[0].Backup != nil {
+		t.Errorf("an unknown backup must not be sent, got %#v", input[0].Backup)
+	}
+
+	spec := minimalClusterSpec("ch")
+	spec.Backup.Enabled = true
+	if got := clickHouseClusterToModel(GCPEnvHostedClickHouseClusterModel{}, spec); got.Backup == nil || !got.Backup.Enabled.ValueBool() {
+		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
+	}
+}

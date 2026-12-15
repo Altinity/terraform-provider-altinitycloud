@@ -84,6 +84,10 @@ resource "altinitycloud_env_gcp_hosted" "this" {
           size_in_gib = 500
         }
       }
+      // When omitted, a new cluster gets the environment's default and an existing one keeps its setting.
+      backup = {
+        enabled = true
+      }
       users = {
         app = {
           profile   = "app"

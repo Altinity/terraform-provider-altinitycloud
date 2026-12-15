@@ -137,6 +137,9 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
       key
       value
     }
+    backup {
+      enabled
+    }
   }
   clickHouseKeepers {
     name

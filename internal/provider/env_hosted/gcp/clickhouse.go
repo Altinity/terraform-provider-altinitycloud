@@ -24,6 +24,7 @@ type GCPEnvHostedClickHouseClusterModel struct {
 	Profiles       map[string]common.ClickHouseProfileModel   `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel     `tfsdk:"quotas"`
 	ServerSettings map[string]types.String                    `tfsdk:"server_settings"`
+	Backup         *common.ClickHouseBackupModel              `tfsdk:"backup"`
 }
 
 type GCPEnvHostedClickHouseKeeperModel struct {
@@ -131,6 +132,7 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 		Profiles:       common.ClickHouseProfilesToModel(prior.Profiles, profiles),
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
+		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
 	}
 }
 
@@ -210,6 +212,11 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]GCPEnvHost
 			return &sdk.GCPEnvHostedClickHouseServerSettingSpecInput{Key: key, Value: value}
 		})
 
+		var backup *sdk.GCPEnvHostedClickHouseBackupSpecInput
+		if enabled := c.Backup.KnownEnabled(); enabled != nil {
+			backup = &sdk.GCPEnvHostedClickHouseBackupSpecInput{Enabled: *enabled}
+		}
+
 		input = append(input, &sdk.GCPEnvHostedClickHouseClusterSpecInput{
 			Name:           name,
 			Image:          common.KnownStringPointer(c.Image),
@@ -225,6 +232,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]GCPEnvHost
 			Profiles:       profiles,
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
+			Backup:         backup,
 		})
 	}
 

@@ -80,6 +80,7 @@ func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvS
 		Profiles:       clickHouseProfilesToModel(prior.Profiles, c.Profiles),
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
+		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
 	}
 }
 
@@ -198,6 +199,11 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 			return &sdk.AWSEnvClickHouseServerSettingSpecInput{Key: key, Value: value}
 		})
 
+		var backup *sdk.AWSEnvClickHouseBackupSpecInput
+		if enabled := c.Backup.KnownEnabled(); enabled != nil {
+			backup = &sdk.AWSEnvClickHouseBackupSpecInput{Enabled: *enabled}
+		}
+
 		input = append(input, &sdk.AWSEnvClickHouseClusterSpecInput{
 			Name:           name,
 			Image:          common.KnownStringPointer(c.Image),
@@ -213,6 +219,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 			Profiles:       profiles,
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
+			Backup:         backup,
 		})
 	}
 

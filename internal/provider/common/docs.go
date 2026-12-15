@@ -386,6 +386,8 @@ const CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION = "Zones the cluster is spread across
 const CLICKHOUSE_CLUSTER_SHARDS_DESCRIPTION = "Number of shards."
 const CLICKHOUSE_CLUSTER_REPLICAS_DESCRIPTION = "Number of replicas per shard."
 const CLICKHOUSE_CLUSTER_STOPPED_DESCRIPTION = "Whether the cluster is kept stopped."
+const CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION = "Scheduled backups of the cluster. Their schedule and retention are managed in the Altinity Cloud Manager."
+const CLICKHOUSE_CLUSTER_BACKUP_ENABLED_DESCRIPTION = "Whether scheduled backups run. When omitted, a new cluster gets the environment's default, which enables them when the environment has usable backup storage, and an existing cluster keeps its current setting. The API refuses to enable them without usable backup storage."
 const CLICKHOUSE_CLUSTER_KEEPER_DESCRIPTION = "Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required when `replicas` is greater than 1; omit it for no Keeper, or to detach the current one."
 const CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION = "Server-level settings applied to every node, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/server-settings/settings."
 

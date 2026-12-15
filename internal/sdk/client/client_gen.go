@@ -1686,7 +1686,19 @@ func (t *AWSEnvSpecFragment_ClickHouseClusters_ServerSettings) GetValue() string
 	return t.Value
 }
 
+type AWSEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type AWSEnvSpecFragment_ClickHouseClusters struct {
+	Backup         AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                  "json:\"image\" graphql:\"image\""
@@ -1703,6 +1715,12 @@ type AWSEnvSpecFragment_ClickHouseClusters struct {
 	Zones          []string                                                "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *AWSEnvSpecFragment_ClickHouseClusters) GetBackup() *AWSEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &AWSEnvSpecFragment_ClickHouseClusters{}
@@ -3236,7 +3254,19 @@ func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_ServerSettings) GetValue() 
 	return t.Value
 }
 
+type GCPEnvHostedSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type GCPEnvHostedSpecFragment_ClickHouseClusters struct {
+	Backup         GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                        "json:\"image\" graphql:\"image\""
@@ -3253,6 +3283,12 @@ type GCPEnvHostedSpecFragment_ClickHouseClusters struct {
 	Zones          []string                                                      "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *GCPEnvHostedSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &GCPEnvHostedSpecFragment_ClickHouseClusters{}
@@ -4745,7 +4781,19 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ServerSetti
 	return t.Value
 }
 
+type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
+	Backup         GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                        "json:\"image\" graphql:\"image\""
@@ -4762,6 +4810,12 @@ type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
 	Zones          []string                                                                      "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetBackup() *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
@@ -5839,7 +5893,19 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Se
 	return t.Value
 }
 
+type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
+	Backup         CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                 "json:\"image\" graphql:\"image\""
@@ -5856,6 +5922,12 @@ type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct
 	Zones          []string                                                                               "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetBackup() *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
@@ -6779,7 +6851,19 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Se
 	return t.Value
 }
 
+type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
+	Backup         UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                 "json:\"image\" graphql:\"image\""
@@ -6796,6 +6880,12 @@ type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct
 	Zones          []string                                                                               "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetBackup() *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
@@ -10498,7 +10588,19 @@ func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCl
 	return t.Value
 }
 
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
+	Backup         GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                          "json:\"image\" graphql:\"image\""
@@ -10515,6 +10617,12 @@ type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCluste
 	Zones          []string                                                                                        "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
@@ -11199,7 +11307,19 @@ func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.Value
 }
 
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
+	Backup         CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -11216,6 +11336,12 @@ type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHo
 	Zones          []string                                                                                                 "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
@@ -11825,7 +11951,19 @@ func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.Value
 }
 
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
 type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
+	Backup         UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
 	Disk           UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -11842,6 +11980,12 @@ type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHo
 	Zones          []string                                                                                                 "json:\"zones\" graphql:\"zones\""
 }
 
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
 func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
 		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
@@ -14716,6 +14860,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			key
 			value
 		}
+		backup {
+			enabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -14975,6 +15122,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 			key
 			value
 		}
+		backup {
+			enabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -15186,6 +15336,9 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		serverSettings {
 			key
 			value
+		}
+		backup {
+			enabled
 		}
 	}
 	clickHouseKeepers {
@@ -16376,6 +16529,9 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 			key
 			value
 		}
+		backup {
+			enabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -16557,6 +16713,9 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 			key
 			value
 		}
+		backup {
+			enabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -16703,6 +16862,9 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 		serverSettings {
 			key
 			value
+		}
+		backup {
+			enabled
 		}
 	}
 	clickHouseKeepers {

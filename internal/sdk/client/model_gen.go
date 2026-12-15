@@ -631,7 +631,7 @@ type AWSEnvEKSAccessEntrySpecInput struct {
 
 // AWS environment VPC endpoint configuration.
 type AWSEnvEndpointSpec struct {
-	// VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+	// VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
 	ServiceName string `json:"serviceName"`
 	// By default, VPC endpoints get assigned $endpoint_service_id.$env_name.altinity.cloud DNS record.
 	// Alias allows to override DNS record name to $alias.$env_name.altinity.cloud.
@@ -642,7 +642,7 @@ type AWSEnvEndpointSpec struct {
 
 // AWS environment VPC endpoint configuration input.
 type AWSEnvEndpointSpecInput struct {
-	// VPC endpoint service name (in $endpoint_service_id.$region.vpce.amazonaws.com format).
+	// VPC endpoint service name (in com.amazonaws.vpce.$region.$endpoint_service_id format).
 	ServiceName string `json:"serviceName"`
 	// By default, VPC endpoints get assigned $endpoint_service_id.$env_name.altinity.cloud DNS record.
 	// Alias allows to override DNS record name to $alias.$env_name.altinity.cloud.
@@ -1297,7 +1297,7 @@ type AWSEnvHostedClickHouseUsersPatchInput struct {
 
 // AWS environment VPC endpoint configuration.
 type AWSEnvHostedEndpointSpec struct {
-	// VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+	// VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
 	ServiceName string `json:"serviceName"`
 	// By default, VPC endpoints get assigned $endpoint_service_id.$env_name.altinity.cloud DNS record.
 	// Alias allows to override DNS record name to $alias.$env_name.altinity.cloud.
@@ -1306,7 +1306,7 @@ type AWSEnvHostedEndpointSpec struct {
 
 // AWS environment VPC endpoint configuration input.
 type AWSEnvHostedEndpointSpecInput struct {
-	// VPC endpoint service name (in $endpoint_service_id.$region.vpce.amazonaws.com format).
+	// VPC endpoint service name (in com.amazonaws.vpce.$region.$endpoint_service_id format).
 	ServiceName string `json:"serviceName"`
 	// By default, VPC endpoints get assigned $endpoint_service_id.$env_name.altinity.cloud DNS record.
 	// Alias allows to override DNS record name to $alias.$env_name.altinity.cloud.
@@ -1490,7 +1490,7 @@ type AWSEnvHostedLoadBalancerInternalSpecInput struct {
 
 // AWS environment internal load balancer status.
 type AWSEnvHostedLoadBalancerInternalStatus struct {
-	// VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format (if any).
+	// VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format (if any).
 	EndpointServiceName *string `json:"endpointServiceName,omitempty"`
 }
 
@@ -1794,7 +1794,7 @@ type AWSEnvLoadBalancerInternalSpecInput struct {
 
 // AWS environment internal load balancer status.
 type AWSEnvLoadBalancerInternalStatus struct {
-	// VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format (if any).
+	// VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format (if any).
 	EndpointServiceName *string `json:"endpointServiceName,omitempty"`
 }
 
@@ -3740,9 +3740,7 @@ type CreateK8SEnvSpecInput struct {
 	// Custom node types.
 	CustomNodeTypes []*K8SEnvCustomNodeTypeSpecInput `json:"customNodeTypes,omitempty"`
 	// Storage classes available to clusters and keepers.
-	// At least one required when provided.
-	//
-	// Omitted: discovered from the Kubernetes cluster. Deprecated, provide them explicitly.
+	// Required: at least one. They must already exist in the Kubernetes cluster.
 	StorageClasses []*K8SEnvStorageClassSpecInput `json:"storageClasses,omitempty"`
 	// Metrics configuration.
 	Metrics *K8SEnvMetricsSpecInput `json:"metrics,omitempty"`
@@ -7132,7 +7130,6 @@ type K8SEnvSpec struct {
 	// Custom node types.
 	CustomNodeTypes []*K8SEnvCustomNodeTypeSpec `json:"customNodeTypes"`
 	// Storage classes available to clusters and keepers.
-	// Empty when they are discovered from the Kubernetes cluster.
 	StorageClasses []*K8SEnvStorageClassSpec `json:"storageClasses"`
 	// Metrics configuration.
 	Metrics *K8SEnvMetricsSpec `json:"metrics"`
@@ -7786,7 +7783,7 @@ type UpdateK8SEnvSpecInput struct {
 	// Storage classes available to clusters and keepers.
 	// At least one required.
 	//
-	// With REPLACE, omitting the field keeps the current list.
+	// Omitting the field keeps the current list, also with REPLACE.
 	StorageClasses []*K8SEnvStorageClassSpecInput `json:"storageClasses,omitempty"`
 	// Metrics configuration.
 	Metrics *K8SEnvMetricsSpecInput `json:"metrics,omitempty"`
