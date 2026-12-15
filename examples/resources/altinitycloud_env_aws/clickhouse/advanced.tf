@@ -77,9 +77,9 @@ resource "altinitycloud_env_aws" "this" {
   // Keyed by name: renaming a key deletes that cluster or Keeper and creates a new, empty one.
   clickhouse_keepers = {
     keeper = {
-      instance_type = "t4g.large"
-      zones         = local.zones
-      replicas      = 3
+      node_type = "t4g.large"
+      zones     = local.zones
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -88,34 +88,28 @@ resource "altinitycloud_env_aws" "this" {
 
   clickhouse_clusters = {
     analytics = {
-      image         = "altinity/clickhouse-server:24.8.14.10459.altinitystable" // omit to get the platform default
-      instance_type = "m6i.large"
-      zones         = local.zones
-      shards        = 1
-      replicas      = 2
-      keeper        = "keeper" // must name one of clickhouse_keepers
+      image     = "altinity/clickhouse-server:24.8.14.10459.altinitystable" // omit to get the platform default
+      node_type = "m6i.large"
+      zones     = local.zones
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper" // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
       // Extra volumes join the default storage policy; names must start with "disk".
       extra_disks = {
-        diskcold = {
+        disk1 = {
           size_in_gib = 500
         }
       }
-      server_settings = [
-        {
-          key   = "max_concurrent_queries"
-          value = "200"
-        }
-      ]
+      server_settings = {
+        max_concurrent_queries = "200"
+      }
       users = {
         app = {
-          profile = "app"
-          quota   = "app"
-          networks = {
-            ips = ["10.0.0.0/8"]
-          }
+          profile   = "app"
+          quota     = "app"
           databases = ["analytics"]
           password = {
             type      = "SHA256_HEX"
@@ -133,12 +127,9 @@ resource "altinitycloud_env_aws" "this" {
       }
       profiles = {
         app = {
-          settings = [
-            {
-              key   = "max_execution_time"
-              value = "30"
-            }
-          ]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
       quotas = {

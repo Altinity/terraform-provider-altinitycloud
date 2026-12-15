@@ -70,6 +70,7 @@ func ValidateClickHouseDataLoss(allow types.Bool, losses []ClickHouseDataLoss) d
 
 // What the env holds right now, managed by Terraform or not.
 type ClickHouseLive struct {
+	SpecRevision   int64
 	ClusterKeepers map[string]string
 	Keepers        []string
 }
@@ -118,8 +119,20 @@ func ClickHouseModifyPlan[C ClickHouseClusterModel, K any](ctx context.Context, 
 }
 
 // Names unknown at plan time slip past the ModifyPlan checks, and the env can change between plan and apply.
-func ValidateClickHouseUpdate[C ClickHouseClusterModel, K any](ctx context.Context, envName string, allowDataLoss types.Bool, priorClusters, plannedClusters map[string]C, priorKeepers, plannedKeepers map[string]K, read ClickHouseLiveReader) diag.Diagnostics {
-	diags := ValidateClickHouseUserPasswords(priorClusters, plannedClusters)
+func ValidateClickHouseUpdate[C ClickHouseClusterModel, K any](ctx context.Context, envName string, allowDataLoss types.Bool, priorRevision types.Int64, patched bool, priorClusters, plannedClusters map[string]C, priorKeepers, plannedKeepers map[string]K, read ClickHouseLiveReader) diag.Diagnostics {
+	var diags diag.Diagnostics
+	// A saved plan is applied without a refresh, and the API takes no expected revision to refuse a stale patch itself.
+	if patched {
+		live, d := read(ctx, envName)
+		diags.Append(d...)
+		diags.Append(rejectStaleClickHouseUpdate(envName, priorRevision, live)...)
+		if diags.HasError() {
+			return diags
+		}
+		read = func(context.Context, string) (*ClickHouseLive, diag.Diagnostics) { return live, nil }
+	}
+
+	diags.Append(ValidateClickHouseUserPasswords(priorClusters, plannedClusters)...)
 	losses := append(ClickHouseRemovalDataLoss(
 		ClickHouseNamesToDelete(priorClusters, plannedClusters),
 		ClickHouseNamesToDelete(priorKeepers, plannedKeepers),
@@ -127,6 +140,17 @@ func ValidateClickHouseUpdate[C ClickHouseClusterModel, K any](ctx context.Conte
 	// The plan already warned about the allowed ones.
 	diags.Append(ValidateClickHouseDataLoss(allowDataLoss, losses).Errors()...)
 	diags.Append(ValidateClickHouseAgainstEnv(ctx, envName, true, priorClusters, plannedClusters, priorKeepers, plannedKeepers, read)...)
+	return diags
+}
+
+func rejectStaleClickHouseUpdate(envName string, priorRevision types.Int64, live *ClickHouseLive) diag.Diagnostics {
+	var diags diag.Diagnostics
+	if live == nil || priorRevision.IsNull() || priorRevision.IsUnknown() || live.SpecRevision == priorRevision.ValueInt64() {
+		return diags
+	}
+	diags.AddAttributeError(path.Root("spec_revision"), "Environment Changed Since Plan",
+		fmt.Sprintf("Env %s changed after Terraform last read it (spec revision %d, now %d). The ClickHouse changes were planned against the old configuration and could undo or delete what changed. Plan again to check them against the current env.",
+			envName, priorRevision.ValueInt64(), live.SpecRevision))
 	return diags
 }
 

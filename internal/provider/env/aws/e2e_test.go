@@ -131,9 +131,9 @@ resource "%s" "dummy" {
 
   clickhouse_keepers = {
     keeper = {
-      instance_type = "t4g.large"
-      zones         = ["us-east-1a", "us-east-1b"]
-      replicas      = 3
+      node_type = "t4g.large"
+      zones     = ["us-east-1a", "us-east-1b"]
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -142,11 +142,11 @@ resource "%s" "dummy" {
 
   clickhouse_clusters = {
     analytics = {
-      instance_type = "m6i.large"
-      zones         = ["us-east-1a", "us-east-1b"]
-      shards        = 1
-      replicas      = 2
-      keeper        = "keeper"
+      node_type = "m6i.large"
+      zones     = ["us-east-1a", "us-east-1b"]
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper"
       disk = {
         size_in_gib = 100
       }
@@ -157,10 +157,9 @@ resource "%s" "dummy" {
       }
       profiles = {
         analysts = {
-          settings = [{
-            key   = "max_execution_time"
-            value = "30"
-          }]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
       quotas = {
@@ -171,10 +170,9 @@ resource "%s" "dummy" {
           }]
         }
       }
-      server_settings = [{
-        key   = "max_concurrent_queries"
-        value = "200"
-      }]
+      server_settings = {
+        max_concurrent_queries = "200"
+      }
     }
   }
 

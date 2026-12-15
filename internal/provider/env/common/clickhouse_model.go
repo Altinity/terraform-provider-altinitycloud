@@ -15,17 +15,12 @@ type ClickHouseClusterModel interface {
 type ClickHouseUserModel struct {
 	Profile                     types.String                 `tfsdk:"profile"`
 	Quota                       types.String                 `tfsdk:"quota"`
-	Networks                    *ClickHouseUserNetworksModel `tfsdk:"networks"`
 	AccessManagement            types.Bool                   `tfsdk:"access_management"`
 	NamedCollectionControl      types.Bool                   `tfsdk:"named_collection_control"`
 	ShowNamedCollectionsSecrets types.Bool                   `tfsdk:"show_named_collections_secrets"`
 	Databases                   types.List                   `tfsdk:"databases"`
 	Grants                      types.List                   `tfsdk:"grants"`
 	Password                    *ClickHouseUserPasswordModel `tfsdk:"password"`
-}
-
-type ClickHouseUserNetworksModel struct {
-	Ips types.List `tfsdk:"ips"`
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.
@@ -35,12 +30,13 @@ type ClickHouseUserPasswordModel struct {
 }
 
 type ClickHouseProfileModel struct {
-	Settings []ClickHouseSettingModel `tfsdk:"settings"`
+	Settings map[string]types.String `tfsdk:"settings"`
 }
 
-type ClickHouseSettingModel struct {
-	Key   types.String `tfsdk:"key"`
-	Value types.String `tfsdk:"value"`
+// The API's shape for one setting, shared so each env only converts its own generated types.
+type ClickHouseSetting struct {
+	Key   string
+	Value string
 }
 
 // gqlgenc generates a distinct fragment type per env, so each env lowers its own into these.
@@ -48,7 +44,6 @@ type ClickHouseUserSpec struct {
 	Name                        string
 	Profile                     string
 	Quota                       string
-	Ips                         []string
 	AccessManagement            bool
 	NamedCollectionControl      bool
 	ShowNamedCollectionsSecrets bool
@@ -59,7 +54,7 @@ type ClickHouseUserSpec struct {
 
 type ClickHouseProfileSpec struct {
 	Name     string
-	Settings []ClickHouseSettingModel
+	Settings []ClickHouseSetting
 }
 
 type ClickHouseQuotaModel struct {

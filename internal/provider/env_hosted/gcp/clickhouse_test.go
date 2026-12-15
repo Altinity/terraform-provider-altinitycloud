@@ -2,13 +2,16 @@ package hosted_env
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -19,14 +22,14 @@ func ptr[T any](v T) *T { return &v }
 
 func minimalClusterModel() GCPEnvHostedClickHouseClusterModel {
 	return GCPEnvHostedClickHouseClusterModel{
-		Image:       types.StringUnknown(),
-		MachineType: types.StringValue("n2d-standard-2"),
-		Zones:       types.ListUnknown(types.StringType),
-		Shards:      types.Int64Value(1),
-		Replicas:    types.Int64Value(1),
-		Stopped:     types.BoolValue(false),
-		Keeper:      types.StringNull(),
-		Disk:        &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(100)},
+		Image:    types.StringUnknown(),
+		NodeType: types.StringValue("n2d-standard-2"),
+		Zones:    types.ListUnknown(types.StringType),
+		Shards:   types.Int64Value(1),
+		Replicas: types.Int64Value(1),
+		Stopped:  types.BoolValue(false),
+		Keeper:   types.StringNull(),
+		Disk:     &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(100)},
 	}
 }
 
@@ -46,16 +49,16 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 	cluster := minimalClusterModel()
 	cluster.Keeper = types.StringValue("keeper")
 	cluster.ExtraDisks = map[string]GCPEnvHostedClickHouseDiskModel{"disk2": {SizeGiB: types.Int64Value(50)}}
-	cluster.Users = map[string]GCPEnvHostedClickHouseUserModel{"app": {
+	cluster.Users = map[string]common.ClickHouseUserModel{"app": {
 		Profile:   types.StringValue("readonly"),
 		Databases: stringList("db"),
 		Grants:    types.ListNull(types.StringType),
 		Password:  &common.ClickHouseUserPasswordModel{Type: types.StringValue("SHA256_HEX"), EncValue: types.StringValue("enc")},
 	}}
 	cluster.Profiles = map[string]common.ClickHouseProfileModel{"readonly": {
-		Settings: []common.ClickHouseSettingModel{{Key: types.StringValue("readonly"), Value: types.StringValue("1")}},
+		Settings: map[string]types.String{"readonly": types.StringValue("1"), "max_threads": types.StringValue("2")},
 	}}
-	cluster.ServerSettings = []common.ClickHouseSettingModel{{Key: types.StringValue("max_connections"), Value: types.StringValue("100")}}
+	cluster.ServerSettings = map[string]types.String{"max_connections": types.StringValue("100")}
 
 	got, diags := clickHouseClustersToSDK(context.Background(), map[string]GCPEnvHostedClickHouseClusterModel{"ch": cluster})
 	if diags.HasError() {
@@ -79,7 +82,7 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		}},
 		Profiles: []*sdk.GCPEnvHostedClickHouseProfileSpecInput{{
 			Name:     "readonly",
-			Settings: []*sdk.GCPEnvHostedClickHouseProfileSettingSpecInput{{Key: "readonly", Value: ptr("1")}},
+			Settings: []*sdk.GCPEnvHostedClickHouseProfileSettingSpecInput{{Key: "max_threads", Value: ptr("2")}, {Key: "readonly", Value: ptr("1")}},
 		}},
 		ServerSettings: []*sdk.GCPEnvHostedClickHouseServerSettingSpecInput{{Key: "max_connections", Value: ptr("100")}},
 	}}
@@ -90,11 +93,11 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 
 func TestClickHouseKeepersToSDK(t *testing.T) {
 	got, diags := clickHouseKeepersToSDK(context.Background(), map[string]GCPEnvHostedClickHouseKeeperModel{"keeper": {
-		MachineType: types.StringValue("e2-standard-2"),
-		Zones:       stringList("us-west1-a"),
-		Replicas:    types.Int64Value(3),
-		Stopped:     types.BoolUnknown(),
-		Disk:        &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(10)},
+		NodeType: types.StringValue("e2-standard-2"),
+		Zones:    stringList("us-west1-a"),
+		Replicas: types.Int64Value(3),
+		Stopped:  types.BoolUnknown(),
+		Disk:     &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(10)},
 	}})
 	if diags.HasError() {
 		t.Fatalf("unexpected diags: %v", diags)
@@ -127,7 +130,7 @@ func TestClickHouseToModelKeepsOnlyOwnedEntriesAndEchoesNulls(t *testing.T) {
 	}
 
 	ch := got["ch"]
-	if ch.MachineType.ValueString() != "n2d-standard-2" || ch.Disk.SizeGiB.ValueInt64() != 100 || ch.Image.ValueString() != "altinity/clickhouse-server:25.8" {
+	if ch.NodeType.ValueString() != "n2d-standard-2" || ch.Disk.SizeGiB.ValueInt64() != 100 || ch.Image.ValueString() != "altinity/clickhouse-server:25.8" {
 		t.Errorf("unexpected cluster: %#v", ch)
 	}
 	if !ch.Keeper.IsNull() {
@@ -138,7 +141,7 @@ func TestClickHouseToModelKeepsOnlyOwnedEntriesAndEchoesNulls(t *testing.T) {
 	}
 
 	emptyUsers := minimalClusterModel()
-	emptyUsers.Users = map[string]GCPEnvHostedClickHouseUserModel{}
+	emptyUsers.Users = map[string]common.ClickHouseUserModel{}
 	got, _ = clickHouseClustersToModel(map[string]GCPEnvHostedClickHouseClusterModel{"ch": emptyUsers}, []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters{owned})
 	if users := got["ch"].Users; users == nil || len(users) != 0 {
 		t.Errorf("an empty users map must stay empty, not null, got %#v", users)
@@ -188,9 +191,9 @@ func TestApplySpecLeavesOmittedClickHouseNull(t *testing.T) {
 
 func TestUpdatePatchesOnlyWhatTerraformChanges(t *testing.T) {
 	keeper := GCPEnvHostedClickHouseKeeperModel{
-		MachineType: types.StringValue("e2-standard-2"),
-		Replicas:    types.Int64Value(1),
-		Disk:        &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(10)},
+		NodeType: types.StringValue("e2-standard-2"),
+		Replicas: types.Int64Value(1),
+		Disk:     &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(10)},
 	}
 	prior := minimalModel()
 	prior.ClickHouseClusters = map[string]GCPEnvHostedClickHouseClusterModel{"same": minimalClusterModel(), "grown": minimalClusterModel(), "dropped": minimalClusterModel()}
@@ -283,5 +286,27 @@ func TestGCPHostedModifyPlanRefusesClickHouseDataLoss(t *testing.T) {
 	}
 	if resp := run(env(false, 2), env(false, 3)); len(resp.Diagnostics) != 0 {
 		t.Errorf("expected raising shards to pass clean, got %v", resp.Diagnostics)
+	}
+}
+
+func TestGCPHostedUpdateRefusesStaleEnv(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"gcpEnvHosted":{"name":"env","specRevision":200,"spec":{"clickHouseClusters":[{"name":"ch"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newGCPHostedResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+	clusters := map[string]GCPEnvHostedClickHouseClusterModel{"ch": minimalClusterModel()}
+	validate := func(priorRevision int64) diag.Diagnostics {
+		return common.ValidateClickHouseUpdate(context.Background(), "env", types.BoolValue(false), types.Int64Value(priorRevision), true,
+			clusters, clusters, map[string]GCPEnvHostedClickHouseKeeperModel(nil), nil, r.readEnvClickHouse)
+	}
+
+	if diags := validate(100); len(diags.Errors()) != 1 || !strings.Contains(diags.Errors()[0].Detail(), "spec revision 100, now 200") {
+		t.Errorf("expected the stale env refused, got %v", diags)
+	}
+	if diags := validate(200); diags.HasError() {
+		t.Errorf("expected a current env to pass, got %v", diags)
 	}
 }

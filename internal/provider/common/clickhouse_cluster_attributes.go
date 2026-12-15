@@ -1,11 +1,9 @@
 package common
 
 import (
-	"fmt"
 	"maps"
 	"regexp"
 
-	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/validators"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -35,17 +33,9 @@ var clickHousePasswordTypes = []string{
 	string(client.AWSEnvClickHouseUserPasswordTypeDoubleSha1Hex),
 }
 
-// The API upserts by name, so a repeated name would silently keep only the last entry.
-func uniqueClickHouseNames(attribute, entry string) validator.List {
-	return validators.UniqueListObjectAttribute(attribute, fmt.Sprintf("Duplicate ClickHouse %s", entry),
-		func(value string) string {
-			return fmt.Sprintf("More than one %s is named %q. Names must be unique within the list.", entry, value)
-		})
-}
-
 var clickHouseExtraDiskNameRegex = regexp.MustCompile("^disk")
 
-// envAttributes holds what differs per cloud: the node type attribute, `disk` and `extra_disks`.
+// envAttributes holds what differs per cloud: `disk` and `extra_disks`.
 func GetClickHouseClustersAttribute(required, optional, computed bool, envAttributes map[string]rschema.Attribute) rschema.MapNestedAttribute {
 	description := CLICKHOUSE_CLUSTERS_DESCRIPTION
 	if computed {
@@ -53,6 +43,7 @@ func GetClickHouseClustersAttribute(required, optional, computed bool, envAttrib
 	}
 
 	attributes := map[string]rschema.Attribute{
+		"node_type": getClickHouseNodeTypeAttribute(CLICKHOUSE_CLUSTER_NODE_TYPE_DESCRIPTION),
 		"image": rschema.StringAttribute{
 			Optional:            true,
 			Computed:            true,
@@ -130,6 +121,7 @@ func GetClickHouseKeepersAttribute(required, optional, computed bool, envAttribu
 	}
 
 	attributes := map[string]rschema.Attribute{
+		"node_type": getClickHouseNodeTypeAttribute(CLICKHOUSE_KEEPER_NODE_TYPE_DESCRIPTION),
 		"zones": rschema.ListAttribute{
 			ElementType:         types.StringType,
 			Optional:            true,
@@ -171,7 +163,7 @@ func GetClickHouseKeepersAttribute(required, optional, computed bool, envAttribu
 	}
 }
 
-func GetClickHouseNodeTypeAttribute(description string) rschema.StringAttribute {
+func getClickHouseNodeTypeAttribute(description string) rschema.StringAttribute {
 	return rschema.StringAttribute{
 		Required:            true,
 		MarkdownDescription: description,
@@ -238,27 +230,14 @@ func GetClickHouseDiskPerformanceAttributes() map[string]rschema.Attribute {
 	}
 }
 
-func getClickHouseSettingsAttribute(description string) rschema.ListNestedAttribute {
-	return rschema.ListNestedAttribute{
+func getClickHouseSettingsAttribute(description string) rschema.MapAttribute {
+	return rschema.MapAttribute{
+		ElementType:         types.StringType,
 		Optional:            true,
 		MarkdownDescription: description,
-		Validators: []validator.List{
-			uniqueClickHouseNames("key", "setting"),
-		},
-		NestedObject: rschema.NestedAttributeObject{
-			Attributes: map[string]rschema.Attribute{
-				"key": rschema.StringAttribute{
-					Required:            true,
-					MarkdownDescription: CLICKHOUSE_SETTING_KEY_DESCRIPTION,
-					Validators: []validator.String{
-						stringvalidator.LengthAtLeast(1),
-					},
-				},
-				"value": rschema.StringAttribute{
-					Required:            true,
-					MarkdownDescription: CLICKHOUSE_SETTING_VALUE_DESCRIPTION,
-				},
-			},
+		Validators: []validator.Map{
+			mapvalidator.KeysAre(stringvalidator.LengthAtLeast(1)),
+			mapvalidator.NoNullValues(),
 		},
 	}
 }
@@ -308,21 +287,6 @@ func getClickHouseUsersAttribute(dataSource bool) rschema.MapNestedAttribute {
 					MarkdownDescription: CLICKHOUSE_USER_QUOTA_DESCRIPTION,
 					Validators: []validator.String{
 						stringvalidator.LengthAtLeast(1),
-					},
-				},
-				"networks": rschema.SingleNestedAttribute{
-					Optional:            true,
-					MarkdownDescription: CLICKHOUSE_USER_NETWORKS_DESCRIPTION,
-					Attributes: map[string]rschema.Attribute{
-						"ips": rschema.ListAttribute{
-							ElementType:         types.StringType,
-							Optional:            true,
-							MarkdownDescription: CLICKHOUSE_USER_NETWORKS_IPS_DESCRIPTION,
-							Validators: []validator.List{
-								listvalidator.SizeAtLeast(1),
-								listvalidator.UniqueValues(),
-							},
-						},
 					},
 				},
 				"access_management": rschema.BoolAttribute{

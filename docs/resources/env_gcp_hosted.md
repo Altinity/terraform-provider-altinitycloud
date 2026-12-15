@@ -14,6 +14,8 @@ Altinity-hosted GCP environment resource. The environment runs in a GCP project 
 
 Unlike `altinitycloud_env_gcp`, an Altinity-hosted environment runs in a GCP project owned by Altinity: there is no cloud connect certificate, no GCP project id and no peering configuration. To reach the environment privately from your own projects, list them in `private_service_consumers` and create a Private Service Connect endpoint against the `private_service_attachment_uri` exposed by `altinitycloud_env_gcp_hosted_status`, then point `*.psc.$env_name.altinity.cloud` at that endpoint from a private DNS zone (see the Private Service Connect example below).
 
+An `altinitycloud_env_certificate` is still needed to set ClickHouse user passwords: `altinitycloud_env_secret` encrypts each password digest with its PEM before it is sent (see the ClickHouse example below).
+
 ## Example Usage
 
 ### Altinity-hosted GCP environment with Public Load Balancer:
@@ -276,9 +278,9 @@ resource "altinitycloud_env_gcp_hosted" "this" {
   // Keyed by name: renaming a key deletes that cluster or Keeper and creates a new, empty one.
   clickhouse_keepers = {
     keeper = {
-      machine_type = "e2-standard-2"
-      zones        = local.zones
-      replicas     = 3
+      node_type = "e2-standard-2"
+      zones     = local.zones
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -287,17 +289,17 @@ resource "altinitycloud_env_gcp_hosted" "this" {
 
   clickhouse_clusters = {
     analytics = {
-      machine_type = "n2d-standard-2"
-      zones        = local.zones
-      shards       = 1
-      replicas     = 2
-      keeper       = "keeper" // must name one of clickhouse_keepers
+      node_type = "n2d-standard-2"
+      zones     = local.zones
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper" // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
       // Extra volumes join the default storage policy; names must start with "disk".
       extra_disks = {
-        diskcold = {
+        disk1 = {
           size_in_gib = 500
         }
       }
@@ -313,12 +315,9 @@ resource "altinitycloud_env_gcp_hosted" "this" {
       }
       profiles = {
         app = {
-          settings = [
-            {
-              key   = "max_execution_time"
-              value = "30"
-            }
-          ]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
     }
@@ -443,7 +442,7 @@ Optional:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_clusters--disk))
-- `machine_type` (String) Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation.
+- `node_type` (String) Node type of the cluster nodes. Must match the `node_type` of a node group with a `CLICKHOUSE` reservation.
 
 Optional:
 
@@ -453,7 +452,7 @@ Optional:
 - `profiles` (Attributes Map) Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles))
 - `quotas` (Attributes Map) Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--quotas))
 - `replicas` (Number) Number of replicas per shard.
-- `server_settings` (Attributes List) Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--server_settings))
+- `server_settings` (Map of String) Server-level settings applied to every node, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/server-settings/settings.
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
 - `users` (Attributes Map) ClickHouse users, keyed by user name. `grafana`, `datadog`, `default`, `clickhouse_operator`, `swarm_access` and `altinity_cloud_backup` are reserved for platform users and are rejected. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
@@ -480,16 +479,7 @@ Required:
 
 Optional:
 
-- `settings` (Attributes List) Session-level settings this profile applies. See https://clickhouse.com/docs/reference/settings/session-settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles--settings))
-
-<a id="nestedatt--clickhouse_clusters--profiles--settings"></a>
-### Nested Schema for `clickhouse_clusters.profiles.settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
+- `settings` (Map of String) Session-level settings this profile applies, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/session-settings.
 
 
 <a id="nestedatt--clickhouse_clusters--quotas"></a>
@@ -536,15 +526,6 @@ Optional:
 
 
 
-<a id="nestedatt--clickhouse_clusters--server_settings"></a>
-### Nested Schema for `clickhouse_clusters.server_settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
-
 <a id="nestedatt--clickhouse_clusters--users"></a>
 ### Nested Schema for `clickhouse_clusters.users`
 
@@ -586,7 +567,7 @@ Optional:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_keepers--disk))
-- `machine_type` (String) Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation.
+- `node_type` (String) Node type of the Keeper nodes. Must match the `node_type` of a node group with a `ZOOKEEPER` reservation.
 
 Optional:
 

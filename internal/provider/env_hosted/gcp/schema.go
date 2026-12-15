@@ -159,23 +159,18 @@ func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rs
 
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
 	clusters := common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
-		"machine_type": common.GetClickHouseNodeTypeAttribute(common.CLICKHOUSE_CLUSTER_INSTANCE_TYPE_DESCRIPTION),
-		"disk":         common.GetClickHouseDiskAttribute(nil),
-		"extra_disks":  common.GetClickHouseExtraDisksAttribute(nil),
+		"disk":        common.GetClickHouseDiskAttribute(nil),
+		"extra_disks": common.GetClickHouseExtraDisksAttribute(nil),
 	})
 	if image, ok := clusters.NestedObject.Attributes["image"].(rschema.StringAttribute); ok {
 		image.MarkdownDescription = common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION
 		clusters.NestedObject.Attributes["image"] = image
-	}
-	if users, ok := clusters.NestedObject.Attributes["users"].(rschema.MapNestedAttribute); ok {
-		delete(users.NestedObject.Attributes, "networks")
 	}
 	return clusters
 }
 
 func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
 	return common.GetClickHouseKeepersAttribute(required, optional, computed, map[string]rschema.Attribute{
-		"machine_type": common.GetClickHouseNodeTypeAttribute(common.CLICKHOUSE_KEEPER_INSTANCE_TYPE_DESCRIPTION),
-		"disk":         common.GetClickHouseDiskAttribute(nil),
+		"disk": common.GetClickHouseDiskAttribute(nil),
 	})
 }

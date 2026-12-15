@@ -11,6 +11,8 @@ description: |-
 
 Unlike `altinitycloud_env_gcp`, an Altinity-hosted environment runs in a GCP project owned by Altinity: there is no cloud connect certificate, no GCP project id and no peering configuration. To reach the environment privately from your own projects, list them in `private_service_consumers` and create a Private Service Connect endpoint against the `private_service_attachment_uri` exposed by `altinitycloud_env_gcp_hosted_status`, then point `*.psc.$env_name.altinity.cloud` at that endpoint from a private DNS zone (see the Private Service Connect example below).
 
+An `altinitycloud_env_certificate` is still needed to set ClickHouse user passwords: `altinitycloud_env_secret` encrypts each password digest with its PEM before it is sent (see the ClickHouse example below).
+
 ## Example Usage
 
 ### Altinity-hosted GCP environment with Public Load Balancer:

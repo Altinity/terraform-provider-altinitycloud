@@ -54,7 +54,7 @@ func (r *GCPEnvHostedResource) readEnvClickHouse(ctx context.Context, envName st
 		return nil, diags
 	}
 
-	live := &common.ClickHouseLive{ClusterKeepers: map[string]string{}}
+	live := &common.ClickHouseLive{SpecRevision: current.GCPEnvHosted.SpecRevision, ClusterKeepers: map[string]string{}}
 	for _, c := range current.GCPEnvHosted.Spec.ClickHouseClusters {
 		if c != nil {
 			live.ClusterKeepers[c.Name] = c.Keeper
@@ -182,7 +182,8 @@ func (r *GCPEnvHostedResource) Update(ctx context.Context, req resource.UpdateRe
 	resp.Diagnostics.Append(diags...)
 	_, sdkEnv, diags := data.toSDK(ctx, &state.GCPEnvHostedModel, unconfirmed)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(common.ValidateClickHouseUpdate(ctx, envName, data.AllowClickHouseDataLoss,
+	patched := sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil
+	resp.Diagnostics.Append(common.ValidateClickHouseUpdate(ctx, envName, data.AllowClickHouseDataLoss, state.SpecRevision, patched,
 		state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers, r.readEnvClickHouse)...)
 	if resp.Diagnostics.HasError() {
 		return

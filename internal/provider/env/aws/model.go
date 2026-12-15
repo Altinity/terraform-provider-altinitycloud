@@ -136,7 +136,7 @@ type AWSEnvIcebergCatalogWatchModel struct {
 // Name-keyed maps: Terraform pairs map entries with prior state by key, where list entries pair by index.
 type AWSEnvClickHouseClusterModel struct {
 	Image          types.String                              `tfsdk:"image"`
-	InstanceType   types.String                              `tfsdk:"instance_type"`
+	NodeType       types.String                              `tfsdk:"node_type"`
 	Zones          types.List                                `tfsdk:"zones"`
 	Shards         types.Int64                               `tfsdk:"shards"`
 	Replicas       types.Int64                               `tfsdk:"replicas"`
@@ -147,15 +147,15 @@ type AWSEnvClickHouseClusterModel struct {
 	Users          map[string]common.ClickHouseUserModel     `tfsdk:"users"`
 	Profiles       map[string]common.ClickHouseProfileModel  `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel    `tfsdk:"quotas"`
-	ServerSettings []common.ClickHouseSettingModel           `tfsdk:"server_settings"`
+	ServerSettings map[string]types.String                   `tfsdk:"server_settings"`
 }
 
 type AWSEnvClickHouseKeeperModel struct {
-	InstanceType types.String                     `tfsdk:"instance_type"`
-	Zones        types.List                       `tfsdk:"zones"`
-	Replicas     types.Int64                      `tfsdk:"replicas"`
-	Stopped      types.Bool                       `tfsdk:"stopped"`
-	Disk         *AWSEnvClickHouseKeeperDiskModel `tfsdk:"disk"`
+	NodeType types.String                     `tfsdk:"node_type"`
+	Zones    types.List                       `tfsdk:"zones"`
+	Replicas types.Int64                      `tfsdk:"replicas"`
+	Stopped  types.Bool                       `tfsdk:"stopped"`
+	Disk     *AWSEnvClickHouseKeeperDiskModel `tfsdk:"disk"`
 }
 
 type AWSEnvClickHouseClusterDiskModel struct {

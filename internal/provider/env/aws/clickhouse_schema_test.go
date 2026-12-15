@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -45,6 +46,42 @@ func TestClickHouseMapsAcceptEmpty(t *testing.T) {
 			if validated.Diagnostics.HasError() {
 				t.Errorf("%s: expected {} to be accepted, got %v", name, validated.Diagnostics)
 			}
+		}
+	}
+}
+
+// A null value has no API form: the setting would be sent without one.
+func TestClickHouseSettingsRejectNullValuesAndEmptyNames(t *testing.T) {
+	ctx := context.Background()
+	cluster := clickHouseEntryAttributes(t, "clickhouse_clusters")
+	profiles, ok := cluster["profiles"].(rschema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected profiles to be a map nested attribute, got %T", cluster["profiles"])
+	}
+
+	for name, a := range map[string]rschema.Attribute{"server_settings": cluster["server_settings"], "settings": profiles.NestedObject.Attributes["settings"]} {
+		settings, ok := a.(rschema.MapAttribute)
+		if !ok || !settings.ElementType.Equal(types.StringType) {
+			t.Fatalf("expected %s to be a map of strings, got %T", name, a)
+		}
+		rejected := func(elements map[string]attr.Value) bool {
+			var diags diag.Diagnostics
+			for _, v := range settings.Validators {
+				validated := &validator.MapResponse{}
+				v.ValidateMap(ctx, validator.MapRequest{Path: path.Root(name), ConfigValue: types.MapValueMust(types.StringType, elements)}, validated)
+				diags.Append(validated.Diagnostics...)
+			}
+			return diags.HasError()
+		}
+
+		if rejected(map[string]attr.Value{"logger/level": types.StringValue("debug"), "empty_value": types.StringValue(""), "unknown": types.StringUnknown()}) {
+			t.Errorf("%s: expected set and unknown values to be accepted", name)
+		}
+		if !rejected(map[string]attr.Value{"max_threads": types.StringNull()}) {
+			t.Errorf("%s: expected a null value to be rejected", name)
+		}
+		if !rejected(map[string]attr.Value{"": types.StringValue("1")}) {
+			t.Errorf("%s: expected an empty setting name to be rejected", name)
 		}
 	}
 }

@@ -168,8 +168,13 @@ func buildObject(objType tftypes.Object) tftypes.Value {
 
 func TestAWSModifyPlanClickHouseDataLoss(t *testing.T) {
 	cfg := awsSchema(t)
+	var applying atomic.Bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		t.Error("expected no env read when no names change")
+		if !applying.Load() {
+			t.Error("expected no env read when no names change")
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","specRevision":200,"spec":{"clickHouseClusters":[{"name":"ch"}]}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	res := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
@@ -271,8 +276,17 @@ func TestAWSModifyPlanClickHouseDataLoss(t *testing.T) {
 		}
 	})
 
-	t.Run("the apply refuses a loss the plan could not see", func(t *testing.T) {
-		plan := env(t, false, cluster(t, 1, []string{"disk1", "disk2"}))
+	stateAt := func(revision int64) tftypes.Value {
+		return buildConfig(t, cfg, map[string]func(tftypes.Type) tftypes.Value{
+			"name":                       func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, "env") },
+			"allow_clickhouse_data_loss": func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, false) },
+			"clickhouse_clusters":        cluster(t, 2, []string{"disk1", "disk2"}),
+			"spec_revision":              func(at tftypes.Type) tftypes.Value { return tftypes.NewValue(at, revision) },
+		})
+	}
+	update := func(t *testing.T, state, plan tftypes.Value) diag.Diagnostics {
+		applying.Store(true)
+		t.Cleanup(func() { applying.Store(false) })
 		resp := resource.UpdateResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: state}}
 		newPrivateState(&resp.Private)
 		res.Update(context.Background(), resource.UpdateRequest{
@@ -281,8 +295,20 @@ func TestAWSModifyPlanClickHouseDataLoss(t *testing.T) {
 			State:   tfsdk.State{Schema: cfg.Schema, Raw: state},
 			Private: resp.Private,
 		}, &resp)
-		if len(resp.Diagnostics.Errors()) != 1 {
-			t.Fatalf("expected the lowered shards refused, got %v", resp.Diagnostics)
+		return resp.Diagnostics
+	}
+
+	t.Run("the apply refuses a loss the plan could not see", func(t *testing.T) {
+		diags := update(t, stateAt(200), env(t, false, cluster(t, 1, []string{"disk1", "disk2"})))
+		if len(diags.Errors()) != 1 || diags.Errors()[0].Summary() != "ClickHouse Data Loss Not Allowed" {
+			t.Fatalf("expected the lowered shards refused, got %v", diags)
+		}
+	})
+
+	t.Run("the apply refuses a plan made before the env changed", func(t *testing.T) {
+		diags := update(t, stateAt(100), env(t, false, cluster(t, 3, []string{"disk1", "disk2"})))
+		if len(diags.Errors()) != 1 || diags.Errors()[0].Summary() != "Environment Changed Since Plan" {
+			t.Fatalf("expected the stale plan refused, got %v", diags)
 		}
 	})
 

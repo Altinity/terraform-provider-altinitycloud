@@ -144,11 +144,18 @@ func TestClickHouseEmptyAPIEchoesMirrorThePlan(t *testing.T) {
 		t.Errorf("empty quotas in the plan must read back empty, not null, got %#v", got)
 	}
 
-	if EmptySliceLike[string](nil) != nil || EmptyMapLike[string](nil) != nil {
+	if EmptyMapLike[string](nil) != nil {
 		t.Error("a null plan must read back null")
 	}
-	if EmptySliceLike([]string{"a"}) == nil || EmptyMapLike(map[string]string{"a": "b"}) == nil {
+	if EmptyMapLike(map[string]string{"a": "b"}) == nil {
 		t.Error("a non-null plan must read back empty, not null")
+	}
+
+	if got := ClickHouseSettingsToModel(nil, []ClickHouseSetting{}); got != nil {
+		t.Errorf("omitted settings must stay nil, got %#v", got)
+	}
+	if got := ClickHouseSettingsToModel(map[string]types.String{"a": types.StringValue("1")}, nil); got == nil || len(got) != 0 {
+		t.Errorf("settings the plan declared must read back empty, not null, got %#v", got)
 	}
 
 	if got := StringListToModel(types.ListNull(types.StringType), []string{}); !got.IsNull() {

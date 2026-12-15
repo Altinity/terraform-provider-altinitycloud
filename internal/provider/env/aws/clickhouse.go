@@ -37,7 +37,7 @@ func clickHouseClustersToDataSourceModel(clusters []*sdk.AWSEnvSpecFragment_Clic
 			model.ExtraDisks = common.EmptyIfNil(model.ExtraDisks)
 			model.Profiles = common.ClickHouseProfilesForDataSource(model.Profiles)
 			model.Quotas = common.EmptyIfNil(model.Quotas)
-			model.ServerSettings = common.EmptySliceIfNil(model.ServerSettings)
+			model.ServerSettings = common.EmptyIfNil(model.ServerSettings)
 			return model
 		})
 	return models, validateClickHouseQuotaLimits(models, clusters)
@@ -55,21 +55,21 @@ func validateClickHouseQuotaLimits(models map[string]AWSEnvClickHouseClusterMode
 }
 
 func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvSpecFragment_ClickHouseClusters) AWSEnvClickHouseClusterModel {
-	var serverSettings []common.ClickHouseSettingModel
+	var serverSettings []common.ClickHouseSetting
 	for _, s := range c.ServerSettings {
 		if s != nil {
-			serverSettings = append(serverSettings, common.ClickHouseSettingModel{Key: types.StringValue(s.Key), Value: types.StringValue(s.Value)})
+			serverSettings = append(serverSettings, common.ClickHouseSetting{Key: s.Key, Value: s.Value})
 		}
 	}
 
 	return AWSEnvClickHouseClusterModel{
-		Image:        types.StringValue(c.Image),
-		InstanceType: types.StringValue(c.InstanceType),
-		Zones:        common.StringListToModel(prior.Zones, c.Zones),
-		Shards:       types.Int64Value(c.Shards),
-		Replicas:     types.Int64Value(c.Replicas),
-		Stopped:      types.BoolValue(c.Stopped),
-		Keeper:       common.StringOrNull(c.Keeper),
+		Image:    types.StringValue(c.Image),
+		NodeType: types.StringValue(c.InstanceType),
+		Zones:    common.StringListToModel(prior.Zones, c.Zones),
+		Shards:   types.Int64Value(c.Shards),
+		Replicas: types.Int64Value(c.Replicas),
+		Stopped:  types.BoolValue(c.Stopped),
+		Keeper:   common.StringOrNull(c.Keeper),
 		Disk: &AWSEnvClickHouseClusterDiskModel{
 			SizeGiB:        types.Int64Value(c.Disk.SizeInGiB),
 			Iops:           common.Int64OrNull(c.Disk.Iops),
@@ -85,10 +85,10 @@ func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvS
 
 func clickHouseKeeperToModel(prior AWSEnvClickHouseKeeperModel, k *sdk.AWSEnvSpecFragment_ClickHouseKeepers) AWSEnvClickHouseKeeperModel {
 	return AWSEnvClickHouseKeeperModel{
-		InstanceType: types.StringValue(k.InstanceType),
-		Zones:        common.StringListToModel(prior.Zones, k.Zones),
-		Replicas:     types.Int64Value(k.Replicas),
-		Stopped:      types.BoolValue(k.Stopped),
+		NodeType: types.StringValue(k.InstanceType),
+		Zones:    common.StringListToModel(prior.Zones, k.Zones),
+		Replicas: types.Int64Value(k.Replicas),
+		Stopped:  types.BoolValue(k.Stopped),
 		Disk: &AWSEnvClickHouseKeeperDiskModel{
 			SizeGiB:        types.Int64Value(k.Disk.SizeInGiB),
 			Iops:           common.Int64OrNull(k.Disk.Iops),
@@ -138,7 +138,6 @@ func clickHouseUserSpecs(users []*sdk.AWSEnvSpecFragment_ClickHouseClusters_User
 			Name:                        u.Name,
 			Profile:                     u.Profile,
 			Quota:                       u.Quota,
-			Ips:                         u.Networks.Ips,
 			AccessManagement:            u.AccessManagement,
 			NamedCollectionControl:      u.NamedCollectionControl,
 			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
@@ -153,9 +152,9 @@ func clickHouseUserSpecs(users []*sdk.AWSEnvSpecFragment_ClickHouseClusters_User
 func clickHouseProfilesToModel(prior map[string]common.ClickHouseProfileModel, profiles []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Profiles) map[string]common.ClickHouseProfileModel {
 	var specs []common.ClickHouseProfileSpec
 	for _, p := range profiles {
-		var settings []common.ClickHouseSettingModel
+		var settings []common.ClickHouseSetting
 		for _, s := range p.Settings {
-			settings = append(settings, common.ClickHouseSettingModel{Key: types.StringValue(s.Key), Value: types.StringValue(s.Value)})
+			settings = append(settings, common.ClickHouseSetting{Key: s.Key, Value: s.Value})
 		}
 		specs = append(specs, common.ClickHouseProfileSpec{Name: p.Name, Settings: settings})
 	}
@@ -187,32 +186,22 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 
 		var profiles []*sdk.AWSEnvClickHouseProfileSpecInput
 		for _, profileName := range common.SortedKeys(c.Profiles) {
-			p := c.Profiles[profileName]
-			var settings []*sdk.AWSEnvClickHouseProfileSettingSpecInput
-			for _, s := range p.Settings {
-				settings = append(settings, &sdk.AWSEnvClickHouseProfileSettingSpecInput{
-					Key:   s.Key.ValueString(),
-					Value: common.KnownStringPointer(s.Value),
-				})
-			}
 			profiles = append(profiles, &sdk.AWSEnvClickHouseProfileSpecInput{
-				Name:     profileName,
-				Settings: settings,
+				Name: profileName,
+				Settings: common.ClickHouseSettingsToSDK(c.Profiles[profileName].Settings, func(key string, value *string) *sdk.AWSEnvClickHouseProfileSettingSpecInput {
+					return &sdk.AWSEnvClickHouseProfileSettingSpecInput{Key: key, Value: value}
+				}),
 			})
 		}
 
-		var serverSettings []*sdk.AWSEnvClickHouseServerSettingSpecInput
-		for _, s := range c.ServerSettings {
-			serverSettings = append(serverSettings, &sdk.AWSEnvClickHouseServerSettingSpecInput{
-				Key:   s.Key.ValueString(),
-				Value: common.KnownStringPointer(s.Value),
-			})
-		}
+		serverSettings := common.ClickHouseSettingsToSDK(c.ServerSettings, func(key string, value *string) *sdk.AWSEnvClickHouseServerSettingSpecInput {
+			return &sdk.AWSEnvClickHouseServerSettingSpecInput{Key: key, Value: value}
+		})
 
 		input = append(input, &sdk.AWSEnvClickHouseClusterSpecInput{
 			Name:           name,
 			Image:          common.KnownStringPointer(c.Image),
-			InstanceType:   c.InstanceType.ValueString(),
+			InstanceType:   c.NodeType.ValueString(),
 			Zones:          zones,
 			Shards:         common.KnownInt64Pointer(c.Shards),
 			Replicas:       common.KnownInt64Pointer(c.Replicas),
@@ -250,7 +239,7 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickH
 
 		input = append(input, &sdk.AWSEnvClickHouseKeeperSpecInput{
 			Name:         name,
-			InstanceType: k.InstanceType.ValueString(),
+			InstanceType: k.NodeType.ValueString(),
 			Zones:        zones,
 			Replicas:     common.KnownInt64Pointer(k.Replicas),
 			Stopped:      common.KnownBoolPointer(k.Stopped),
@@ -314,13 +303,6 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 			databases = append(databases, &sdk.AWSEnvClickHouseUserDatabaseSpecInput{Name: name})
 		}
 
-		var networks *sdk.AWSEnvClickHouseUserNetworksSpecInput
-		if u.Networks != nil {
-			ips, diags := common.StringListToSDK(ctx, u.Networks.Ips)
-			allDiags.Append(diags...)
-			networks = &sdk.AWSEnvClickHouseUserNetworksSpecInput{Ips: ips}
-		}
-
 		var password *sdk.AWSEnvClickHouseUserPasswordSpecInput
 		if u.Password != nil {
 			password = &sdk.AWSEnvClickHouseUserPasswordSpecInput{
@@ -333,7 +315,6 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 			Name:                        name,
 			Profile:                     common.KnownStringPointer(u.Profile),
 			Quota:                       common.KnownStringPointer(u.Quota),
-			Networks:                    networks,
 			AccessManagement:            common.KnownBoolPointer(u.AccessManagement),
 			NamedCollectionControl:      common.KnownBoolPointer(u.NamedCollectionControl),
 			ShowNamedCollectionsSecrets: common.KnownBoolPointer(u.ShowNamedCollectionsSecrets),

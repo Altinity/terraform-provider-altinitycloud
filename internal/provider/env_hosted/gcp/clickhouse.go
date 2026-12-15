@@ -12,7 +12,7 @@ import (
 // Name-keyed maps: Terraform pairs map entries with prior state by key, where list entries pair by index.
 type GCPEnvHostedClickHouseClusterModel struct {
 	Image          types.String                               `tfsdk:"image"`
-	MachineType    types.String                               `tfsdk:"machine_type"`
+	NodeType       types.String                               `tfsdk:"node_type"`
 	Zones          types.List                                 `tfsdk:"zones"`
 	Shards         types.Int64                                `tfsdk:"shards"`
 	Replicas       types.Int64                                `tfsdk:"replicas"`
@@ -20,30 +20,18 @@ type GCPEnvHostedClickHouseClusterModel struct {
 	Keeper         types.String                               `tfsdk:"keeper"`
 	Disk           *GCPEnvHostedClickHouseDiskModel           `tfsdk:"disk"`
 	ExtraDisks     map[string]GCPEnvHostedClickHouseDiskModel `tfsdk:"extra_disks"`
-	Users          map[string]GCPEnvHostedClickHouseUserModel `tfsdk:"users"`
+	Users          map[string]common.ClickHouseUserModel      `tfsdk:"users"`
 	Profiles       map[string]common.ClickHouseProfileModel   `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel     `tfsdk:"quotas"`
-	ServerSettings []common.ClickHouseSettingModel            `tfsdk:"server_settings"`
-}
-
-// The shared user model minus `networks`, which this resource does not expose.
-type GCPEnvHostedClickHouseUserModel struct {
-	Profile                     types.String                        `tfsdk:"profile"`
-	Quota                       types.String                        `tfsdk:"quota"`
-	AccessManagement            types.Bool                          `tfsdk:"access_management"`
-	NamedCollectionControl      types.Bool                          `tfsdk:"named_collection_control"`
-	ShowNamedCollectionsSecrets types.Bool                          `tfsdk:"show_named_collections_secrets"`
-	Databases                   types.List                          `tfsdk:"databases"`
-	Grants                      types.List                          `tfsdk:"grants"`
-	Password                    *common.ClickHouseUserPasswordModel `tfsdk:"password"`
+	ServerSettings map[string]types.String                    `tfsdk:"server_settings"`
 }
 
 type GCPEnvHostedClickHouseKeeperModel struct {
-	MachineType types.String                     `tfsdk:"machine_type"`
-	Zones       types.List                       `tfsdk:"zones"`
-	Replicas    types.Int64                      `tfsdk:"replicas"`
-	Stopped     types.Bool                       `tfsdk:"stopped"`
-	Disk        *GCPEnvHostedClickHouseDiskModel `tfsdk:"disk"`
+	NodeType types.String                     `tfsdk:"node_type"`
+	Zones    types.List                       `tfsdk:"zones"`
+	Replicas types.Int64                      `tfsdk:"replicas"`
+	Stopped  types.Bool                       `tfsdk:"stopped"`
+	Disk     *GCPEnvHostedClickHouseDiskModel `tfsdk:"disk"`
 }
 
 type GCPEnvHostedClickHouseDiskModel struct {
@@ -56,47 +44,7 @@ func (c GCPEnvHostedClickHouseClusterModel) ClickHouseExtraDiskNames() []string 
 	return common.SortedKeys(c.ExtraDisks)
 }
 func (c GCPEnvHostedClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
-	return clickHouseUsersToCommon(c.Users)
-}
-
-func clickHouseUsersToCommon(users map[string]GCPEnvHostedClickHouseUserModel) map[string]common.ClickHouseUserModel {
-	if users == nil {
-		return nil
-	}
-	models := make(map[string]common.ClickHouseUserModel, len(users))
-	for name, u := range users {
-		models[name] = common.ClickHouseUserModel{
-			Profile:                     u.Profile,
-			Quota:                       u.Quota,
-			AccessManagement:            u.AccessManagement,
-			NamedCollectionControl:      u.NamedCollectionControl,
-			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
-			Databases:                   u.Databases,
-			Grants:                      u.Grants,
-			Password:                    u.Password,
-		}
-	}
-	return models
-}
-
-func clickHouseUsersFromCommon(users map[string]common.ClickHouseUserModel) map[string]GCPEnvHostedClickHouseUserModel {
-	if users == nil {
-		return nil
-	}
-	models := make(map[string]GCPEnvHostedClickHouseUserModel, len(users))
-	for name, u := range users {
-		models[name] = GCPEnvHostedClickHouseUserModel{
-			Profile:                     u.Profile,
-			Quota:                       u.Quota,
-			AccessManagement:            u.AccessManagement,
-			NamedCollectionControl:      u.NamedCollectionControl,
-			ShowNamedCollectionsSecrets: u.ShowNamedCollectionsSecrets,
-			Databases:                   u.Databases,
-			Grants:                      u.Grants,
-			Password:                    u.Password,
-		}
-	}
-	return models
+	return c.Users
 }
 
 func clickHouseClustersToModel(prior map[string]GCPEnvHostedClickHouseClusterModel, clusters []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) (map[string]GCPEnvHostedClickHouseClusterModel, diag.Diagnostics) {
@@ -123,11 +71,11 @@ func clickHouseClustersToDataSourceModel(clusters []*sdk.GCPEnvHostedSpecFragmen
 		func(prior GCPEnvHostedClickHouseClusterModel, c *sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) GCPEnvHostedClickHouseClusterModel {
 			model := clickHouseClusterToModel(prior, c)
 			model.Zones = common.EmptyStringListIfNull(model.Zones)
-			model.Users = clickHouseUsersFromCommon(common.ClickHouseAllUsersToModel(clickHouseUserSpecs(c.Users)))
+			model.Users = common.ClickHouseAllUsersToModel(clickHouseUserSpecs(c.Users))
 			model.ExtraDisks = common.EmptyIfNil(model.ExtraDisks)
 			model.Profiles = common.ClickHouseProfilesForDataSource(model.Profiles)
 			model.Quotas = common.EmptyIfNil(model.Quotas)
-			model.ServerSettings = common.EmptySliceIfNil(model.ServerSettings)
+			model.ServerSettings = common.EmptyIfNil(model.ServerSettings)
 			return model
 		})
 	return models, validateClickHouseQuotaLimits(models, clusters)
@@ -145,18 +93,18 @@ func validateClickHouseQuotaLimits(models map[string]GCPEnvHostedClickHouseClust
 }
 
 func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) GCPEnvHostedClickHouseClusterModel {
-	var serverSettings []common.ClickHouseSettingModel
+	var serverSettings []common.ClickHouseSetting
 	for _, s := range c.ServerSettings {
 		if s != nil {
-			serverSettings = append(serverSettings, common.ClickHouseSettingModel{Key: types.StringValue(s.Key), Value: types.StringValue(s.Value)})
+			serverSettings = append(serverSettings, common.ClickHouseSetting{Key: s.Key, Value: s.Value})
 		}
 	}
 
 	var profiles []common.ClickHouseProfileSpec
 	for _, p := range c.Profiles {
-		var settings []common.ClickHouseSettingModel
+		var settings []common.ClickHouseSetting
 		for _, s := range p.Settings {
-			settings = append(settings, common.ClickHouseSettingModel{Key: types.StringValue(s.Key), Value: types.StringValue(s.Value)})
+			settings = append(settings, common.ClickHouseSetting{Key: s.Key, Value: s.Value})
 		}
 		profiles = append(profiles, common.ClickHouseProfileSpec{Name: p.Name, Settings: settings})
 	}
@@ -171,7 +119,7 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 
 	return GCPEnvHostedClickHouseClusterModel{
 		Image:          types.StringValue(c.Image),
-		MachineType:    types.StringValue(c.MachineType),
+		NodeType:       types.StringValue(c.MachineType),
 		Zones:          common.StringListToModel(prior.Zones, c.Zones),
 		Shards:         types.Int64Value(c.Shards),
 		Replicas:       types.Int64Value(c.Replicas),
@@ -179,7 +127,7 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 		Keeper:         common.StringOrNull(c.Keeper),
 		Disk:           &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(c.Disk.SizeInGiB)},
 		ExtraDisks:     extraDisks,
-		Users:          clickHouseUsersFromCommon(common.ClickHouseUsersToModel(clickHouseUsersToCommon(prior.Users), clickHouseUserSpecs(c.Users))),
+		Users:          common.ClickHouseUsersToModel(prior.Users, clickHouseUserSpecs(c.Users)),
 		Profiles:       common.ClickHouseProfilesToModel(prior.Profiles, profiles),
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
@@ -188,11 +136,11 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 
 func clickHouseKeeperToModel(prior GCPEnvHostedClickHouseKeeperModel, k *sdk.GCPEnvHostedSpecFragment_ClickHouseKeepers) GCPEnvHostedClickHouseKeeperModel {
 	return GCPEnvHostedClickHouseKeeperModel{
-		MachineType: types.StringValue(k.MachineType),
-		Zones:       common.StringListToModel(prior.Zones, k.Zones),
-		Replicas:    types.Int64Value(k.Replicas),
-		Stopped:     types.BoolValue(k.Stopped),
-		Disk:        &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(k.Disk.SizeInGiB)},
+		NodeType: types.StringValue(k.MachineType),
+		Zones:    common.StringListToModel(prior.Zones, k.Zones),
+		Replicas: types.Int64Value(k.Replicas),
+		Stopped:  types.BoolValue(k.Stopped),
+		Disk:     &GCPEnvHostedClickHouseDiskModel{SizeGiB: types.Int64Value(k.Disk.SizeInGiB)},
 	}
 }
 
@@ -250,31 +198,22 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]GCPEnvHost
 
 		var profiles []*sdk.GCPEnvHostedClickHouseProfileSpecInput
 		for _, profileName := range common.SortedKeys(c.Profiles) {
-			var settings []*sdk.GCPEnvHostedClickHouseProfileSettingSpecInput
-			for _, s := range c.Profiles[profileName].Settings {
-				settings = append(settings, &sdk.GCPEnvHostedClickHouseProfileSettingSpecInput{
-					Key:   s.Key.ValueString(),
-					Value: common.KnownStringPointer(s.Value),
-				})
-			}
 			profiles = append(profiles, &sdk.GCPEnvHostedClickHouseProfileSpecInput{
-				Name:     profileName,
-				Settings: settings,
+				Name: profileName,
+				Settings: common.ClickHouseSettingsToSDK(c.Profiles[profileName].Settings, func(key string, value *string) *sdk.GCPEnvHostedClickHouseProfileSettingSpecInput {
+					return &sdk.GCPEnvHostedClickHouseProfileSettingSpecInput{Key: key, Value: value}
+				}),
 			})
 		}
 
-		var serverSettings []*sdk.GCPEnvHostedClickHouseServerSettingSpecInput
-		for _, s := range c.ServerSettings {
-			serverSettings = append(serverSettings, &sdk.GCPEnvHostedClickHouseServerSettingSpecInput{
-				Key:   s.Key.ValueString(),
-				Value: common.KnownStringPointer(s.Value),
-			})
-		}
+		serverSettings := common.ClickHouseSettingsToSDK(c.ServerSettings, func(key string, value *string) *sdk.GCPEnvHostedClickHouseServerSettingSpecInput {
+			return &sdk.GCPEnvHostedClickHouseServerSettingSpecInput{Key: key, Value: value}
+		})
 
 		input = append(input, &sdk.GCPEnvHostedClickHouseClusterSpecInput{
 			Name:           name,
 			Image:          common.KnownStringPointer(c.Image),
-			MachineType:    c.MachineType.ValueString(),
+			MachineType:    c.NodeType.ValueString(),
 			Zones:          zones,
 			Shards:         common.KnownInt64Pointer(c.Shards),
 			Replicas:       common.KnownInt64Pointer(c.Replicas),
@@ -308,7 +247,7 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]GCPEnvHosted
 
 		input = append(input, &sdk.GCPEnvHostedClickHouseKeeperSpecInput{
 			Name:        name,
-			MachineType: k.MachineType.ValueString(),
+			MachineType: k.NodeType.ValueString(),
 			Zones:       zones,
 			Replicas:    common.KnownInt64Pointer(k.Replicas),
 			Stopped:     common.KnownBoolPointer(k.Stopped),
@@ -319,7 +258,7 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]GCPEnvHosted
 	return input, allDiags
 }
 
-func clickHouseUsersToSDK(ctx context.Context, users map[string]GCPEnvHostedClickHouseUserModel) ([]*sdk.GCPEnvHostedClickHouseUserSpecInput, diag.Diagnostics) {
+func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHouseUserModel) ([]*sdk.GCPEnvHostedClickHouseUserSpecInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
 	var input []*sdk.GCPEnvHostedClickHouseUserSpecInput
 
@@ -362,7 +301,7 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]GCPEnvHostedClic
 func withoutUnchangedPasswords(clusters, prior map[string]GCPEnvHostedClickHouseClusterModel) map[string]GCPEnvHostedClickHouseClusterModel {
 	return common.ClickHouseWithoutUnchangedPasswords(clusters, prior,
 		func(c GCPEnvHostedClickHouseClusterModel, users map[string]common.ClickHouseUserModel) GCPEnvHostedClickHouseClusterModel {
-			c.Users = clickHouseUsersFromCommon(users)
+			c.Users = users
 			return c
 		})
 }

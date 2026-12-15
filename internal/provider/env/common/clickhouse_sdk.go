@@ -54,6 +54,14 @@ func ClickHouseQuotasToSDK(quotas map[string]ClickHouseQuotaModel) []*sdk.ClickH
 	return input
 }
 
+func ClickHouseSettingsToSDK[I any](settings map[string]types.String, toInput func(key string, value *string) *I) []*I {
+	var input []*I
+	for _, key := range SortedKeys(settings) {
+		input = append(input, toInput(key, KnownStringPointer(settings[key])))
+	}
+	return input
+}
+
 func StringListToSDK(ctx context.Context, list types.List) ([]string, diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() {
 		return nil, nil

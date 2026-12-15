@@ -98,26 +98,11 @@ func Int64OrNull(value int64) types.Int64 {
 	return types.Int64Value(value)
 }
 
-// A null plan must read back null and an empty one empty, or the post-apply check fails.
-func EmptySliceLike[M any](prior []M) []M {
-	if prior == nil {
-		return nil
-	}
-	return []M{}
-}
-
 func EmptyIfNil[M any](m map[string]M) map[string]M {
 	if m == nil {
 		return map[string]M{}
 	}
 	return m
-}
-
-func EmptySliceIfNil[M any](s []M) []M {
-	if s == nil {
-		return []M{}
-	}
-	return s
 }
 
 func EmptyStringListIfNull(list types.List) types.List {
@@ -127,6 +112,7 @@ func EmptyStringListIfNull(list types.List) types.List {
 	return list
 }
 
+// A null plan must read back null and an empty one empty, or the post-apply check fails.
 func EmptyMapLike[M any](prior map[string]M) map[string]M {
 	if prior == nil {
 		return nil
@@ -281,10 +267,6 @@ func ClickHouseAllUsersToModel(users []ClickHouseUserSpec) map[string]ClickHouse
 		model := clickHouseUserToModel(ClickHouseUserModel{}, u)
 		model.Databases = EmptyStringListIfNull(model.Databases)
 		model.Grants = EmptyStringListIfNull(model.Grants)
-		if model.Networks == nil {
-			model.Networks = &ClickHouseUserNetworksModel{Ips: types.ListNull(types.StringType)}
-		}
-		model.Networks.Ips = EmptyStringListIfNull(model.Networks.Ips)
 		models[u.Name] = model
 	}
 
@@ -298,20 +280,9 @@ func clickHouseUserToModel(prior ClickHouseUserModel, u ClickHouseUserSpec) Clic
 		encValue = prior.Password.EncValue
 	}
 
-	// The API always returns networks, so an omitted block stays null unless it lists addresses.
-	var networks *ClickHouseUserNetworksModel
-	if prior.Networks != nil || len(u.Ips) > 0 {
-		priorIps := types.ListNull(types.StringType)
-		if prior.Networks != nil {
-			priorIps = prior.Networks.Ips
-		}
-		networks = &ClickHouseUserNetworksModel{Ips: StringListToModel(priorIps, u.Ips)}
-	}
-
 	return ClickHouseUserModel{
 		Profile:                     StringOrNull(u.Profile),
 		Quota:                       StringOrNull(u.Quota),
-		Networks:                    networks,
 		AccessManagement:            types.BoolValue(u.AccessManagement),
 		NamedCollectionControl:      types.BoolValue(u.NamedCollectionControl),
 		ShowNamedCollectionsSecrets: types.BoolValue(u.ShowNamedCollectionsSecrets),
@@ -337,19 +308,24 @@ func ClickHouseProfilesToModel(prior map[string]ClickHouseProfileModel, profiles
 	return models
 }
 
-func ClickHouseSettingsToModel(prior, settings []ClickHouseSettingModel) []ClickHouseSettingModel {
+func ClickHouseSettingsToModel(prior map[string]types.String, settings []ClickHouseSetting) map[string]types.String {
 	if len(settings) == 0 {
-		return EmptySliceLike(prior)
+		return EmptyMapLike(prior)
 	}
-	key := func(m ClickHouseSettingModel) string { return m.Key.ValueString() }
-	return ReorderByKey(prior, settings, key, key)
+
+	models := make(map[string]types.String, len(settings))
+	for _, s := range settings {
+		models[s.Key] = types.StringValue(s.Value)
+	}
+
+	return models
 }
 
 // The data source has no config whose null to echo, so nested collections are empty when there is nothing.
 func ClickHouseProfilesForDataSource(profiles map[string]ClickHouseProfileModel) map[string]ClickHouseProfileModel {
 	profiles = EmptyIfNil(profiles)
 	for name, p := range profiles {
-		p.Settings = EmptySliceIfNil(p.Settings)
+		p.Settings = EmptyIfNil(p.Settings)
 		profiles[name] = p
 	}
 	return profiles

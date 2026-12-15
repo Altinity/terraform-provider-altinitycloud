@@ -21,10 +21,6 @@ func UniqueObjectAttribute(attribute, summary string, detail func(value string) 
 	return uniqueObjectAttributeValidator{attribute: attribute, summary: summary, detail: detail}
 }
 
-func UniqueListObjectAttribute(attribute, summary string, detail func(value string) string) validator.List {
-	return uniqueObjectAttributeValidator{attribute: attribute, summary: summary, detail: detail}
-}
-
 func (v uniqueObjectAttributeValidator) Description(_ context.Context) string {
 	return fmt.Sprintf("%s values must be unique", v.attribute)
 }
@@ -34,13 +30,6 @@ func (v uniqueObjectAttributeValidator) MarkdownDescription(ctx context.Context)
 }
 
 func (v uniqueObjectAttributeValidator) ValidateSet(_ context.Context, req validator.SetRequest, resp *validator.SetResponse) {
-	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
-		return
-	}
-	v.validate(req.ConfigValue.Elements(), req.Path, &resp.Diagnostics)
-}
-
-func (v uniqueObjectAttributeValidator) ValidateList(_ context.Context, req validator.ListRequest, resp *validator.ListResponse) {
 	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
 		return
 	}

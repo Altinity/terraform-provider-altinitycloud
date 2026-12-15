@@ -91,7 +91,7 @@ Altinity-hosted GCP environment data source.
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_clusters--disk))
-- `machine_type` (String) Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation.
+- `node_type` (String) Node type of the cluster nodes. Must match the `node_type` of a node group with a `CLICKHOUSE` reservation.
 
 Optional:
 
@@ -101,7 +101,7 @@ Optional:
 - `profiles` (Attributes Map) Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles))
 - `quotas` (Attributes Map) Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--quotas))
 - `replicas` (Number) Number of replicas per shard.
-- `server_settings` (Attributes List) Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--server_settings))
+- `server_settings` (Map of String) Server-level settings applied to every node, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/server-settings/settings.
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
 - `users` (Attributes Map) ClickHouse users, keyed by user name. Users the platform manages, such as `default` and `grafana`, are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
@@ -128,16 +128,7 @@ Required:
 
 Optional:
 
-- `settings` (Attributes List) Session-level settings this profile applies. See https://clickhouse.com/docs/reference/settings/session-settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles--settings))
-
-<a id="nestedatt--clickhouse_clusters--profiles--settings"></a>
-### Nested Schema for `clickhouse_clusters.profiles.settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
+- `settings` (Map of String) Session-level settings this profile applies, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/session-settings.
 
 
 <a id="nestedatt--clickhouse_clusters--quotas"></a>
@@ -184,15 +175,6 @@ Optional:
 
 
 
-<a id="nestedatt--clickhouse_clusters--server_settings"></a>
-### Nested Schema for `clickhouse_clusters.server_settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
-
 <a id="nestedatt--clickhouse_clusters--users"></a>
 ### Nested Schema for `clickhouse_clusters.users`
 
@@ -234,7 +216,7 @@ Optional:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_keepers--disk))
-- `machine_type` (String) Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation.
+- `node_type` (String) Node type of the Keeper nodes. Must match the `node_type` of a node group with a `ZOOKEEPER` reservation.
 
 Optional:
 

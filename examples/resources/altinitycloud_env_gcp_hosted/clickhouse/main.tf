@@ -59,9 +59,9 @@ resource "altinitycloud_env_gcp_hosted" "this" {
   // Keyed by name: renaming a key deletes that cluster or Keeper and creates a new, empty one.
   clickhouse_keepers = {
     keeper = {
-      machine_type = "e2-standard-2"
-      zones        = local.zones
-      replicas     = 3
+      node_type = "e2-standard-2"
+      zones     = local.zones
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -70,17 +70,17 @@ resource "altinitycloud_env_gcp_hosted" "this" {
 
   clickhouse_clusters = {
     analytics = {
-      machine_type = "n2d-standard-2"
-      zones        = local.zones
-      shards       = 1
-      replicas     = 2
-      keeper       = "keeper" // must name one of clickhouse_keepers
+      node_type = "n2d-standard-2"
+      zones     = local.zones
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper" // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
       // Extra volumes join the default storage policy; names must start with "disk".
       extra_disks = {
-        diskcold = {
+        disk1 = {
           size_in_gib = 500
         }
       }
@@ -96,12 +96,9 @@ resource "altinitycloud_env_gcp_hosted" "this" {
       }
       profiles = {
         app = {
-          settings = [
-            {
-              key   = "max_execution_time"
-              value = "30"
-            }
-          ]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
     }
