@@ -102,7 +102,7 @@ func GetClickHouseClustersAttribute(required, optional, computed bool, envAttrib
 		"profiles":        getClickHouseProfilesAttribute(),
 		"quotas":          GetClickHouseQuotasAttribute(),
 		"server_settings": getClickHouseSettingsAttribute(CLICKHOUSE_CLUSTER_SERVER_SETTINGS_DESCRIPTION),
-		"backup":          getClickHouseBackupAttribute(),
+		"backup":          GetClickHouseBackupAttribute(CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
 	}
 	maps.Copy(attributes, envAttributes)
 
@@ -168,11 +168,11 @@ func GetClickHouseKeepersAttribute(required, optional, computed bool, envAttribu
 }
 
 // No default: the API picks one per environment, and leaving it out of an update keeps the current value.
-func getClickHouseBackupAttribute() rschema.SingleNestedAttribute {
+func GetClickHouseBackupAttribute(description string) rschema.SingleNestedAttribute {
 	return rschema.SingleNestedAttribute{
 		Optional:            true,
 		Computed:            true,
-		MarkdownDescription: CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION,
+		MarkdownDescription: description,
 		PlanModifiers: []planmodifier.Object{
 			objectplanmodifier.UseNonNullStateForUnknown(),
 			modifiers.UnknownFieldsObject(),

@@ -317,7 +317,7 @@ resource "altinitycloud_env_aws" "this" {
 }
 ```
 
-Leaving `backup` out keeps the cluster's current setting. The backup schedule and retention are managed in the Altinity Cloud Manager.
+Leaving `backup` out keeps the cluster's current setting. The backup schedule and retention are managed in the Altinity Cloud Manager. On `env_aws`, where backups are stored is set separately, by the environment's `backups`.
 
 ### Upgrade
 
