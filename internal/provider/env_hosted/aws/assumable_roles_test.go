@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"testing"
 
+	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 )
 
@@ -17,7 +18,7 @@ func TestAWSEnvHostedResourceModel_RoundTripsAssumableRoles(t *testing.T) {
 	if diags := model.applySpec(context.Background(), "dummy", spec, 1); diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
-	create, update, diags := model.toSDK(context.Background())
+	create, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}

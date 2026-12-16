@@ -82,7 +82,7 @@ data "altinitycloud_env_aws_status" "this" {
 
 ### ClickHouse clusters
 
-Clusters and Keepers are declared inside the environment with `clickhouse_clusters` and `clickhouse_keepers`, maps keyed by name. A cluster only needs its key, an `instance_type` and a disk size; everything else has a default. See the [ClickHouse clusters guide](../guides/clickhouse-clusters) for users, replication, day-2 operations, import and advanced configuration.
+Clusters and Keepers are declared inside the environment with `clickhouse_clusters` and `clickhouse_keepers`, maps keyed by name. A cluster only needs its key, a `node_type` and a disk size; everything else has a default. See the [ClickHouse clusters guide](../guides/clickhouse-clusters) for users, replication, day-2 operations, import and advanced configuration.
 ```terraform
 resource "altinitycloud_env_certificate" "this" {
   env_name = "acme-staging"
@@ -131,7 +131,7 @@ resource "altinitycloud_env_aws" "this" {
   // Single shard, single replica, default image. Add users to be able to connect.
   clickhouse_clusters = {
     hello = {
-      instance_type = "m6i.large" // must match a node group with the CLICKHOUSE reservation
+      node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
       disk = {
         size_in_gib = 100
       }
@@ -942,7 +942,7 @@ data "altinitycloud_env_aws_status" "this" {
 - `allow_clickhouse_data_loss` (Boolean) Set to `true` to allow an update that deletes ClickHouse data: removing an entry from `clickhouse_clusters` or `clickhouse_keepers`, lowering a cluster's `shards`, or removing a key from its `extra_disks` (renaming a key removes the old disk). Without it, such a plan fails. While `true`, the plan still warns about each of these changes. It does not affect `terraform destroy`, see `force_destroy_clusters` (default `false`).
 - `allow_delete_while_disconnected` (Boolean) Set to `true` to allow deletion of the environment while it is disconnected from the cloud connect. If the the environment is not connected during the deletion process you will end up in a delete timeout (default `false`).
 - `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
-- `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
+- `backups` (Attributes) Configuration for backup storage. Whether each ClickHouse cluster runs backups is set separately, by its `backup.enabled` in `clickhouse_clusters`. (see [below for nested schema](#nestedatt--backups))
 - `clickhouse_clusters` (Attributes Map) ClickHouse clusters managed by this resource, keyed by cluster name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old cluster is deleted along with its data and a new, empty one is created. Clusters created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import). (see [below for nested schema](#nestedatt--clickhouse_clusters))
 - `clickhouse_keepers` (Attributes Map) ClickHouse Keepers managed by this resource, keyed by Keeper name: 2-15 chars, lowercase alphanumerics and hyphens, starting and ending with an alphanumeric. Changing a key is not a rename: the old Keeper is deleted along with its data and a new, empty one is created. Keepers created elsewhere are left alone, and declaring a name that already exists is rejected rather than overwritten; `terraform import` takes only the clusters and Keepers its ID lists (see Import). (see [below for nested schema](#nestedatt--clickhouse_keepers))
 - `cloud_connect` (Boolean) `true` indicates that cloud resources are to be managed via altinity/cloud-connect and `false` means direct management (default `true`). **[IMMUTABLE]**
@@ -1070,17 +1070,18 @@ Required:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_clusters--disk))
-- `instance_type` (String) Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation.
+- `node_type` (String) Node type of the cluster nodes. Must match the `node_type` of a node group with a `CLICKHOUSE` reservation.
 
 Optional:
 
+- `backup` (Attributes) Scheduled backups of the cluster. Their schedule and retention are managed in the Altinity Cloud Manager. Where they are stored is set by the environment's `backups`. (see [below for nested schema](#nestedatt--clickhouse_clusters--backup))
 - `extra_disks` (Attributes Map) Extra data volumes added to the default ClickHouse storage policy, keyed by volume name: 16 chars max, starting with `disk`. A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`; any other name is mounted at `/var/lib/clickhouse<name>`. Each replica receives one volume per entry, and ClickHouse balances new data across the main and extra volumes with the `least_used` strategy. 8 maximum. (see [below for nested schema](#nestedatt--clickhouse_clusters--extra_disks))
 - `image` (String) Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs.
 - `keeper` (String) Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required when `replicas` is greater than 1; omit it for no Keeper, or to detach the current one.
 - `profiles` (Attributes Map) Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles))
 - `quotas` (Attributes Map) Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--quotas))
 - `replicas` (Number) Number of replicas per shard.
-- `server_settings` (Attributes List) Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--server_settings))
+- `server_settings` (Map of String) Server-level settings applied to every node, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/server-settings/settings.
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
 - `users` (Attributes Map) ClickHouse users, keyed by user name. `grafana`, `datadog`, `default`, `clickhouse_operator`, `swarm_access` and `altinity_cloud_backup` are reserved for platform users and are rejected. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
@@ -1097,6 +1098,14 @@ Optional:
 
 - `iops` (Number) Provisioned IOPS. Honored only by storage classes that support it, such as AWS gp3 and io2. When omitted, the storage class default applies.
 - `throughput_in_mibps` (Number) Provisioned throughput in MiB/s. Honored only by storage classes that support it, such as AWS gp3. When omitted, the storage class default applies.
+
+
+<a id="nestedatt--clickhouse_clusters--backup"></a>
+### Nested Schema for `clickhouse_clusters.backup`
+
+Optional:
+
+- `enabled` (Boolean) Whether scheduled backups run. When omitted, a new cluster gets the environment's default, which enables them when the environment has usable backup storage, and an existing cluster keeps its current setting. The API refuses to enable them without usable backup storage.
 
 
 <a id="nestedatt--clickhouse_clusters--extra_disks"></a>
@@ -1117,16 +1126,7 @@ Optional:
 
 Optional:
 
-- `settings` (Attributes List) Session-level settings this profile applies. See https://clickhouse.com/docs/reference/settings/session-settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles--settings))
-
-<a id="nestedatt--clickhouse_clusters--profiles--settings"></a>
-### Nested Schema for `clickhouse_clusters.profiles.settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
+- `settings` (Map of String) Session-level settings this profile applies, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/session-settings.
 
 
 <a id="nestedatt--clickhouse_clusters--quotas"></a>
@@ -1173,15 +1173,6 @@ Optional:
 
 
 
-<a id="nestedatt--clickhouse_clusters--server_settings"></a>
-### Nested Schema for `clickhouse_clusters.server_settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
-
 <a id="nestedatt--clickhouse_clusters--users"></a>
 ### Nested Schema for `clickhouse_clusters.users`
 
@@ -1195,7 +1186,6 @@ Optional:
 - `databases` (List of String) Databases the user is granted access to. All databases when omitted.
 - `grants` (List of String) Grants applied to the user. Cannot be combined with `databases`, `access_management`, `named_collection_control` or `show_named_collections_secrets`.
 - `named_collection_control` (Boolean) Whether the user can create and drop named collections.
-- `networks` (Attributes) Where the user may connect from. (see [below for nested schema](#nestedatt--clickhouse_clusters--users--networks))
 - `profile` (String) Settings profile assigned to this user. Must be one of the cluster's `profiles` or a profile ClickHouse ships with.
 - `quota` (String) Quota assigned to this user. Must be one of the cluster's `quotas`.
 - `show_named_collections_secrets` (Boolean) Whether the user can read secrets stored in named collections.
@@ -1216,14 +1206,6 @@ Optional:
 - `enc_value` (String, Sensitive) Encrypted password digest, in the form declared by `type`. Required when the user is created; omit it afterwards to keep the current password. Write-only: the API never returns it, so the value is kept from the configuration and never refreshed. It is sent only when it or `type` changes in the configuration, so a password changed outside Terraform stays in place until then. Altinity.Cloud requires passwords of at least 12 characters, but the API only receives the digest and cannot check it: validate the length before hashing.
 
 
-<a id="nestedatt--clickhouse_clusters--users--networks"></a>
-### Nested Schema for `clickhouse_clusters.users.networks`
-
-Optional:
-
-- `ips` (List of String) IP addresses or CIDRs the user may connect from. When omitted, only `127.0.0.1` and `::1` are allowed.
-
-
 
 
 <a id="nestedatt--clickhouse_keepers"></a>
@@ -1232,7 +1214,7 @@ Optional:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_keepers--disk))
-- `instance_type` (String) Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation.
+- `node_type` (String) Node type of the Keeper nodes. Must match the `node_type` of a node group with a `ZOOKEEPER` reservation.
 
 Optional:
 

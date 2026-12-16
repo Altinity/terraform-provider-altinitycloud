@@ -7,6 +7,7 @@ import (
 	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
@@ -14,6 +15,7 @@ import (
 var _ resource.Resource = &GCPEnvHostedResource{}
 var _ resource.ResourceWithConfigure = &GCPEnvHostedResource{}
 var _ resource.ResourceWithImportState = &GCPEnvHostedResource{}
+var _ resource.ResourceWithModifyPlan = &GCPEnvHostedResource{}
 var _ resource.ResourceWithValidateConfig = &GCPEnvHostedResource{}
 
 func NewGCPEnvHostedResource() resource.Resource {
@@ -26,6 +28,36 @@ type GCPEnvHostedResource struct {
 
 func (r *GCPEnvHostedResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_env_gcp_hosted"
+}
+
+func (r *GCPEnvHostedResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	r.ImportStateWithClickHouse(ctx, req, resp)
+}
+
+func (r *GCPEnvHostedResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.EnvResourceBase.ModifyPlan(ctx, req, resp)
+	if req.Plan.Raw.IsNull() || resp.Diagnostics.HasError() {
+		return
+	}
+	common.ClickHouseModifyPlan[GCPEnvHostedClickHouseClusterModel, GCPEnvHostedClickHouseKeeperModel](ctx, req, resp, r.readEnvClickHouse)
+}
+
+func (r *GCPEnvHostedResource) readEnvClickHouse(ctx context.Context, envName string) (*common.ClickHouseLive, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	current, err := r.Client.GetGCPEnvHosted(ctx, envName)
+	if err != nil {
+		clientsupport.AddClientError(&diags, fmt.Sprintf("Unable to read env %s to check the planned ClickHouse changes, got error: %s", envName, client.FormatError(err, envName)))
+		return nil, diags
+	}
+	if current.GCPEnvHosted == nil || current.GCPEnvHosted.Spec == nil {
+		return nil, diags
+	}
+
+	spec := current.GCPEnvHosted.Spec
+	return common.NewClickHouseLive(current.GCPEnvHosted.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
+		func(c *client.GCPEnvHostedSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
+		func(k *client.GCPEnvHostedSpecFragment_ClickHouseKeepers) string { return k.Name },
+	), diags
 }
 
 func (r *GCPEnvHostedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -43,8 +75,10 @@ func (r *GCPEnvHostedResource) Create(ctx context.Context, req resource.CreateRe
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "creating resource", map[string]interface{}{"name": envName})
 
-	sdkEnv, _, diags := data.toSDK(ctx)
+	sdkEnv, _, diags := data.toSDK(ctx, nil, common.ClickHouseNames{})
 	resp.Diagnostics.Append(diags...)
+	// User names unknown at plan time skip the ModifyPlan password check.
+	resp.Diagnostics.Append(common.ValidateClickHouseUserPasswords(nil, data.ClickHouseClusters)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -94,7 +128,9 @@ func (r *GCPEnvHostedResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	resp.Diagnostics.Append(data.applySpec(ctx, apiResp.GCPEnvHosted.Name, apiResp.GCPEnvHosted.Spec, apiResp.GCPEnvHosted.SpecRevision)...)
+	common.ReadClickHouse(ctx, req, resp, envName, data.clickHouse(), func() diag.Diagnostics {
+		return data.applySpec(ctx, apiResp.GCPEnvHosted.Name, apiResp.GCPEnvHosted.Spec, apiResp.GCPEnvHosted.SpecRevision)
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -111,22 +147,32 @@ func (r *GCPEnvHostedResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	envName := data.Name.ValueString()
-	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
-
-	_, sdkEnv, diags := data.toSDK(ctx)
-	resp.Diagnostics.Append(diags...)
+	var state *GCPEnvHostedResourceModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	apiResp, err := r.Client.UpdateGCPEnvHosted(ctx, sdkEnv)
-	if err != nil {
-		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
-		return
-	}
+	envName := data.Name.ValueString()
+	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
 
-	resp.Diagnostics.Append(data.applySpec(ctx, envName, apiResp.UpdateGCPEnvHosted.Spec, apiResp.UpdateGCPEnvHosted.SpecRevision)...)
+	var sdkEnv client.UpdateGCPEnvHostedInput
+	var apiResp *client.UpdateGCPEnvHosted
+	common.UpdateClickHouse(ctx, req, resp, envName, state.clickHouse(), data.clickHouse(), common.ClickHouseUpdateSteps{
+		Build: func(unconfirmed common.ClickHouseNames) (bool, diag.Diagnostics) {
+			var diags diag.Diagnostics
+			_, sdkEnv, diags = data.toSDK(ctx, &state.GCPEnvHostedModel, unconfirmed)
+			return sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil, diags
+		},
+		Send: func() (err error) {
+			apiResp, err = r.Client.UpdateGCPEnvHosted(ctx, sdkEnv)
+			return err
+		},
+		Map: func() diag.Diagnostics {
+			return data.applySpec(ctx, envName, apiResp.UpdateGCPEnvHosted.Spec, apiResp.UpdateGCPEnvHosted.SpecRevision)
+		},
+		ReadLive: r.readEnvClickHouse,
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}

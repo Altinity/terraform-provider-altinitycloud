@@ -40,14 +40,14 @@ func chList(t *testing.T, values ...string) types.List {
 
 func minimalClusterModel() AWSEnvClickHouseClusterModel {
 	return AWSEnvClickHouseClusterModel{
-		Image:        types.StringNull(),
-		InstanceType: types.StringValue("m6i.large"),
-		Zones:        types.ListNull(types.StringType),
-		Shards:       types.Int64Null(),
-		Replicas:     types.Int64Null(),
-		Stopped:      types.BoolValue(false),
-		Keeper:       types.StringValue("keeper"),
-		Disk:         &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(100)},
+		Image:    types.StringNull(),
+		NodeType: types.StringValue("m6i.large"),
+		Zones:    types.ListNull(types.StringType),
+		Shards:   types.Int64Null(),
+		Replicas: types.Int64Null(),
+		Stopped:  types.BoolValue(false),
+		Keeper:   types.StringValue("keeper"),
+		Disk:     &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(100)},
 	}
 }
 
@@ -121,12 +121,12 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		model.ExtraDisks = map[string]AWSEnvClickHouseNamedDiskModel{"disk1": {
 			SizeGiB: types.Int64Value(50),
 		}}
-		model.ServerSettings = []AWSEnvClickHouseServerSettingModel{{
-			Key:   types.StringValue("max_concurrent_queries"),
-			Value: types.StringValue("200"),
-		}}
-		model.Profiles = map[string]AWSEnvClickHouseProfileModel{"readonly": {
-			Settings: []AWSEnvClickHouseProfileSettingModel{{Key: types.StringValue("readonly"), Value: types.StringValue("1")}},
+		model.ServerSettings = map[string]types.String{
+			"max_concurrent_queries": types.StringValue("200"),
+			"logger/level":           types.StringValue("debug"),
+		}
+		model.Profiles = map[string]common.ClickHouseProfileModel{"readonly": {
+			Settings: map[string]types.String{"readonly": types.StringValue("1")},
 		}}
 		model.Quotas = map[string]common.ClickHouseQuotaModel{"q": {
 			KeyedBy: types.StringValue("IP_ADDRESS"),
@@ -136,12 +136,11 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 				ReadRows:        types.Int64Null(),
 			}},
 		}}
-		model.Users = map[string]AWSEnvClickHouseUserModel{"app": {
+		model.Users = map[string]common.ClickHouseUserModel{"app": {
 			Profile:   types.StringValue("readonly"),
-			Networks:  &AWSEnvClickHouseUserNetworksModel{Ips: chList(t, "10.0.0.0/8")},
 			Databases: chList(t, "analytics"),
 			Grants:    chList(t, "SELECT ON analytics.*"),
-			Password: &AWSEnvClickHouseUserPasswordModel{
+			Password: &common.ClickHouseUserPasswordModel{
 				Type:     types.StringValue("SHA256_HEX"),
 				EncValue: types.StringValue("deadbeef"),
 			},
@@ -162,10 +161,10 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		if len(c.ExtraDisks) != 1 || c.ExtraDisks[0].Name != "disk1" || c.ExtraDisks[0].SizeInGiB != 50 {
 			t.Errorf("unexpected extra disks: %#v", c.ExtraDisks)
 		}
-		if len(c.ServerSettings) != 1 || *c.ServerSettings[0].Value != "200" {
-			t.Errorf("unexpected server settings: %#v", c.ServerSettings)
+		if len(c.ServerSettings) != 2 || c.ServerSettings[0].Key != "logger/level" || c.ServerSettings[1].Key != "max_concurrent_queries" || *c.ServerSettings[1].Value != "200" {
+			t.Errorf("expected server settings sorted by name, got %#v", c.ServerSettings)
 		}
-		if len(c.Profiles) != 1 || len(c.Profiles[0].Settings) != 1 {
+		if len(c.Profiles) != 1 || len(c.Profiles[0].Settings) != 1 || c.Profiles[0].Settings[0].Key != "readonly" || *c.Profiles[0].Settings[0].Value != "1" {
 			t.Errorf("unexpected profiles: %#v", c.Profiles)
 		}
 
@@ -190,24 +189,9 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		if len(u.Grants) != 1 {
 			t.Errorf("unexpected grants: %v", u.Grants)
 		}
-		if u.Networks == nil || len(u.Networks.Ips) != 1 || u.Networks.Ips[0] != "10.0.0.0/8" {
-			t.Errorf("unexpected networks: %#v", u.Networks)
-		}
-	})
-
-	// The API resets an omitted networks block to localhost only, which is what removing it from config means.
-	t.Run("an omitted networks block is sent as nil", func(t *testing.T) {
-		model := minimalClusterModel()
-		model.Users = map[string]AWSEnvClickHouseUserModel{"app": {
-			Password: &AWSEnvClickHouseUserPasswordModel{Type: types.StringValue("SHA256_HEX")},
-		}}
-
-		got, diags := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": model})
-		if diags.HasError() {
-			t.Fatalf("unexpected diags: %v", diags)
-		}
-		if n := got[0].Users[0].Networks; n != nil {
-			t.Errorf("expected nil networks, got %#v", n)
+		// The resource does not expose networks, so the API default applies to every user it writes.
+		if u.Networks != nil {
+			t.Errorf("expected no networks to be sent, got %#v", u.Networks)
 		}
 	})
 }
@@ -217,11 +201,11 @@ func TestClickHouseKeepersToSDK(t *testing.T) {
 
 	t.Run("omitted optionals stay nil", func(t *testing.T) {
 		got, diags := clickHouseKeepersToSDK(ctx, map[string]AWSEnvClickHouseKeeperModel{"keeper": {
-			InstanceType: types.StringValue("t4g.large"),
-			Zones:        types.ListNull(types.StringType),
-			Replicas:     types.Int64Null(),
-			Stopped:      types.BoolNull(),
-			Disk:         &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
+			NodeType: types.StringValue("t4g.large"),
+			Zones:    types.ListNull(types.StringType),
+			Replicas: types.Int64Null(),
+			Stopped:  types.BoolNull(),
+			Disk:     &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
 		}})
 		if diags.HasError() {
 			t.Fatalf("unexpected diags: %v", diags)
@@ -238,11 +222,11 @@ func TestClickHouseKeepersToSDK(t *testing.T) {
 
 	t.Run("every field round trips", func(t *testing.T) {
 		got, diags := clickHouseKeepersToSDK(ctx, map[string]AWSEnvClickHouseKeeperModel{"keeper": {
-			InstanceType: types.StringValue("t4g.large"),
-			Zones:        chList(t, "us-east-1a"),
-			Replicas:     types.Int64Value(3),
-			Stopped:      types.BoolValue(true),
-			Disk:         &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30), Iops: types.Int64Value(3000)},
+			NodeType: types.StringValue("t4g.large"),
+			Zones:    chList(t, "us-east-1a"),
+			Replicas: types.Int64Value(3),
+			Stopped:  types.BoolValue(true),
+			Disk:     &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30), Iops: types.Int64Value(3000)},
 		}})
 		if diags.HasError() {
 			t.Fatalf("unexpected diags: %v", diags)
@@ -330,7 +314,7 @@ func TestClickHouseClustersToModel(t *testing.T) {
 		fragment.Users = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users{app}
 
 		c := chClustersToModel(t, map[string]AWSEnvClickHouseClusterModel{"ch": {}}, fragment)["ch"]
-		if c.InstanceType.ValueString() != "m6i.large" || c.Keeper.ValueString() != "keeper" || c.Replicas.ValueInt64() != 2 {
+		if c.NodeType.ValueString() != "m6i.large" || c.Keeper.ValueString() != "keeper" || c.Replicas.ValueInt64() != 2 {
 			t.Errorf("unexpected cluster: %#v", c)
 		}
 		if zones := chStrings(t, c.Zones); len(zones) != 1 || zones[0] != "us-east-1a" {
@@ -342,10 +326,10 @@ func TestClickHouseClustersToModel(t *testing.T) {
 		if d := c.ExtraDisks["disk1"]; d.SizeGiB.ValueInt64() != 50 || !d.Iops.IsNull() {
 			t.Errorf("unexpected extra disks: %#v", c.ExtraDisks)
 		}
-		if len(c.ServerSettings) != 1 || c.ServerSettings[0].Value.ValueString() != "200" {
+		if len(c.ServerSettings) != 1 || c.ServerSettings["max_concurrent_queries"].ValueString() != "200" {
 			t.Errorf("unexpected server settings: %#v", c.ServerSettings)
 		}
-		if len(c.Profiles["readonly"].Settings) != 1 {
+		if settings := c.Profiles["readonly"].Settings; len(settings) != 1 || settings["readonly"].ValueString() != "1" {
 			t.Errorf("unexpected profiles: %#v", c.Profiles)
 		}
 		if q := c.Quotas["q"]; q.KeyedBy.ValueString() != "IP_ADDRESS" || q.Intervals[0].Queries.ValueInt64() != 1000 {
@@ -363,12 +347,12 @@ func TestClickHouseClustersToModel(t *testing.T) {
 	t.Run("computed values come back from the API", func(t *testing.T) {
 		// What a create plans: the key is known, every Optional+Computed value is not.
 		planned := map[string]AWSEnvClickHouseClusterModel{"ch": {
-			Image:        types.StringUnknown(),
-			InstanceType: types.StringValue("m6i.large"),
-			Zones:        types.ListUnknown(types.StringType),
-			Shards:       types.Int64Unknown(),
-			Replicas:     types.Int64Unknown(),
-			Keeper:       types.StringUnknown(),
+			Image:    types.StringUnknown(),
+			NodeType: types.StringValue("m6i.large"),
+			Zones:    types.ListUnknown(types.StringType),
+			Shards:   types.Int64Unknown(),
+			Replicas: types.Int64Unknown(),
+			Keeper:   types.StringUnknown(),
 		}}
 
 		c := chClustersToModel(t, planned, minimalClusterFragment("ch"))["ch"]
@@ -399,8 +383,8 @@ func TestClickHouseClustersToModel(t *testing.T) {
 
 		declaredEmpty := chClustersToModel(t, map[string]AWSEnvClickHouseClusterModel{"ch": {
 			ExtraDisks:     map[string]AWSEnvClickHouseNamedDiskModel{},
-			ServerSettings: []AWSEnvClickHouseServerSettingModel{},
-			Users:          map[string]AWSEnvClickHouseUserModel{},
+			ServerSettings: map[string]types.String{},
+			Users:          map[string]common.ClickHouseUserModel{},
 		}}, fragment)["ch"]
 		if declaredEmpty.ExtraDisks == nil || declaredEmpty.ServerSettings == nil || declaredEmpty.Users == nil {
 			t.Errorf("empty collections in the plan must read back empty, not null, got %#v", declaredEmpty)
@@ -456,7 +440,7 @@ func TestClickHouseUsersToModel(t *testing.T) {
 	}
 
 	t.Run("reserved users are dropped", func(t *testing.T) {
-		prior := map[string]AWSEnvClickHouseUserModel{"app": {}}
+		prior := map[string]common.ClickHouseUserModel{"app": {}}
 		got := clickHouseUsersToModel(prior, users(chUser("app"), chUser("grafana"), chUser("datadog"), nil))
 
 		if _, ok := got["app"]; len(got) != 1 || !ok {
@@ -474,8 +458,8 @@ func TestClickHouseUsersToModel(t *testing.T) {
 	})
 
 	t.Run("enc_value comes from prior state, never from the API", func(t *testing.T) {
-		prior := map[string]AWSEnvClickHouseUserModel{"app": {
-			Password: &AWSEnvClickHouseUserPasswordModel{
+		prior := map[string]common.ClickHouseUserModel{"app": {
+			Password: &common.ClickHouseUserPasswordModel{
 				Type:     types.StringValue("SHA256_HEX"),
 				EncValue: types.StringValue("kept-from-config"),
 			},
@@ -488,7 +472,7 @@ func TestClickHouseUsersToModel(t *testing.T) {
 	})
 
 	t.Run("a user absent from prior state has a null enc_value", func(t *testing.T) {
-		got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{}, users(chUser("app")))
+		got := clickHouseUsersToModel(map[string]common.ClickHouseUserModel{}, users(chUser("app")))
 
 		if !got["app"].Password.EncValue.IsNull() {
 			t.Errorf("enc_value = %v, want null", got["app"].Password.EncValue)
@@ -497,7 +481,7 @@ func TestClickHouseUsersToModel(t *testing.T) {
 
 	// Unset values come back as zero values; they must read as null so removing them from config plans a reset.
 	t.Run("unset values read as null", func(t *testing.T) {
-		prior := map[string]AWSEnvClickHouseUserModel{"app": {}}
+		prior := map[string]common.ClickHouseUserModel{"app": {}}
 		got := clickHouseUsersToModel(prior, users(chUser("app")))["app"]
 		if !got.Profile.IsNull() || !got.Quota.IsNull() || !got.Databases.IsNull() || !got.Grants.IsNull() {
 			t.Errorf("expected null profile/quota/databases/grants, got %#v", got)
@@ -515,12 +499,12 @@ func TestClickHouseUsersToModel(t *testing.T) {
 		empty := chUser("app")
 		empty.Grants = []string{}
 
-		got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {}}, users(empty))["app"]
+		got := clickHouseUsersToModel(map[string]common.ClickHouseUserModel{"app": {}}, users(empty))["app"]
 		if !got.Grants.IsNull() {
 			t.Errorf("grants was null in the plan, so [] must come back null, got %#v", got.Grants)
 		}
 
-		got = clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {Grants: chList(t)}}, users(empty))["app"]
+		got = clickHouseUsersToModel(map[string]common.ClickHouseUserModel{"app": {Grants: chList(t)}}, users(empty))["app"]
 		if got.Grants.IsNull() || len(got.Grants.Elements()) != 0 {
 			t.Errorf("grants was [] in the plan, so [] must come back empty, got %#v", got.Grants)
 		}
@@ -529,73 +513,29 @@ func TestClickHouseUsersToModel(t *testing.T) {
 	t.Run("databases follow config order", func(t *testing.T) {
 		app := chUser("app")
 		app.Databases = []*sdk.AWSEnvSpecFragment_ClickHouseClusters_Users_Databases{{Name: "b"}, {Name: "a"}}
-		prior := map[string]AWSEnvClickHouseUserModel{"app": {Databases: chList(t, "a", "b")}}
+		prior := map[string]common.ClickHouseUserModel{"app": {Databases: chList(t, "a", "b")}}
 
 		dbs := chStrings(t, clickHouseUsersToModel(prior, users(app))["app"].Databases)
 		if len(dbs) != 2 || dbs[0] != "a" {
 			t.Errorf("expected config order, got %v", dbs)
 		}
 	})
-
-	t.Run("networks mirror the plan", func(t *testing.T) {
-		withIps := func(ips ...string) *sdk.AWSEnvSpecFragment_ClickHouseClusters_Users {
-			u := chUser("app")
-			u.Networks.Ips = ips
-			return u
-		}
-
-		if got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {}}, users(withIps()))["app"]; got.Networks != nil {
-			t.Errorf("an omitted block must stay null when the API has no addresses, got %#v", got.Networks)
-		}
-
-		// Addresses set outside Terraform must surface as drift, so an omitted block reads them back.
-		got := clickHouseUsersToModel(map[string]AWSEnvClickHouseUserModel{"app": {}}, users(withIps("192.0.2.0/24")))["app"]
-		if got.Networks == nil || len(chStrings(t, got.Networks.Ips)) != 1 {
-			t.Errorf("expected the API's addresses, got %#v", got.Networks)
-		}
-
-		emptyBlock := map[string]AWSEnvClickHouseUserModel{"app": {Networks: &AWSEnvClickHouseUserNetworksModel{Ips: types.ListNull(types.StringType)}}}
-		got = clickHouseUsersToModel(emptyBlock, users(withIps()))["app"]
-		if got.Networks == nil || !got.Networks.Ips.IsNull() {
-			t.Errorf("a block with null ips must read back as such, got %#v", got.Networks)
-		}
-
-		ordered := map[string]AWSEnvClickHouseUserModel{"app": {Networks: &AWSEnvClickHouseUserNetworksModel{Ips: chList(t, "10.0.0.0/8", "192.168.0.0/16")}}}
-		ips := chStrings(t, clickHouseUsersToModel(ordered, users(withIps("192.168.0.0/16", "10.0.0.0/8")))["app"].Networks.Ips)
-		if len(ips) != 2 || ips[0] != "10.0.0.0/8" {
-			t.Errorf("expected config order, got %v", ips)
-		}
-	})
-}
-
-func TestClickHouseSettingsFollowConfigOrder(t *testing.T) {
-	setting := func(key string) AWSEnvClickHouseServerSettingModel {
-		return AWSEnvClickHouseServerSettingModel{Key: types.StringValue(key), Value: types.StringValue("1")}
-	}
-	key := func(m AWSEnvClickHouseServerSettingModel) string { return m.Key.ValueString() }
-
-	prior := []AWSEnvClickHouseServerSettingModel{setting("b"), setting("a")}
-	got := clickHouseSettingsToModel(prior, []AWSEnvClickHouseServerSettingModel{setting("a"), setting("b"), setting("added-elsewhere")}, key)
-
-	if len(got) != 3 || key(got[0]) != "b" || key(got[2]) != "added-elsewhere" {
-		t.Errorf("expected config order with new settings last, got %#v", got)
-	}
 }
 
 func TestValidateClickHouseUserPasswords(t *testing.T) {
-	user := func(encValue types.String) AWSEnvClickHouseUserModel {
-		return AWSEnvClickHouseUserModel{
-			Password: &AWSEnvClickHouseUserPasswordModel{Type: types.StringValue("SHA256_HEX"), EncValue: encValue},
+	user := func(encValue types.String) common.ClickHouseUserModel {
+		return common.ClickHouseUserModel{
+			Password: &common.ClickHouseUserPasswordModel{Type: types.StringValue("SHA256_HEX"), EncValue: encValue},
 		}
 	}
 	type clusters = map[string]AWSEnvClickHouseClusterModel
-	cluster := func(users map[string]AWSEnvClickHouseUserModel) AWSEnvClickHouseClusterModel {
+	cluster := func(users map[string]common.ClickHouseUserModel) AWSEnvClickHouseClusterModel {
 		return AWSEnvClickHouseClusterModel{Users: users}
 	}
 
 	t.Run("a new user needs a password", func(t *testing.T) {
-		planned := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringNull())})}
-		diags := validateClickHouseUserPasswords(nil, planned)
+		planned := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringNull())})}
+		diags := common.ValidateClickHouseUserPasswords(nil, planned)
 		if !diags.HasError() {
 			t.Fatal("expected an error for a new user without enc_value")
 		}
@@ -610,33 +550,33 @@ func TestValidateClickHouseUserPasswords(t *testing.T) {
 	})
 
 	t.Run("an existing user may omit it", func(t *testing.T) {
-		prior := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringValue("kept"))})}
-		planned := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringNull())})}
-		if diags := validateClickHouseUserPasswords(prior, planned); diags.HasError() {
+		prior := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringValue("kept"))})}
+		planned := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringNull())})}
+		if diags := common.ValidateClickHouseUserPasswords(prior, planned); diags.HasError() {
 			t.Errorf("unexpected diags: %v", diags)
 		}
 	})
 
 	t.Run("the same user name in a new cluster is a new user", func(t *testing.T) {
-		prior := clusters{"old": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringValue("kept"))})}
-		planned := clusters{"new": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringNull())})}
-		if !validateClickHouseUserPasswords(prior, planned).HasError() {
+		prior := clusters{"old": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringValue("kept"))})}
+		planned := clusters{"new": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringNull())})}
+		if !common.ValidateClickHouseUserPasswords(prior, planned).HasError() {
 			t.Error("expected an error: the user does not exist in the new cluster")
 		}
 	})
 
 	t.Run("a password type change needs a new password", func(t *testing.T) {
-		prior := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{"app": user(types.StringValue("kept"))})}
+		prior := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{"app": user(types.StringValue("kept"))})}
 		changed := user(types.StringNull())
 		changed.Password.Type = types.StringValue("DOUBLE_SHA1_HEX")
-		planned := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{"app": changed})}
-		if !validateClickHouseUserPasswords(prior, planned).HasError() {
+		planned := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{"app": changed})}
+		if !common.ValidateClickHouseUserPasswords(prior, planned).HasError() {
 			t.Error("expected an error: the API ignores a type change without enc_value")
 		}
 	})
 
 	t.Run("errors come in name order", func(t *testing.T) {
-		missing := map[string]AWSEnvClickHouseUserModel{"a": user(types.StringNull()), "b": user(types.StringNull()), "c": user(types.StringNull())}
+		missing := map[string]common.ClickHouseUserModel{"a": user(types.StringNull()), "b": user(types.StringNull()), "c": user(types.StringNull())}
 		planned := clusters{"x": cluster(missing), "y": cluster(missing), "z": cluster(missing)}
 		var want []string
 		for _, c := range []string{"x", "y", "z"} {
@@ -646,7 +586,7 @@ func TestValidateClickHouseUserPasswords(t *testing.T) {
 		}
 		for range 10 {
 			var got []string
-			for _, d := range validateClickHouseUserPasswords(nil, planned).Errors() {
+			for _, d := range common.ValidateClickHouseUserPasswords(nil, planned).Errors() {
 				if withPath, ok := d.(diag.DiagnosticWithPath); ok {
 					got = append(got, withPath.Path().String())
 				}
@@ -658,11 +598,11 @@ func TestValidateClickHouseUserPasswords(t *testing.T) {
 	})
 
 	t.Run("a set or unknown enc_value passes", func(t *testing.T) {
-		planned := clusters{"ch": cluster(map[string]AWSEnvClickHouseUserModel{
+		planned := clusters{"ch": cluster(map[string]common.ClickHouseUserModel{
 			"app":   user(types.StringValue("x")),
 			"other": user(types.StringUnknown()),
 		})}
-		if diags := validateClickHouseUserPasswords(nil, planned); diags.HasError() {
+		if diags := common.ValidateClickHouseUserPasswords(nil, planned); diags.HasError() {
 			t.Errorf("unexpected diags: %v", diags)
 		}
 	})
@@ -690,7 +630,7 @@ func TestClickHouseKeepersToModel(t *testing.T) {
 		if zones := chStrings(t, got.Zones); zones[0] != "us-east-1b" {
 			t.Errorf("expected config order, got %v", zones)
 		}
-		if got.Replicas.ValueInt64() != 3 || got.InstanceType.ValueString() != "t4g.large" {
+		if got.Replicas.ValueInt64() != 3 || got.NodeType.ValueString() != "t4g.large" {
 			t.Errorf("unexpected keeper: %#v", got)
 		}
 		if got.Disk.SizeGiB.ValueInt64() != 30 || !got.Disk.Iops.IsNull() {
@@ -755,8 +695,7 @@ func TestClickHouseDataSourceStateHasEmptyCollections(t *testing.T) {
 
 	bareCluster := path.Root("clickhouse_clusters").AtMapKey("bare")
 	user := bareCluster.AtName("users").AtMapKey("app")
-	for _, p := range []path.Path{bareCluster.AtName("zones"), bareCluster.AtName("server_settings"), bareCluster.AtName("profiles").AtMapKey("p").AtName("settings"),
-		user.AtName("databases"), user.AtName("grants"), user.AtName("networks").AtName("ips")} {
+	for _, p := range []path.Path{bareCluster.AtName("zones"), user.AtName("databases"), user.AtName("grants")} {
 		var l types.List
 		if diags := state.GetAttribute(ctx, p, &l); diags.HasError() {
 			t.Fatalf("unexpected diags: %v", diags)
@@ -771,7 +710,8 @@ func TestClickHouseDataSourceStateHasEmptyCollections(t *testing.T) {
 	}
 
 	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")
-	for _, p := range []path.Path{path.Root("clickhouse_keepers"), cluster.AtName("users"), cluster.AtName("extra_disks"), cluster.AtName("profiles"), cluster.AtName("quotas")} {
+	for _, p := range []path.Path{path.Root("clickhouse_keepers"), cluster.AtName("users"), cluster.AtName("extra_disks"), cluster.AtName("profiles"), cluster.AtName("quotas"),
+		cluster.AtName("server_settings"), bareCluster.AtName("profiles").AtMapKey("p").AtName("settings")} {
 		var m types.Map
 		if diags := state.GetAttribute(ctx, p, &m); diags.HasError() {
 			t.Fatalf("unexpected diags: %v", diags)
@@ -791,9 +731,9 @@ func TestUpdateUsesPatchSoConsoleClustersSurvive(t *testing.T) {
 		Zones:              types.ListNull(types.StringType),
 		ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel()},
 		ClickHouseKeepers: map[string]AWSEnvClickHouseKeeperModel{"keeper": {
-			InstanceType: types.StringValue("t4g.large"),
-			Zones:        types.ListNull(types.StringType),
-			Disk:         &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
+			NodeType: types.StringValue("t4g.large"),
+			Zones:    types.ListNull(types.StringType),
+			Disk:     &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
 		}},
 	}
 
@@ -895,9 +835,9 @@ func TestReadClearsUnconfirmedClickHouse(t *testing.T) {
 
 func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 	keeper := AWSEnvClickHouseKeeperModel{
-		InstanceType: types.StringValue("t4g.large"),
-		Zones:        types.ListNull(types.StringType),
-		Disk:         &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
+		NodeType: types.StringValue("t4g.large"),
+		Zones:    types.ListNull(types.StringType),
+		Disk:     &AWSEnvClickHouseKeeperDiskModel{SizeGiB: types.Int64Value(30)},
 	}
 	resized := minimalClusterModel()
 	resized.Disk = &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(200)}
@@ -935,16 +875,16 @@ func TestUpdateResendsOnlyChangedClickHouseEntries(t *testing.T) {
 }
 
 func TestUpdateResendsClickHousePasswordsOnlyWhenChanged(t *testing.T) {
-	type passwords = map[string]*AWSEnvClickHouseUserPasswordModel
-	password := func(passwordType, encValue string) *AWSEnvClickHouseUserPasswordModel {
-		return &AWSEnvClickHouseUserPasswordModel{Type: types.StringValue(passwordType), EncValue: types.StringValue(encValue)}
+	type passwords = map[string]*common.ClickHouseUserPasswordModel
+	password := func(passwordType, encValue string) *common.ClickHouseUserPasswordModel {
+		return &common.ClickHouseUserPasswordModel{Type: types.StringValue(passwordType), EncValue: types.StringValue(encValue)}
 	}
 	env := func(diskGiB int64, users passwords) AWSEnvModel {
 		c := minimalClusterModel()
 		c.Disk = &AWSEnvClickHouseClusterDiskModel{SizeGiB: types.Int64Value(diskGiB)}
-		c.Users = map[string]AWSEnvClickHouseUserModel{}
+		c.Users = map[string]common.ClickHouseUserModel{}
 		for name, p := range users {
-			c.Users[name] = AWSEnvClickHouseUserModel{Databases: types.ListNull(types.StringType), Grants: types.ListNull(types.StringType), Password: p}
+			c.Users[name] = common.ClickHouseUserModel{Databases: types.ListNull(types.StringType), Grants: types.ListNull(types.StringType), Password: p}
 		}
 		return AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"ch": c}}
 	}
@@ -1108,9 +1048,9 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 	state := map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel()}
 
 	// A name that was unknown at plan time resolves to the console cluster's name by apply.
-	diags := r.validateClickHouseAgainstEnv(context.Background(), "env", true,
+	diags := common.ValidateClickHouseAgainstEnv(context.Background(), "env", true,
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "prod-ch": minimalClusterModel()},
-		nil, map[string]AWSEnvClickHouseKeeperModel{"console-keeper": {}})
+		nil, map[string]AWSEnvClickHouseKeeperModel{"console-keeper": {}}, r.readEnvClickHouse)
 	if len(diags.Errors()) != 2 {
 		t.Fatalf("expected a cluster and a keeper collision, got %v", diags)
 	}
@@ -1120,9 +1060,9 @@ func TestRejectClickHouseCollisionsAtApply(t *testing.T) {
 		}
 	}
 
-	if diags := r.validateClickHouseAgainstEnv(context.Background(), "env", true,
+	if diags := common.ValidateClickHouseAgainstEnv(context.Background(), "env", true,
 		state, map[string]AWSEnvClickHouseClusterModel{"mine": minimalClusterModel(), "fresh": minimalClusterModel()},
-		nil, nil); diags.HasError() {
+		nil, map[string]AWSEnvClickHouseKeeperModel(nil), r.readEnvClickHouse); diags.HasError() {
 		t.Fatalf("expected no collision for a new name, got %v", diags)
 	}
 }
@@ -1229,7 +1169,7 @@ func TestValidateClickHouseKeeperReferences(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			requests.Store(0)
-			diags := r.validateClickHouseAgainstEnv(context.Background(), "env", c.envExists, c.priorClusters, c.clusters, c.priorKeepers, c.keepers)
+			diags := common.ValidateClickHouseAgainstEnv(context.Background(), "env", c.envExists, c.priorClusters, c.clusters, c.priorKeepers, c.keepers, r.readEnvClickHouse)
 
 			var got []path.Path
 			for _, d := range diags.Errors() {
@@ -1629,5 +1569,79 @@ func TestReadDefaultsAllowClickHouseDataLossInOlderStates(t *testing.T) {
 	read.Diagnostics.Append(read.State.GetAttribute(ctx, path.Root("allow_clickhouse_data_loss"), &allow)...)
 	if allow.IsNull() || allow.ValueBool() {
 		t.Errorf("expected false, so upgrading the provider plans no change, got %v", allow)
+	}
+}
+
+func TestValidateClickHouseUpdateRefusesStaleEnv(t *testing.T) {
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","specRevision":200,"spec":{"clickHouseClusters":[{"name":"ch1","keeper":"keeper"}],"clickHouseKeepers":[{"name":"keeper"}]}}}}`)
+	}))
+	t.Cleanup(srv.Close)
+	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
+
+	prior := map[string]AWSEnvClickHouseClusterModel{"ch1": minimalClusterModel()}
+	added := map[string]AWSEnvClickHouseClusterModel{"ch1": minimalClusterModel(), "ch2": minimalClusterModel()}
+	keepers := map[string]AWSEnvClickHouseKeeperModel{"keeper": {}}
+
+	cases := []struct {
+		name          string
+		priorRevision types.Int64
+		patched       bool
+		planned       map[string]AWSEnvClickHouseClusterModel
+		wantStale     bool
+		wantRequests  int32
+	}{
+		{name: "a current env is read once for all checks", priorRevision: types.Int64Value(200), patched: true, planned: added, wantRequests: 1},
+		{name: "an env changed since the refresh is refused", priorRevision: types.Int64Value(100), patched: true, planned: added, wantStale: true, wantRequests: 1},
+		{name: "an update without a ClickHouse patch is not checked", priorRevision: types.Int64Value(100), planned: prior},
+		{name: "a state without a revision is not refused", priorRevision: types.Int64Null(), patched: true, planned: added, wantRequests: 1},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			requests.Store(0)
+			diags := common.ValidateClickHouseUpdate(context.Background(), "env", types.BoolValue(false), c.priorRevision, c.patched,
+				prior, c.planned, keepers, keepers, r.readEnvClickHouse)
+
+			if c.wantStale {
+				if len(diags.Errors()) != 1 || !strings.Contains(diags.Errors()[0].Detail(), "spec revision 100, now 200") {
+					t.Errorf("expected only the stale env error naming both revisions, got %v", diags)
+				}
+			} else if diags.HasError() {
+				t.Errorf("unexpected diags: %v", diags)
+			}
+			if got := requests.Load(); got != c.wantRequests {
+				t.Errorf("expected %d env reads, got %d", c.wantRequests, got)
+			}
+		})
+	}
+}
+
+func TestClickHouseBackupRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	cluster := minimalClusterModel()
+	cluster.Backup = &common.ClickHouseBackupModel{Enabled: types.BoolValue(false)}
+
+	input, diags := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": cluster})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if input[0].Backup == nil || input[0].Backup.Enabled {
+		t.Errorf("expected backups disabled to be sent, got %#v", input[0].Backup)
+	}
+
+	cluster.Backup = nil
+	if input, _ := clickHouseClustersToSDK(ctx, map[string]AWSEnvClickHouseClusterModel{"ch": cluster}); input[0].Backup != nil {
+		t.Errorf("an omitted backup must not be sent, got %#v", input[0].Backup)
+	}
+
+	got := clickHouseClusterToModel(AWSEnvClickHouseClusterModel{}, &sdk.AWSEnvSpecFragment_ClickHouseClusters{
+		Name:   "ch",
+		Backup: sdk.AWSEnvSpecFragment_ClickHouseClusters_Backup{Enabled: true},
+	})
+	if got.Backup == nil || !got.Backup.Enabled.ValueBool() {
+		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
 	}
 }

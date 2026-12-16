@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -45,6 +46,42 @@ func TestClickHouseMapsAcceptEmpty(t *testing.T) {
 			if validated.Diagnostics.HasError() {
 				t.Errorf("%s: expected {} to be accepted, got %v", name, validated.Diagnostics)
 			}
+		}
+	}
+}
+
+// A null value has no API form: the setting would be sent without one.
+func TestClickHouseSettingsRejectNullValuesAndEmptyNames(t *testing.T) {
+	ctx := context.Background()
+	cluster := clickHouseEntryAttributes(t, "clickhouse_clusters")
+	profiles, ok := cluster["profiles"].(rschema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected profiles to be a map nested attribute, got %T", cluster["profiles"])
+	}
+
+	for name, a := range map[string]rschema.Attribute{"server_settings": cluster["server_settings"], "settings": profiles.NestedObject.Attributes["settings"]} {
+		settings, ok := a.(rschema.MapAttribute)
+		if !ok || !settings.ElementType.Equal(types.StringType) {
+			t.Fatalf("expected %s to be a map of strings, got %T", name, a)
+		}
+		rejected := func(elements map[string]attr.Value) bool {
+			var diags diag.Diagnostics
+			for _, v := range settings.Validators {
+				validated := &validator.MapResponse{}
+				v.ValidateMap(ctx, validator.MapRequest{Path: path.Root(name), ConfigValue: types.MapValueMust(types.StringType, elements)}, validated)
+				diags.Append(validated.Diagnostics...)
+			}
+			return diags.HasError()
+		}
+
+		if rejected(map[string]attr.Value{"logger/level": types.StringValue("debug"), "empty_value": types.StringValue(""), "unknown": types.StringUnknown()}) {
+			t.Errorf("%s: expected set and unknown values to be accepted", name)
+		}
+		if !rejected(map[string]attr.Value{"max_threads": types.StringNull()}) {
+			t.Errorf("%s: expected a null value to be rejected", name)
+		}
+		if !rejected(map[string]attr.Value{"": types.StringValue("1")}) {
+			t.Errorf("%s: expected an empty setting name to be rejected", name)
 		}
 	}
 }
@@ -112,9 +149,10 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
 func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 	sticky := map[string]bool{
-		"clickhouse_clusters.image": true,
-		"clickhouse_clusters.zones": true,
-		"clickhouse_keepers.zones":  true,
+		"clickhouse_clusters.image":          true,
+		"clickhouse_clusters.zones":          true,
+		"clickhouse_keepers.zones":           true,
+		"clickhouse_clusters.backup.enabled": true,
 	}
 
 	var walk func(name string, attrs map[string]rschema.Attribute)
@@ -183,5 +221,69 @@ func TestClickHouseEncValueIsSensitiveOnlyInTheResource(t *testing.T) {
 	}
 	if encValue(t, clusters.NestedObject.Attributes).Sensitive {
 		t.Error("the data source's enc_value is always null and must not mark users sensitive")
+	}
+}
+
+// Terraform plans an omitted Optional+Computed object as unknown, which a struct-pointer model cannot decode.
+func TestClickHouseBackupPlanDecodesAndDefersToTheAPI(t *testing.T) {
+	ctx := context.Background()
+	backup, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["backup"].(rschema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("expected backup to be a single nested attribute")
+	}
+	objType, ok := backup.GetType().(types.ObjectType)
+	if !ok {
+		t.Fatalf("expected an object type, got %T", backup.GetType())
+	}
+	object := func(enabled types.Bool) types.Object {
+		return types.ObjectValueMust(objType.AttrTypes, map[string]attr.Value{"enabled": enabled})
+	}
+	plan := func(state, config types.Object) types.Object {
+		planned := config
+		if config.IsNull() {
+			planned = types.ObjectUnknown(objType.AttrTypes)
+		}
+		for _, m := range backup.PlanModifiers {
+			resp := &planmodifier.ObjectResponse{PlanValue: planned}
+			m.PlanModifyObject(ctx, planmodifier.ObjectRequest{StateValue: state, ConfigValue: config, PlanValue: planned}, resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("unexpected diags: %v", resp.Diagnostics)
+			}
+			planned = resp.PlanValue
+		}
+		return planned
+	}
+
+	none := types.ObjectNull(objType.AttrTypes)
+	if got := plan(none, none); !got.Equal(object(types.BoolUnknown())) {
+		t.Errorf("a new cluster without backup should leave enabled to the API, got %v", got)
+	}
+	if got := plan(object(types.BoolValue(false)), none); !got.Equal(object(types.BoolValue(false))) {
+		t.Errorf("an existing cluster without backup should keep its setting, got %v", got)
+	}
+	if got := plan(object(types.BoolValue(false)), object(types.BoolValue(true))); !got.Equal(object(types.BoolValue(true))) {
+		t.Errorf("a configured backup should be planned as configured, got %v", got)
+	}
+
+	resp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, resp)
+	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")
+	tfPlan := tfsdk.Plan{Schema: resp.Schema, Raw: tftypes.NewValue(resp.Schema.Type().TerraformType(ctx), nil)}
+	if diags := tfPlan.SetAttribute(ctx, cluster.AtName("node_type"), "m6i.large"); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if diags := tfPlan.SetAttribute(ctx, cluster.AtName("backup"), plan(none, none)); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	var model AWSEnvResourceModel
+	if diags := tfPlan.Get(ctx, &model); diags.HasError() {
+		t.Fatalf("a plan with an unknown backup.enabled must decode: %v", diags)
+	}
+	input, diags := clickHouseClustersToSDK(ctx, model.ClickHouseClusters)
+	if diags.HasError() || len(input) != 1 {
+		t.Fatalf("unexpected result %#v / %v", input, diags)
+	}
+	if input[0].Backup != nil {
+		t.Errorf("an unknown backup must be left out so the API picks it, got %#v", input[0].Backup)
 	}
 }

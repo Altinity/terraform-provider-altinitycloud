@@ -355,7 +355,7 @@ AWS environment VPC endpoint configuration.
 """
 type AWSEnvEndpointSpec {
   """
-  VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+  VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
   """
   serviceName: String!
   """
@@ -555,7 +555,7 @@ AWS environment internal load balancer status.
 """
 type AWSEnvLoadBalancerInternalStatus {
   """
-  VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format (if any).
+  VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format (if any).
   """
   endpointServiceName: String
 }
@@ -1521,7 +1521,7 @@ AWS environment VPC endpoint configuration input.
 """
 input AWSEnvEndpointSpecInput {
   """
-  VPC endpoint service name (in $endpoint_service_id.$region.vpce.amazonaws.com format).
+  VPC endpoint service name (in com.amazonaws.vpce.$region.$endpoint_service_id format).
   """
   serviceName: String!
   """
@@ -1924,7 +1924,7 @@ AWS environment VPC endpoint configuration.
 """
 type AWSEnvHostedEndpointSpec {
   """
-  VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+  VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
   """
   serviceName: String!
   """
@@ -2061,7 +2061,7 @@ AWS environment internal load balancer status.
 """
 type AWSEnvHostedLoadBalancerInternalStatus {
   """
-  VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format (if any).
+  VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format (if any).
   """
   endpointServiceName: String
 }
@@ -2914,7 +2914,7 @@ AWS environment VPC endpoint configuration input.
 """
 input AWSEnvHostedEndpointSpecInput {
   """
-  VPC endpoint service name (in $endpoint_service_id.$region.vpce.amazonaws.com format).
+  VPC endpoint service name (in com.amazonaws.vpce.$region.$endpoint_service_id format).
   """
   serviceName: String!
   """
@@ -10167,7 +10167,6 @@ type K8SEnvSpec {
   customNodeTypes: [K8SEnvCustomNodeTypeSpec!]!
   """
   Storage classes available to clusters and keepers.
-  Empty when they are discovered from the Kubernetes cluster.
   """
   storageClasses: [K8SEnvStorageClassSpec!]!
   """
@@ -10559,9 +10558,7 @@ input CreateK8SEnvSpecInput {
   customNodeTypes: [K8SEnvCustomNodeTypeSpecInput!]
   """
   Storage classes available to clusters and keepers.
-  At least one required when provided.
-
-  Omitted: discovered from the Kubernetes cluster. Deprecated, provide them explicitly.
+  Required: at least one. They must already exist in the Kubernetes cluster.
   """
   storageClasses: [K8SEnvStorageClassSpecInput!]
   """
@@ -10937,7 +10934,7 @@ input UpdateK8SEnvSpecInput {
   Storage classes available to clusters and keepers.
   At least one required.
 
-  With REPLACE, omitting the field keeps the current list.
+  Omitting the field keeps the current list, also with REPLACE.
   """
   storageClasses: [K8SEnvStorageClassSpecInput!]
   """

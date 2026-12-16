@@ -60,16 +60,12 @@ resource "altinitycloud_env_aws" "this" {
 
   clickhouse_clusters = {
     hello = {
-      instance_type = "m6i.large" // must match a node group with the CLICKHOUSE reservation
+      node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
       disk = {
         size_in_gib = 100
       }
       users = {
         admin = {
-          // Without networks.ips the user can only connect from localhost.
-          networks = {
-            ips = ["0.0.0.0/0"]
-          }
           password = {
             type      = "SHA256_HEX"
             enc_value = altinitycloud_env_secret.admin_password.secret_value

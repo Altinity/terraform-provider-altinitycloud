@@ -57,6 +57,15 @@ type AWSEnvResourceModel struct {
 	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
+func (m *AWSEnvResourceModel) clickHouse() common.ClickHouseAttributes[AWSEnvClickHouseClusterModel, AWSEnvClickHouseKeeperModel] {
+	return common.ClickHouseAttributes[AWSEnvClickHouseClusterModel, AWSEnvClickHouseKeeperModel]{
+		AllowDataLoss: &m.AllowClickHouseDataLoss,
+		SpecRevision:  &m.SpecRevision,
+		Clusters:      &m.ClickHouseClusters,
+		Keepers:       &m.ClickHouseKeepers,
+	}
+}
+
 type AWSEnvDataSourceModel struct {
 	AWSEnvModel
 }
@@ -136,7 +145,7 @@ type AWSEnvIcebergCatalogWatchModel struct {
 // Name-keyed maps: Terraform pairs map entries with prior state by key, where list entries pair by index.
 type AWSEnvClickHouseClusterModel struct {
 	Image          types.String                              `tfsdk:"image"`
-	InstanceType   types.String                              `tfsdk:"instance_type"`
+	NodeType       types.String                              `tfsdk:"node_type"`
 	Zones          types.List                                `tfsdk:"zones"`
 	Shards         types.Int64                               `tfsdk:"shards"`
 	Replicas       types.Int64                               `tfsdk:"replicas"`
@@ -144,18 +153,19 @@ type AWSEnvClickHouseClusterModel struct {
 	Keeper         types.String                              `tfsdk:"keeper"`
 	Disk           *AWSEnvClickHouseClusterDiskModel         `tfsdk:"disk"`
 	ExtraDisks     map[string]AWSEnvClickHouseNamedDiskModel `tfsdk:"extra_disks"`
-	Users          map[string]AWSEnvClickHouseUserModel      `tfsdk:"users"`
-	Profiles       map[string]AWSEnvClickHouseProfileModel   `tfsdk:"profiles"`
+	Users          map[string]common.ClickHouseUserModel     `tfsdk:"users"`
+	Profiles       map[string]common.ClickHouseProfileModel  `tfsdk:"profiles"`
 	Quotas         map[string]common.ClickHouseQuotaModel    `tfsdk:"quotas"`
-	ServerSettings []AWSEnvClickHouseServerSettingModel      `tfsdk:"server_settings"`
+	ServerSettings map[string]types.String                   `tfsdk:"server_settings"`
+	Backup         *common.ClickHouseBackupModel             `tfsdk:"backup"`
 }
 
 type AWSEnvClickHouseKeeperModel struct {
-	InstanceType types.String                     `tfsdk:"instance_type"`
-	Zones        types.List                       `tfsdk:"zones"`
-	Replicas     types.Int64                      `tfsdk:"replicas"`
-	Stopped      types.Bool                       `tfsdk:"stopped"`
-	Disk         *AWSEnvClickHouseKeeperDiskModel `tfsdk:"disk"`
+	NodeType types.String                     `tfsdk:"node_type"`
+	Zones    types.List                       `tfsdk:"zones"`
+	Replicas types.Int64                      `tfsdk:"replicas"`
+	Stopped  types.Bool                       `tfsdk:"stopped"`
+	Disk     *AWSEnvClickHouseKeeperDiskModel `tfsdk:"disk"`
 }
 
 type AWSEnvClickHouseClusterDiskModel struct {
@@ -176,40 +186,13 @@ type AWSEnvClickHouseNamedDiskModel struct {
 	ThroughputMiBs types.Int64 `tfsdk:"throughput_in_mibps"`
 }
 
-type AWSEnvClickHouseProfileModel struct {
-	Settings []AWSEnvClickHouseProfileSettingModel `tfsdk:"settings"`
+func (c AWSEnvClickHouseClusterModel) ClickHouseKeeper() types.String { return c.Keeper }
+func (c AWSEnvClickHouseClusterModel) ClickHouseShards() types.Int64  { return c.Shards }
+func (c AWSEnvClickHouseClusterModel) ClickHouseExtraDiskNames() []string {
+	return common.SortedKeys(c.ExtraDisks)
 }
-
-type AWSEnvClickHouseProfileSettingModel struct {
-	Key   types.String `tfsdk:"key"`
-	Value types.String `tfsdk:"value"`
-}
-
-type AWSEnvClickHouseServerSettingModel struct {
-	Key   types.String `tfsdk:"key"`
-	Value types.String `tfsdk:"value"`
-}
-
-type AWSEnvClickHouseUserModel struct {
-	Profile                     types.String                       `tfsdk:"profile"`
-	Quota                       types.String                       `tfsdk:"quota"`
-	Networks                    *AWSEnvClickHouseUserNetworksModel `tfsdk:"networks"`
-	AccessManagement            types.Bool                         `tfsdk:"access_management"`
-	NamedCollectionControl      types.Bool                         `tfsdk:"named_collection_control"`
-	ShowNamedCollectionsSecrets types.Bool                         `tfsdk:"show_named_collections_secrets"`
-	Databases                   types.List                         `tfsdk:"databases"`
-	Grants                      types.List                         `tfsdk:"grants"`
-	Password                    *AWSEnvClickHouseUserPasswordModel `tfsdk:"password"`
-}
-
-type AWSEnvClickHouseUserNetworksModel struct {
-	Ips types.List `tfsdk:"ips"`
-}
-
-// `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.
-type AWSEnvClickHouseUserPasswordModel struct {
-	Type     types.String `tfsdk:"type"`
-	EncValue types.String `tfsdk:"enc_value"`
+func (c AWSEnvClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
+	return c.Users
 }
 
 // prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.

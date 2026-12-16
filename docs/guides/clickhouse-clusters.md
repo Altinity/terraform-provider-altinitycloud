@@ -9,16 +9,16 @@ description: |-
 
 ClickHouse clusters and Keepers are not standalone resources. They are nested maps on the environment resource, `clickhouse_clusters` and `clickhouse_keepers`, keyed by name. Adding a key creates the entry, editing it updates the entry, and removing the key deletes it along with its data, which the plan only allows with `allow_clickhouse_data_loss = true` (see [Changes that delete data](#changes-that-delete-data)). Users, profiles, quotas and extra disks inside a cluster are keyed by name the same way, so the plan always shows exactly which entry changes.
 
-~> **Note:** Only `altinitycloud_env_aws` supports `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow.
+~> **Note:** `altinitycloud_env_aws`, `altinitycloud_env_aws_hosted` and `altinitycloud_env_gcp_hosted` support `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow. The examples in this guide use `altinitycloud_env_aws`. `altinitycloud_env_aws_hosted` takes the same configuration, except that clusters and Keepers take `zone_ids` (e.g. `use1-az1`) instead of `zones`, like the environment itself. `altinitycloud_env_gcp_hosted` takes the same configuration, except that its disks only have `size_in_gib` (no `iops` or `throughput_in_mibps`).
 
 How the pieces fit together:
 
 - The environment provides **node groups**. Each node group has `reservations` that say what it may run.
-- A Keeper needs a node group with a `ZOOKEEPER` reservation whose `node_type` matches the Keeper's `instance_type`.
-- A cluster needs a node group with a `CLICKHOUSE` reservation whose `node_type` matches the cluster's `instance_type`.
+- A Keeper needs a node group with a `ZOOKEEPER` reservation with the same `node_type` as the Keeper.
+- A cluster needs a node group with a `CLICKHOUSE` reservation with the same `node_type` as the cluster.
 - A Keeper is only needed for replication: a cluster with `replicas` greater than 1 must set `keeper` to the name of a Keeper: an entry in `clickhouse_keepers`, or one that already exists in the environment.
 
-For the complete attribute reference, see [`clickhouse_clusters`](../resources/env_aws#nestedatt--clickhouse_clusters) and `clickhouse_keepers` in the `altinitycloud_env_aws` docs.
+For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters), [`altinitycloud_env_aws_hosted`](../resources/env_aws_hosted#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
 
 ## Prerequisites
 
@@ -30,7 +30,7 @@ For the complete attribute reference, see [`clickhouse_clusters`](../resources/e
 A cluster only needs the same three fields the ACM "Launch a Cluster" dialog asks for:
 
 - its name, as the map key
-- `instance_type`
+- `node_type`
 - `disk.size_in_gib`
 
 Everything else has a default: 1 shard, 1 replica, no Keeper, the platform's current ClickHouse image, and the first three environment zones.
@@ -83,7 +83,7 @@ resource "altinitycloud_env_aws" "this" {
   // Single shard, single replica, default image. Add users to be able to connect.
   clickhouse_clusters = {
     hello = {
-      instance_type = "m6i.large" // must match a node group with the CLICKHOUSE reservation
+      node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
       disk = {
         size_in_gib = 100
       }
@@ -172,16 +172,12 @@ resource "altinitycloud_env_aws" "this" {
 
   clickhouse_clusters = {
     hello = {
-      instance_type = "m6i.large" // must match a node group with the CLICKHOUSE reservation
+      node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
       disk = {
         size_in_gib = 100
       }
       users = {
         admin = {
-          // Without networks.ips the user can only connect from localhost.
-          networks = {
-            ips = ["0.0.0.0/0"]
-          }
           password = {
             type      = "SHA256_HEX"
             enc_value = altinitycloud_env_secret.admin_password.secret_value
@@ -213,7 +209,6 @@ Things to note:
 
 - The variable takes the real password. `sha256()` turns it into the SHA256 hex digest and `altinitycloud_env_secret` encrypts that, so the plain password is never written to the state or sent to the API. If you already have a digest, pass it to the secret's `value` directly.
 - Altinity.Cloud requires passwords of at least 12 characters, but the API only receives the digest and cannot check it. The variable's `validation` block does, at plan time.
-- When `networks.ips` is omitted or empty, the user can only connect from localhost (`127.0.0.1` and `::1`). List CIDRs to open it up.
 - Provisioning is asynchronous. `altinitycloud_env_aws_status` with `wait_for_applied_spec_revision` waits for the environment to be reconciled and surfaces provisioning errors. Without it, Terraform cannot detect failures.
 - The cluster endpoint comes up shortly after the data source returns. See [Connect](#connect).
 
@@ -231,8 +226,6 @@ clickhouse-client --host hello.acme-staging.altinity.cloud --port 9440 --secure 
 
 curl --user 'admin:<password>' 'https://hello.acme-staging.altinity.cloud:8443/?query=SELECT+version()'
 ```
-
-The user's `networks.ips` must include the address you connect from.
 
 To get the endpoint of every cluster in an environment, including ones Terraform does not manage, read them from the data source:
 
@@ -306,6 +299,26 @@ resource "altinitycloud_env_aws" "this" {
 
 ~> **Note:** The API refuses to stop a Keeper while a running cluster uses it. Stop the clusters that use it in the same apply or an earlier one.
 
+### Backups
+
+A new cluster gets the environment's default, which runs scheduled backups when the environment has usable backup storage. Set `backup.enabled` to turn them on or off:
+
+```terraform
+resource "altinitycloud_env_aws" "this" {
+  # ...
+  clickhouse_clusters = {
+    hello = {
+      backup = {
+        enabled = false
+      }
+      # ...
+    }
+  }
+}
+```
+
+Leaving `backup` out keeps the cluster's current setting. The backup schedule and retention are managed in the Altinity Cloud Manager. On `env_aws`, where backups are stored is set separately, by the environment's `backups`.
+
 ### Upgrade
 
 Change `image`, tag included. When `image` is omitted, the platform picks a current image.
@@ -378,6 +391,8 @@ resource "altinitycloud_env_aws" "this" {
 
 The flag does not affect `terraform destroy`. See [Destroy](#destroy).
 
+An apply that changes clusters or Keepers fails if the environment changed after Terraform last read it, for example through the console while a saved plan waited to be applied. The change could otherwise undo or delete what changed without the plan showing it. Plan again to check the changes against the current environment.
+
 ~> **Warning:** Changing a cluster's, Keeper's or extra disk's key is **not** a rename. The old entry is deleted along with its data and a new, empty one is created.
 
 ~> **Warning:** `zones` is immutable on both clusters and Keepers.
@@ -416,15 +431,15 @@ Inside a cluster Terraform manages, the configuration is authoritative: users, p
 
 ### Highly available Keeper
 
-A replicated cluster coordinates through a Keeper. The Keeper's `instance_type` must match a node group with the `ZOOKEEPER` reservation. A Keeper has either 1 replica or 3 for a highly available ensemble.
+A replicated cluster coordinates through a Keeper. The Keeper's `node_type` must match the `node_type` of a node group with the `ZOOKEEPER` reservation. A Keeper has either 1 replica or 3 for a highly available ensemble.
 
 ```terraform
 resource "altinitycloud_env_aws" "this" {
   # ...
   clickhouse_keepers = {
     keeper = {
-      instance_type = "t4g.large"
-      replicas      = 3
+      node_type = "t4g.large"
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -475,7 +490,7 @@ resource "altinitycloud_env_aws" "this" {
 
 ### Server settings
 
-Server-level settings applied to every node. See the [ClickHouse server settings reference](https://clickhouse.com/docs/reference/settings/server-settings/settings).
+Server-level settings applied to every node, as a map of setting name to value. See the [ClickHouse server settings reference](https://clickhouse.com/docs/reference/settings/server-settings/settings).
 
 ```terraform
 resource "altinitycloud_env_aws" "this" {
@@ -483,12 +498,9 @@ resource "altinitycloud_env_aws" "this" {
   clickhouse_clusters = {
     analytics = {
       # ...
-      server_settings = [
-        {
-          key   = "max_concurrent_queries"
-          value = "200"
-        }
-      ]
+      server_settings = {
+        max_concurrent_queries = "200"
+      }
     }
   }
 }
@@ -506,12 +518,9 @@ resource "altinitycloud_env_aws" "this" {
       # ...
       profiles = {
         limited = {
-          settings = [
-            {
-              key   = "max_execution_time"
-              value = "30"
-            }
-          ]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
       quotas = {
@@ -566,8 +575,8 @@ resource "altinitycloud_env_aws" "this" {
   # ...
   clickhouse_keepers = {
     keeper = {
-      instance_type = "t4g.large"
-      replicas      = 3
+      node_type = "t4g.large"
+      replicas  = 3
       # ...
     }
   }
@@ -668,9 +677,9 @@ resource "altinitycloud_env_aws" "this" {
   // Keyed by name: renaming a key deletes that cluster or Keeper and creates a new, empty one.
   clickhouse_keepers = {
     keeper = {
-      instance_type = "t4g.large"
-      zones         = local.zones
-      replicas      = 3
+      node_type = "t4g.large"
+      zones     = local.zones
+      replicas  = 3
       disk = {
         size_in_gib = 30
       }
@@ -679,34 +688,32 @@ resource "altinitycloud_env_aws" "this" {
 
   clickhouse_clusters = {
     analytics = {
-      image         = "altinity/clickhouse-server:24.8.14.10459.altinitystable" // omit to get the platform default
-      instance_type = "m6i.large"
-      zones         = local.zones
-      shards        = 1
-      replicas      = 2
-      keeper        = "keeper" // must name one of clickhouse_keepers
+      image     = "altinity/clickhouse-server:24.8.14.10459.altinitystable" // omit to get the platform default
+      node_type = "m6i.large"
+      zones     = local.zones
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper" // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
       // Extra volumes join the default storage policy; names must start with "disk".
       extra_disks = {
-        diskcold = {
+        disk1 = {
           size_in_gib = 500
         }
       }
-      server_settings = [
-        {
-          key   = "max_concurrent_queries"
-          value = "200"
-        }
-      ]
+      // When omitted, a new cluster gets the environment's default and an existing one keeps its setting.
+      backup = {
+        enabled = true
+      }
+      server_settings = {
+        max_concurrent_queries = "200"
+      }
       users = {
         app = {
-          profile = "app"
-          quota   = "app"
-          networks = {
-            ips = ["10.0.0.0/8"]
-          }
+          profile   = "app"
+          quota     = "app"
           databases = ["analytics"]
           password = {
             type      = "SHA256_HEX"
@@ -724,12 +731,9 @@ resource "altinitycloud_env_aws" "this" {
       }
       profiles = {
         app = {
-          settings = [
-            {
-              key   = "max_execution_time"
-              value = "30"
-            }
-          ]
+          settings = {
+            max_execution_time = "30"
+          }
         }
       }
       quotas = {

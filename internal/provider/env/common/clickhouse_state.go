@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 
+	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -97,26 +98,11 @@ func Int64OrNull(value int64) types.Int64 {
 	return types.Int64Value(value)
 }
 
-// A null plan must read back null and an empty one empty, or the post-apply check fails.
-func EmptySliceLike[M any](prior []M) []M {
-	if prior == nil {
-		return nil
-	}
-	return []M{}
-}
-
 func EmptyIfNil[M any](m map[string]M) map[string]M {
 	if m == nil {
 		return map[string]M{}
 	}
 	return m
-}
-
-func EmptySliceIfNil[M any](s []M) []M {
-	if s == nil {
-		return []M{}
-	}
-	return s
 }
 
 func EmptyStringListIfNull(list types.List) types.List {
@@ -126,6 +112,7 @@ func EmptyStringListIfNull(list types.List) types.List {
 	return list
 }
 
+// A null plan must read back null and an empty one empty, or the post-apply check fails.
 func EmptyMapLike[M any](prior map[string]M) map[string]M {
 	if prior == nil {
 		return nil
@@ -253,4 +240,93 @@ func ValidateClickHouseQuotaLimits(cluster string, quotas []*sdk.ClickHouseQuota
 		}
 	}
 	return diags
+}
+
+// Platform-injected users can never be declared, so keeping them would diverge state from plan.
+func ClickHouseUsersToModel(prior map[string]ClickHouseUserModel, users []ClickHouseUserSpec) map[string]ClickHouseUserModel {
+	models := make(map[string]ClickHouseUserModel, len(users))
+	for _, u := range users {
+		if slices.Contains(clientsupport.ReservedClickHouseUsers, u.Name) {
+			continue
+		}
+		models[u.Name] = clickHouseUserToModel(prior[u.Name], u)
+	}
+
+	if len(models) == 0 {
+		return EmptyMapLike(prior)
+	}
+	return models
+}
+
+func ClickHouseAllUsersToModel(users []ClickHouseUserSpec) map[string]ClickHouseUserModel {
+	models := make(map[string]ClickHouseUserModel, len(users))
+	for _, u := range users {
+		if slices.Contains(clientsupport.ReservedClickHouseUsers, u.Name) {
+			continue
+		}
+		model := clickHouseUserToModel(ClickHouseUserModel{}, u)
+		model.Databases = EmptyStringListIfNull(model.Databases)
+		model.Grants = EmptyStringListIfNull(model.Grants)
+		models[u.Name] = model
+	}
+
+	return models
+}
+
+func clickHouseUserToModel(prior ClickHouseUserModel, u ClickHouseUserSpec) ClickHouseUserModel {
+	// The API never returns enc_value, so it can only come from the config.
+	encValue := types.StringNull()
+	if prior.Password != nil {
+		encValue = prior.Password.EncValue
+	}
+
+	return ClickHouseUserModel{
+		Profile:                     StringOrNull(u.Profile),
+		Quota:                       StringOrNull(u.Quota),
+		AccessManagement:            types.BoolValue(u.AccessManagement),
+		NamedCollectionControl:      types.BoolValue(u.NamedCollectionControl),
+		ShowNamedCollectionsSecrets: types.BoolValue(u.ShowNamedCollectionsSecrets),
+		Databases:                   StringListToModel(prior.Databases, u.Databases),
+		Grants:                      StringListToModel(prior.Grants, u.Grants),
+		Password: &ClickHouseUserPasswordModel{
+			Type:     types.StringValue(u.PasswordType),
+			EncValue: encValue,
+		},
+	}
+}
+
+func ClickHouseProfilesToModel(prior map[string]ClickHouseProfileModel, profiles []ClickHouseProfileSpec) map[string]ClickHouseProfileModel {
+	if len(profiles) == 0 {
+		return EmptyMapLike(prior)
+	}
+
+	models := make(map[string]ClickHouseProfileModel, len(profiles))
+	for _, p := range profiles {
+		models[p.Name] = ClickHouseProfileModel{Settings: ClickHouseSettingsToModel(prior[p.Name].Settings, p.Settings)}
+	}
+
+	return models
+}
+
+func ClickHouseSettingsToModel(prior map[string]types.String, settings []ClickHouseSetting) map[string]types.String {
+	if len(settings) == 0 {
+		return EmptyMapLike(prior)
+	}
+
+	models := make(map[string]types.String, len(settings))
+	for _, s := range settings {
+		models[s.Key] = types.StringValue(s.Value)
+	}
+
+	return models
+}
+
+// The data source has no config whose null to echo, so nested collections are empty when there is nothing.
+func ClickHouseProfilesForDataSource(profiles map[string]ClickHouseProfileModel) map[string]ClickHouseProfileModel {
+	profiles = EmptyIfNil(profiles)
+	for name, p := range profiles {
+		p.Settings = EmptyIfNil(p.Settings)
+		profiles[name] = p
+	}
+	return profiles
 }

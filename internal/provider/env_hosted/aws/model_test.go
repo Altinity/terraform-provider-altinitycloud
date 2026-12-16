@@ -68,7 +68,7 @@ func minimalSpec() *sdk.AWSEnvHostedSpecFragment {
 func TestToSDK_MinimalConfigLeavesOptionalInputsUnset(t *testing.T) {
 	model := minimalModel()
 
-	create, update, diags := model.toSDK(context.Background())
+	create, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}

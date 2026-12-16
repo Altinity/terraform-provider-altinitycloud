@@ -58,6 +58,10 @@ func (d *AWSEnvHostedDataSource) Read(ctx context.Context, req datasource.ReadRe
 	customDomains, diags := common.ListToModel(apiResp.AWSEnvHosted.Spec.CustomDomains)
 	resp.Diagnostics.Append(diags...)
 	data.CustomDomains = customDomains
+	// A data source reports the environment as it is, ownership filter skipped.
+	data.ClickHouseClusters, diags = clickHouseClustersToDataSourceModel(apiResp.AWSEnvHosted.Spec.ClickHouseClusters)
+	resp.Diagnostics.Append(diags...)
+	data.ClickHouseKeepers = clickHouseKeepersToDataSourceModel(apiResp.AWSEnvHosted.Spec.ClickHouseKeepers)
 	data.Id = data.Name
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

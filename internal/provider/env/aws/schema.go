@@ -307,7 +307,7 @@ func getBackupStorageAttribute(required, optional, computed bool) rschema.Single
 		Optional:            optional,
 		Required:            required,
 		Computed:            computed,
-		MarkdownDescription: common.AWS_BACKUPS_DESCRIPTION,
+		MarkdownDescription: common.AWS_ENV_BACKUPS_DESCRIPTION,
 		Attributes: map[string]rschema.Attribute{
 			"custom_bucket": rschema.SingleNestedAttribute{
 				Optional:            true,
@@ -554,4 +554,19 @@ func getEksLoggingAttribute(required, optional, computed bool) rschema.BoolAttri
 		MarkdownDescription: common.EKS_LOGGING_DESCRIPTION,
 		Default:             booldefault.StaticBool(false),
 	}
+}
+
+func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	performance := common.GetClickHouseDiskPerformanceAttributes()
+	return common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"disk":        common.GetClickHouseDiskAttribute(performance),
+		"extra_disks": common.GetClickHouseExtraDisksAttribute(performance),
+		"backup":      common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
+	})
+}
+
+func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	return common.GetClickHouseKeepersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"disk": common.GetClickHouseDiskAttribute(common.GetClickHouseDiskPerformanceAttributes()),
+	})
 }

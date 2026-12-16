@@ -92,4 +92,63 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
     metricsEnabled
   }
   mfa
+  clickHouseClusters {
+    name
+    image
+    machineType
+    zones
+    shards
+    replicas
+    stopped
+    keeper
+    disk {
+      sizeInGiB
+    }
+    extraDisks {
+      name
+      sizeInGiB
+    }
+    users {
+      name
+      profile
+      quota
+      accessManagement
+      namedCollectionControl
+      showNamedCollectionsSecrets
+      databases {
+        name
+      }
+      grants
+      password {
+        type
+      }
+    }
+    profiles {
+      name
+      settings {
+        key
+        value
+      }
+    }
+    quotas {
+      ...ClickHouseQuotaSpecFragment
+    }
+    serverSettings {
+      key
+      value
+    }
+    backup {
+      enabled
+    }
+  }
+  clickHouseKeepers {
+    name
+    machineType
+    zones
+    replicas
+    stopped
+    disk {
+      sizeInGiB
+    }
+  }
 }

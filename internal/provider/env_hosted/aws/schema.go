@@ -47,12 +47,15 @@ func (r *AWSEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"metrics_endpoint":    common.GetMetricsEndpointAttribute(false, true, true),
 			"datadog":             common.GetDatadogAttribute(false, true, false),
 			"mfa":                 common.GetMFAAttribute(false, true, true),
+			"clickhouse_clusters": getClickHouseClustersAttribute(false, true, false),
+			"clickhouse_keepers":  getClickHouseKeepersAttribute(false, true, false),
 
 			"spec_revision":                   common.SpecRevisionAttribute,
 			"force_destroy":                   common.GetForceDestroyAttribute(false, true, true),
 			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, true, true),
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, true, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, true, true),
+			"allow_clickhouse_data_loss":      common.GetAllowClickHouseDataLossAttribute(),
 		},
 		Blocks: map[string]rschema.Block{
 			"timeouts": timeouts.Block(ctx, timeouts.Opts{
@@ -85,6 +88,8 @@ func (d *AWSEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"metrics_endpoint":    common.GetMetricsEndpointAttribute(false, false, true),
 			"datadog":             common.GetDatadogAttribute(false, false, true),
 			"mfa":                 common.GetMFAAttribute(false, false, true),
+			"clickhouse_clusters": getClickHouseClustersAttribute(false, false, true),
+			"clickhouse_keepers":  getClickHouseKeepersAttribute(false, false, true),
 			"spec_revision":       common.SpecRevisionAttribute,
 		},
 	}
@@ -360,3 +365,26 @@ var maintenanceDefaultObject, _ = types.ObjectValue(
 		"enabled": types.BoolValue(true),
 	},
 )
+
+// Clusters and Keepers take zone IDs, as the environment's `zone_ids` does, so the shared `zones` gives way to `zone_ids`.
+func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	performance := common.GetClickHouseDiskPerformanceAttributes()
+	clusters := common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"image":       common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
+		"zone_ids":    common.GetClickHouseZonesAttribute(common.HOSTED_AWS_CLICKHOUSE_CLUSTER_ZONE_IDS_DESCRIPTION),
+		"disk":        common.GetClickHouseDiskAttribute(performance),
+		"extra_disks": common.GetClickHouseExtraDisksAttribute(performance),
+		"backup":      common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
+	})
+	delete(clusters.NestedObject.Attributes, "zones")
+	return clusters
+}
+
+func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	keepers := common.GetClickHouseKeepersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"zone_ids": common.GetClickHouseZonesAttribute(common.HOSTED_AWS_CLICKHOUSE_KEEPER_ZONE_IDS_DESCRIPTION),
+		"disk":     common.GetClickHouseDiskAttribute(common.GetClickHouseDiskPerformanceAttributes()),
+	})
+	delete(keepers.NestedObject.Attributes, "zones")
+	return keepers
+}

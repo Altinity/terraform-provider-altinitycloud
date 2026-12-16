@@ -40,12 +40,15 @@ func (r *GCPEnvHostedResource) Schema(ctx context.Context, req resource.SchemaRe
 			"metrics_endpoint":            common.GetMetricsEndpointAttribute(false, true, true),
 			"datadog":                     common.GetDatadogAttribute(false, true, false),
 			"mfa":                         common.GetMFAAttribute(false, true, true),
+			"clickhouse_clusters":         getClickHouseClustersAttribute(false, true, false),
+			"clickhouse_keepers":          getClickHouseKeepersAttribute(false, true, false),
 
 			"spec_revision":                   common.SpecRevisionAttribute,
 			"force_destroy":                   common.GetForceDestroyAttribute(false, true, true),
 			"force_destroy_clusters":          common.GetForceDestroyClustersAttribute(false, true, true),
 			"skip_deprovision_on_destroy":     common.GetSkipProvisioningOnDestroyAttribute(false, true, true),
 			"allow_delete_while_disconnected": common.GetAllowDeleteWhileDisconnectedAttribute(false, true, true),
+			"allow_clickhouse_data_loss":      common.GetAllowClickHouseDataLossAttribute(),
 		},
 		Blocks: map[string]rschema.Block{
 			"timeouts": timeouts.Block(ctx, timeouts.Opts{
@@ -73,6 +76,8 @@ func (d *GCPEnvHostedDataSource) Schema(ctx context.Context, req datasource.Sche
 			"metrics_endpoint":            common.GetMetricsEndpointAttribute(false, false, true),
 			"datadog":                     common.GetDatadogAttribute(false, false, true),
 			"mfa":                         common.GetMFAAttribute(false, false, true),
+			"clickhouse_clusters":         getClickHouseClustersAttribute(false, false, true),
+			"clickhouse_keepers":          getClickHouseKeepersAttribute(false, false, true),
 			"spec_revision":               common.SpecRevisionAttribute,
 		},
 	}
@@ -150,4 +155,18 @@ func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rs
 	}
 
 	return attribute
+}
+
+func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	return common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"image":       common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
+		"disk":        common.GetClickHouseDiskAttribute(nil),
+		"extra_disks": common.GetClickHouseExtraDisksAttribute(nil),
+	})
+}
+
+func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
+	return common.GetClickHouseKeepersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"disk": common.GetClickHouseDiskAttribute(nil),
+	})
 }

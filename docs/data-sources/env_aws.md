@@ -29,7 +29,7 @@ Bring Your Own Cloud (BYOC) AWS environment data source.
 
 - `assumable_roles` (Attributes Set) IAM roles that ClickHouse workloads can assume. (see [below for nested schema](#nestedatt--assumable_roles))
 - `aws_account_id` (String) ID of the AWS account ([docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/console_account-alias.html#ViewYourAWSId)) in which to provision AWS resources. **[IMMUTABLE]**
-- `backups` (Attributes) Configuration for backup storage (see [below for nested schema](#nestedatt--backups))
+- `backups` (Attributes) Configuration for backup storage. Whether each ClickHouse cluster runs backups is set separately, by its `backup.enabled` in `clickhouse_clusters`. (see [below for nested schema](#nestedatt--backups))
 - `cidr` (String) VPC CIDR block from the private IPv4 address ranges as specified in RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). At least /21 required. **[IMMUTABLE]**
 
 		Examples:
@@ -138,17 +138,18 @@ Required:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_clusters--disk))
-- `instance_type` (String) Machine type for the cluster nodes. Must match a node group with a `CLICKHOUSE` reservation.
+- `node_type` (String) Node type of the cluster nodes. Must match the `node_type` of a node group with a `CLICKHOUSE` reservation.
 
 Optional:
 
+- `backup` (Attributes) Scheduled backups of the cluster. Their schedule and retention are managed in the Altinity Cloud Manager. Where they are stored is set by the environment's `backups`. (see [below for nested schema](#nestedatt--clickhouse_clusters--backup))
 - `extra_disks` (Attributes Map) Extra data volumes added to the default ClickHouse storage policy, keyed by volume name: 16 chars max, starting with `disk`. A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`; any other name is mounted at `/var/lib/clickhouse<name>`. Each replica receives one volume per entry, and ClickHouse balances new data across the main and extra volumes with the `least_used` strategy. 8 maximum. (see [below for nested schema](#nestedatt--clickhouse_clusters--extra_disks))
 - `image` (String) Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs.
 - `keeper` (String) Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required when `replicas` is greater than 1; omit it for no Keeper, or to detach the current one.
 - `profiles` (Attributes Map) Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles))
 - `quotas` (Attributes Map) Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--quotas))
 - `replicas` (Number) Number of replicas per shard.
-- `server_settings` (Attributes List) Server-level settings applied to every node. See https://clickhouse.com/docs/reference/settings/server-settings/settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--server_settings))
+- `server_settings` (Map of String) Server-level settings applied to every node, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/server-settings/settings.
 - `shards` (Number) Number of shards.
 - `stopped` (Boolean) Whether the cluster is kept stopped.
 - `users` (Attributes Map) ClickHouse users, keyed by user name. Users the platform manages, such as `default` and `grafana`, are not listed. (see [below for nested schema](#nestedatt--clickhouse_clusters--users))
@@ -165,6 +166,14 @@ Optional:
 
 - `iops` (Number) Provisioned IOPS. Honored only by storage classes that support it, such as AWS gp3 and io2. When omitted, the storage class default applies.
 - `throughput_in_mibps` (Number) Provisioned throughput in MiB/s. Honored only by storage classes that support it, such as AWS gp3. When omitted, the storage class default applies.
+
+
+<a id="nestedatt--clickhouse_clusters--backup"></a>
+### Nested Schema for `clickhouse_clusters.backup`
+
+Optional:
+
+- `enabled` (Boolean) Whether scheduled backups run. When omitted, a new cluster gets the environment's default, which enables them when the environment has usable backup storage, and an existing cluster keeps its current setting. The API refuses to enable them without usable backup storage.
 
 
 <a id="nestedatt--clickhouse_clusters--extra_disks"></a>
@@ -185,16 +194,7 @@ Optional:
 
 Optional:
 
-- `settings` (Attributes List) Session-level settings this profile applies. See https://clickhouse.com/docs/reference/settings/session-settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles--settings))
-
-<a id="nestedatt--clickhouse_clusters--profiles--settings"></a>
-### Nested Schema for `clickhouse_clusters.profiles.settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
+- `settings` (Map of String) Session-level settings this profile applies, as a map of setting name to value. See https://clickhouse.com/docs/reference/settings/session-settings.
 
 
 <a id="nestedatt--clickhouse_clusters--quotas"></a>
@@ -241,15 +241,6 @@ Optional:
 
 
 
-<a id="nestedatt--clickhouse_clusters--server_settings"></a>
-### Nested Schema for `clickhouse_clusters.server_settings`
-
-Required:
-
-- `key` (String) Setting name.
-- `value` (String) Setting value.
-
-
 <a id="nestedatt--clickhouse_clusters--users"></a>
 ### Nested Schema for `clickhouse_clusters.users`
 
@@ -263,7 +254,6 @@ Optional:
 - `databases` (List of String) Databases the user is granted access to. All databases when omitted.
 - `grants` (List of String) Grants applied to the user. Cannot be combined with `databases`, `access_management`, `named_collection_control` or `show_named_collections_secrets`.
 - `named_collection_control` (Boolean) Whether the user can create and drop named collections.
-- `networks` (Attributes) Where the user may connect from. (see [below for nested schema](#nestedatt--clickhouse_clusters--users--networks))
 - `profile` (String) Settings profile assigned to this user. Must be one of the cluster's `profiles` or a profile ClickHouse ships with.
 - `quota` (String) Quota assigned to this user. Must be one of the cluster's `quotas`.
 - `show_named_collections_secrets` (Boolean) Whether the user can read secrets stored in named collections.
@@ -284,14 +274,6 @@ Optional:
 - `enc_value` (String) Always null: the API never returns passwords.
 
 
-<a id="nestedatt--clickhouse_clusters--users--networks"></a>
-### Nested Schema for `clickhouse_clusters.users.networks`
-
-Optional:
-
-- `ips` (List of String) IP addresses or CIDRs the user may connect from. When omitted, only `127.0.0.1` and `::1` are allowed.
-
-
 
 
 <a id="nestedatt--clickhouse_keepers"></a>
@@ -300,7 +282,7 @@ Optional:
 Required:
 
 - `disk` (Attributes) Main data volume. (see [below for nested schema](#nestedatt--clickhouse_keepers--disk))
-- `instance_type` (String) Machine type for the Keeper nodes. Must match a node group with a `ZOOKEEPER` reservation.
+- `node_type` (String) Node type of the Keeper nodes. Must match the `node_type` of a node group with a `ZOOKEEPER` reservation.
 
 Optional:
 
