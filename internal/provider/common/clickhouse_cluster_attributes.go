@@ -38,7 +38,7 @@ var clickHousePasswordTypes = []string{
 
 var clickHouseExtraDiskNameRegex = regexp.MustCompile("^disk")
 
-// envAttributes holds what differs per cloud: `disk` and `extra_disks`.
+// envAttributes holds what differs per cloud, such as `disk` and `extra_disks`; an entry replaces the default of the same name.
 func GetClickHouseClustersAttribute(required, optional, computed bool, envAttributes map[string]rschema.Attribute) rschema.MapNestedAttribute {
 	description := CLICKHOUSE_CLUSTERS_DESCRIPTION
 	if computed {
@@ -47,26 +47,8 @@ func GetClickHouseClustersAttribute(required, optional, computed bool, envAttrib
 
 	attributes := map[string]rschema.Attribute{
 		"node_type": getClickHouseNodeTypeAttribute(CLICKHOUSE_CLUSTER_NODE_TYPE_DESCRIPTION),
-		"image": rschema.StringAttribute{
-			Optional:            true,
-			Computed:            true,
-			PlanModifiers:       []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
-			MarkdownDescription: CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION,
-			Validators: []validator.String{
-				stringvalidator.LengthAtLeast(1),
-			},
-		},
-		"zones": rschema.ListAttribute{
-			ElementType:         types.StringType,
-			Optional:            true,
-			Computed:            true,
-			PlanModifiers:       []planmodifier.List{listplanmodifier.UseNonNullStateForUnknown()},
-			MarkdownDescription: CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION,
-			Validators: []validator.List{
-				listvalidator.SizeAtLeast(1),
-				listvalidator.UniqueValues(),
-			},
-		},
+		"image":     GetClickHouseImageAttribute(CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
+		"zones":     GetClickHouseZonesAttribute(CLICKHOUSE_CLUSTER_ZONES_DESCRIPTION),
 		"shards": rschema.Int64Attribute{
 			Optional:            true,
 			Computed:            true,
@@ -126,17 +108,7 @@ func GetClickHouseKeepersAttribute(required, optional, computed bool, envAttribu
 
 	attributes := map[string]rschema.Attribute{
 		"node_type": getClickHouseNodeTypeAttribute(CLICKHOUSE_KEEPER_NODE_TYPE_DESCRIPTION),
-		"zones": rschema.ListAttribute{
-			ElementType:         types.StringType,
-			Optional:            true,
-			Computed:            true,
-			PlanModifiers:       []planmodifier.List{listplanmodifier.UseNonNullStateForUnknown()},
-			MarkdownDescription: CLICKHOUSE_KEEPER_ZONES_DESCRIPTION,
-			Validators: []validator.List{
-				listvalidator.SizeAtLeast(1),
-				listvalidator.UniqueValues(),
-			},
-		},
+		"zones":     GetClickHouseZonesAttribute(CLICKHOUSE_KEEPER_ZONES_DESCRIPTION),
 		"replicas": rschema.Int64Attribute{
 			Optional:            true,
 			Computed:            true,
@@ -184,6 +156,32 @@ func GetClickHouseBackupAttribute(description string) rschema.SingleNestedAttrib
 				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
 				MarkdownDescription: CLICKHOUSE_CLUSTER_BACKUP_ENABLED_DESCRIPTION,
 			},
+		},
+	}
+}
+
+func GetClickHouseImageAttribute(description string) rschema.StringAttribute {
+	return rschema.StringAttribute{
+		Optional:            true,
+		Computed:            true,
+		PlanModifiers:       []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+		MarkdownDescription: description,
+		Validators: []validator.String{
+			stringvalidator.LengthAtLeast(1),
+		},
+	}
+}
+
+func GetClickHouseZonesAttribute(description string) rschema.ListAttribute {
+	return rschema.ListAttribute{
+		ElementType:         types.StringType,
+		Optional:            true,
+		Computed:            true,
+		PlanModifiers:       []planmodifier.List{listplanmodifier.UseNonNullStateForUnknown()},
+		MarkdownDescription: description,
+		Validators: []validator.List{
+			listvalidator.SizeAtLeast(1),
+			listvalidator.UniqueValues(),
 		},
 	}
 }

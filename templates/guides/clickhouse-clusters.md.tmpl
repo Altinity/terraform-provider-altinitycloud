@@ -9,7 +9,7 @@ description: |-
 
 ClickHouse clusters and Keepers are not standalone resources. They are nested maps on the environment resource, `clickhouse_clusters` and `clickhouse_keepers`, keyed by name. Adding a key creates the entry, editing it updates the entry, and removing the key deletes it along with its data, which the plan only allows with `allow_clickhouse_data_loss = true` (see [Changes that delete data](#changes-that-delete-data)). Users, profiles, quotas and extra disks inside a cluster are keyed by name the same way, so the plan always shows exactly which entry changes.
 
-~> **Note:** `altinitycloud_env_aws` and `altinitycloud_env_gcp_hosted` support `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow. The examples in this guide use `altinitycloud_env_aws`; `altinitycloud_env_gcp_hosted` takes the same configuration, except that its disks only have `size_in_gib` (no `iops` or `throughput_in_mibps`).
+~> **Note:** `altinitycloud_env_aws`, `altinitycloud_env_aws_hosted` and `altinitycloud_env_gcp_hosted` support `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow. The examples in this guide use `altinitycloud_env_aws`. `altinitycloud_env_aws_hosted` takes the same configuration, except that clusters and Keepers take `zone_ids` (e.g. `use1-az1`) instead of `zones`, like the environment itself. `altinitycloud_env_gcp_hosted` takes the same configuration, except that its disks only have `size_in_gib` (no `iops` or `throughput_in_mibps`).
 
 How the pieces fit together:
 
@@ -18,7 +18,7 @@ How the pieces fit together:
 - A cluster needs a node group with a `CLICKHOUSE` reservation with the same `node_type` as the cluster.
 - A Keeper is only needed for replication: a cluster with `replicas` greater than 1 must set `keeper` to the name of a Keeper: an entry in `clickhouse_keepers`, or one that already exists in the environment.
 
-For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
+For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters), [`altinitycloud_env_aws_hosted`](../resources/env_aws_hosted#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
 
 ## Prerequisites
 

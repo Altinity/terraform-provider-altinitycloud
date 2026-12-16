@@ -7,6 +7,7 @@ import (
 	clientsupport "github.com/altinity/terraform-provider-altinitycloud/internal/provider/common"
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
@@ -14,6 +15,7 @@ import (
 var _ resource.Resource = &AWSEnvHostedResource{}
 var _ resource.ResourceWithConfigure = &AWSEnvHostedResource{}
 var _ resource.ResourceWithImportState = &AWSEnvHostedResource{}
+var _ resource.ResourceWithModifyPlan = &AWSEnvHostedResource{}
 var _ resource.ResourceWithValidateConfig = &AWSEnvHostedResource{}
 
 func NewAWSEnvHostedResource() resource.Resource {
@@ -26,6 +28,36 @@ type AWSEnvHostedResource struct {
 
 func (r *AWSEnvHostedResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_env_aws_hosted"
+}
+
+func (r *AWSEnvHostedResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	r.ImportStateWithClickHouse(ctx, req, resp)
+}
+
+func (r *AWSEnvHostedResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.EnvResourceBase.ModifyPlan(ctx, req, resp)
+	if req.Plan.Raw.IsNull() || resp.Diagnostics.HasError() {
+		return
+	}
+	common.ClickHouseModifyPlan[AWSEnvHostedClickHouseClusterModel, AWSEnvHostedClickHouseKeeperModel](ctx, req, resp, r.readEnvClickHouse)
+}
+
+func (r *AWSEnvHostedResource) readEnvClickHouse(ctx context.Context, envName string) (*common.ClickHouseLive, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	current, err := r.Client.GetAWSEnvHosted(ctx, envName)
+	if err != nil {
+		clientsupport.AddClientError(&diags, fmt.Sprintf("Unable to read env %s to check the planned ClickHouse changes, got error: %s", envName, client.FormatError(err, envName)))
+		return nil, diags
+	}
+	if current.AWSEnvHosted == nil || current.AWSEnvHosted.Spec == nil {
+		return nil, diags
+	}
+
+	spec := current.AWSEnvHosted.Spec
+	return common.NewClickHouseLive(current.AWSEnvHosted.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
+		func(c *client.AWSEnvHostedSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
+		func(k *client.AWSEnvHostedSpecFragment_ClickHouseKeepers) string { return k.Name },
+	), diags
 }
 
 func (r *AWSEnvHostedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -43,8 +75,10 @@ func (r *AWSEnvHostedResource) Create(ctx context.Context, req resource.CreateRe
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "creating resource", map[string]interface{}{"name": envName})
 
-	sdkEnv, _, diags := data.toSDK(ctx)
+	sdkEnv, _, diags := data.toSDK(ctx, nil, common.ClickHouseNames{})
 	resp.Diagnostics.Append(diags...)
+	// User names unknown at plan time skip the ModifyPlan password check.
+	resp.Diagnostics.Append(common.ValidateClickHouseUserPasswords(nil, data.ClickHouseClusters)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -94,7 +128,9 @@ func (r *AWSEnvHostedResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	resp.Diagnostics.Append(data.applySpec(ctx, apiResp.AWSEnvHosted.Name, apiResp.AWSEnvHosted.Spec, apiResp.AWSEnvHosted.SpecRevision)...)
+	common.ReadClickHouse(ctx, req, resp, envName, data.clickHouse(), func() diag.Diagnostics {
+		return data.applySpec(ctx, apiResp.AWSEnvHosted.Name, apiResp.AWSEnvHosted.Spec, apiResp.AWSEnvHosted.SpecRevision)
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -111,22 +147,32 @@ func (r *AWSEnvHostedResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	envName := data.Name.ValueString()
-	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
-
-	_, sdkEnv, diags := data.toSDK(ctx)
-	resp.Diagnostics.Append(diags...)
+	var state *AWSEnvHostedResourceModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	apiResp, err := r.Client.UpdateAWSEnvHosted(ctx, sdkEnv)
-	if err != nil {
-		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
-		return
-	}
+	envName := data.Name.ValueString()
+	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
 
-	resp.Diagnostics.Append(data.applySpec(ctx, envName, apiResp.UpdateAWSEnvHosted.Spec, apiResp.UpdateAWSEnvHosted.SpecRevision)...)
+	var sdkEnv client.UpdateAWSEnvHostedInput
+	var apiResp *client.UpdateAWSEnvHosted
+	common.UpdateClickHouse(ctx, req, resp, envName, state.clickHouse(), data.clickHouse(), common.ClickHouseUpdateSteps{
+		Build: func(unconfirmed common.ClickHouseNames) (bool, diag.Diagnostics) {
+			var diags diag.Diagnostics
+			_, sdkEnv, diags = data.toSDK(ctx, &state.AWSEnvHostedModel, unconfirmed)
+			return sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil, diags
+		},
+		Send: func() (err error) {
+			apiResp, err = r.Client.UpdateAWSEnvHosted(ctx, sdkEnv)
+			return err
+		},
+		Map: func() diag.Diagnostics {
+			return data.applySpec(ctx, envName, apiResp.UpdateAWSEnvHosted.Spec, apiResp.UpdateAWSEnvHosted.SpecRevision)
+		},
+		ReadLive: r.readEnvClickHouse,
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}

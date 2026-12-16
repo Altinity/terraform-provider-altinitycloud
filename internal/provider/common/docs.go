@@ -397,6 +397,8 @@ const CLICKHOUSE_KEEPERS_DESCRIPTION = "ClickHouse Keepers managed by this resou
 const CLICKHOUSE_KEEPERS_DATA_SOURCE_DESCRIPTION = "Every ClickHouse Keeper the API exposes in the environment, keyed by Keeper name, including ones created outside Terraform. Keepers used by clusters launched from ACM are not listed."
 const CLICKHOUSE_KEEPER_NODE_TYPE_DESCRIPTION = "Node type of the Keeper nodes. Must match the `node_type` of a node group with a `ZOOKEEPER` reservation."
 const CLICKHOUSE_KEEPER_ZONES_DESCRIPTION = "Zones the Keeper is spread across. The first three environment zones by default. **[IMMUTABLE]**"
+const HOSTED_AWS_CLICKHOUSE_CLUSTER_ZONE_IDS_DESCRIPTION = "AWS availability zone IDs the cluster is spread across, e.g. `use1-az1`. The first three environment `zone_ids` by default. **[IMMUTABLE]**"
+const HOSTED_AWS_CLICKHOUSE_KEEPER_ZONE_IDS_DESCRIPTION = "AWS availability zone IDs the Keeper is spread across, e.g. `use1-az1`. The first three environment `zone_ids` by default. **[IMMUTABLE]**"
 const CLICKHOUSE_KEEPER_REPLICAS_DESCRIPTION = "Number of Keeper nodes. Either 1 (single node) or 3 (highly-available ensemble). An ensemble cannot be shrunk back to a single node."
 const CLICKHOUSE_KEEPER_STOPPED_DESCRIPTION = "Whether the Keeper is kept stopped."
 

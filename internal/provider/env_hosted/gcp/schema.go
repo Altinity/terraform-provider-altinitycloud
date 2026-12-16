@@ -158,15 +158,11 @@ func getPrivateServiceConnectionsAttribute(required, optional, computed bool) rs
 }
 
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
-	clusters := common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+	return common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
+		"image":       common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
 		"disk":        common.GetClickHouseDiskAttribute(nil),
 		"extra_disks": common.GetClickHouseExtraDisksAttribute(nil),
 	})
-	if image, ok := clusters.NestedObject.Attributes["image"].(rschema.StringAttribute); ok {
-		image.MarkdownDescription = common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION
-		clusters.NestedObject.Attributes["image"] = image
-	}
-	return clusters
 }
 
 func getClickHouseKeepersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
