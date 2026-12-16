@@ -189,10 +189,6 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		if len(u.Grants) != 1 {
 			t.Errorf("unexpected grants: %v", u.Grants)
 		}
-		// The resource does not expose networks, so the API default applies to every user it writes.
-		if u.Networks != nil {
-			t.Errorf("expected no networks to be sent, got %#v", u.Networks)
-		}
 	})
 }
 
@@ -1643,5 +1639,26 @@ func TestClickHouseBackupRoundTrip(t *testing.T) {
 	})
 	if got.Backup == nil || !got.Backup.Enabled.ValueBool() {
 		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
+	}
+}
+
+func TestClickHouseConnectionRoundTrip(t *testing.T) {
+	cluster := minimalClusterModel()
+	cluster.Connection = common.ClickHouseConnectionToModel([]string{"203.0.113.0/24"}, false, true)
+
+	input, diags := clickHouseClustersToSDK(context.Background(), map[string]AWSEnvClickHouseClusterModel{"ch": cluster})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	c := input[0].Connection
+	if c == nil || !reflect.DeepEqual(c.SourceIPRanges.Value(), []string{"203.0.113.0/24"}) || c.PublicEndpointEnabled == nil || *c.PublicEndpointEnabled || c.ZoneAwarenessEnabled == nil || !*c.ZoneAwarenessEnabled {
+		t.Errorf("unexpected connection sent: %#v", c)
+	}
+
+	spec := minimalClusterFragment("ch")
+	spec.Connection = sdk.AWSEnvSpecFragment_ClickHouseClusters_Connection{SourceIPRanges: []string{"198.51.100.7"}, PublicEndpointEnabled: true, ZoneAwarenessEnabled: false}
+	got := clickHouseClusterToModel(AWSEnvClickHouseClusterModel{}, spec)
+	if want := common.ClickHouseConnectionToModel([]string{"198.51.100.7"}, true, false); got.Connection == nil || !reflect.DeepEqual(*got.Connection, *want) {
+		t.Errorf("unexpected connection read: %#v", got.Connection)
 	}
 }

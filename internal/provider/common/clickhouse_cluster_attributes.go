@@ -5,19 +5,24 @@ import (
 	"regexp"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/modifiers"
+	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/validators"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -159,6 +164,54 @@ func GetClickHouseBackupAttribute(description string) rschema.SingleNestedAttrib
 		},
 	}
 }
+
+func GetClickHouseConnectionAttribute(sourceIPRangesDescription, publicEndpointDescription string) rschema.SingleNestedAttribute {
+	return rschema.SingleNestedAttribute{
+		Optional:            true,
+		Computed:            true,
+		Default:             objectdefault.StaticValue(clickHouseConnectionDefault),
+		MarkdownDescription: CLICKHOUSE_CLUSTER_CONNECTION_DESCRIPTION,
+		Attributes: map[string]rschema.Attribute{
+			"source_ip_ranges": rschema.SetAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				Default:             setdefault.StaticValue(emptyStringSet),
+				MarkdownDescription: sourceIPRangesDescription,
+				Validators: []validator.Set{
+					setvalidator.ValueStringsAre(validators.IPv4AddressOrCIDR()),
+				},
+			},
+			"public_endpoint_enabled": rschema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(true),
+				MarkdownDescription: publicEndpointDescription,
+			},
+			"zone_awareness_enabled": rschema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(true),
+				MarkdownDescription: CLICKHOUSE_CLUSTER_ZONE_AWARENESS_DESCRIPTION,
+			},
+		},
+	}
+}
+
+var emptyStringSet = types.SetValueMust(types.StringType, []attr.Value{})
+
+var clickHouseConnectionDefault = types.ObjectValueMust(
+	map[string]attr.Type{
+		"source_ip_ranges":        types.SetType{ElemType: types.StringType},
+		"public_endpoint_enabled": types.BoolType,
+		"zone_awareness_enabled":  types.BoolType,
+	},
+	map[string]attr.Value{
+		"source_ip_ranges":        emptyStringSet,
+		"public_endpoint_enabled": types.BoolValue(true),
+		"zone_awareness_enabled":  types.BoolValue(true),
+	},
+)
 
 func GetClickHouseImageAttribute(description string) rschema.StringAttribute {
 	return rschema.StringAttribute{

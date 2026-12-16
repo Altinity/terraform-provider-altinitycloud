@@ -613,6 +613,8 @@ type AWSEnvClickHouseClusterSpec {
   serverSettings: [AWSEnvClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: AWSEnvClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: AWSEnvClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -670,6 +672,8 @@ input AWSEnvClickHouseClusterSpecInput {
   serverSettings: [AWSEnvClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: AWSEnvClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: AWSEnvClickHouseConnectionSpecInput
 }
 
 input AWSEnvClickHouseClustersPatchInput {
@@ -735,6 +739,66 @@ input AWSEnvClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: AWSEnvClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: AWSEnvClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: AWSEnvClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type AWSEnvClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through the environment's VPC endpoint service arrive from private addresses and pass this check; restrict them with the environment's `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input AWSEnvClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through the environment's VPC endpoint service arrive from private addresses and pass this check; restrict them with the environment's `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -1036,8 +1100,6 @@ type AWSEnvClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: AWSEnvClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -1054,20 +1116,6 @@ type AWSEnvClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: AWSEnvClickHouseUserPasswordSpec!
-}
-
-type AWSEnvClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input AWSEnvClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type AWSEnvClickHouseUserDatabaseSpec {
@@ -1109,8 +1157,6 @@ input AWSEnvClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AWSEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -1146,8 +1192,6 @@ input AWSEnvClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AWSEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -2108,6 +2152,8 @@ type AWSEnvHostedClickHouseClusterSpec {
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: AWSEnvHostedClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: AWSEnvHostedClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -2165,6 +2211,8 @@ input AWSEnvHostedClickHouseClusterSpecInput {
   serverSettings: [AWSEnvHostedClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: AWSEnvHostedClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: AWSEnvHostedClickHouseConnectionSpecInput
 }
 
 input AWSEnvHostedClickHouseClustersPatchInput {
@@ -2230,6 +2278,66 @@ input AWSEnvHostedClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: AWSEnvHostedClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: AWSEnvHostedClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: AWSEnvHostedClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type AWSEnvHostedClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through the environment's VPC endpoint service arrive from private addresses and pass this check; restrict them with the environment's `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input AWSEnvHostedClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through the environment's VPC endpoint service arrive from private addresses and pass this check; restrict them with the environment's `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -2531,8 +2639,6 @@ type AWSEnvHostedClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: AWSEnvHostedClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -2549,20 +2655,6 @@ type AWSEnvHostedClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: AWSEnvHostedClickHouseUserPasswordSpec!
-}
-
-type AWSEnvHostedClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input AWSEnvHostedClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type AWSEnvHostedClickHouseUserDatabaseSpec {
@@ -2604,8 +2696,6 @@ input AWSEnvHostedClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AWSEnvHostedClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -2641,8 +2731,6 @@ input AWSEnvHostedClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AWSEnvHostedClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -3925,6 +4013,8 @@ type AzureEnvClickHouseClusterSpec {
   serverSettings: [AzureEnvClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: AzureEnvClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: AzureEnvClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -3982,6 +4072,8 @@ input AzureEnvClickHouseClusterSpecInput {
   serverSettings: [AzureEnvClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: AzureEnvClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: AzureEnvClickHouseConnectionSpecInput
 }
 
 input AzureEnvClickHouseClustersPatchInput {
@@ -4047,6 +4139,66 @@ input AzureEnvClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: AzureEnvClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: AzureEnvClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: AzureEnvClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type AzureEnvClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through Private Link arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateLinkService.allowedSubscriptions`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateLinkService.allowedSubscriptions`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input AzureEnvClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through Private Link arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateLinkService.allowedSubscriptions`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateLinkService.allowedSubscriptions`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -4312,8 +4464,6 @@ type AzureEnvClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: AzureEnvClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -4330,20 +4480,6 @@ type AzureEnvClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: AzureEnvClickHouseUserPasswordSpec!
-}
-
-type AzureEnvClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input AzureEnvClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type AzureEnvClickHouseUserDatabaseSpec {
@@ -4385,8 +4521,6 @@ input AzureEnvClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AzureEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -4422,8 +4556,6 @@ input AzureEnvClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: AzureEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -5924,6 +6056,8 @@ type GCPEnvClickHouseClusterSpec {
   serverSettings: [GCPEnvClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: GCPEnvClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: GCPEnvClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -5981,6 +6115,8 @@ input GCPEnvClickHouseClusterSpecInput {
   serverSettings: [GCPEnvClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: GCPEnvClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: GCPEnvClickHouseConnectionSpecInput
 }
 
 input GCPEnvClickHouseClustersPatchInput {
@@ -6046,6 +6182,66 @@ input GCPEnvClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: GCPEnvClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: GCPEnvClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: GCPEnvClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type GCPEnvClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through Private Service Connect arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateServiceConsumers`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateServiceConsumers`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input GCPEnvClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Connections through Private Service Connect arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateServiceConsumers`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateServiceConsumers`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -6311,8 +6507,6 @@ type GCPEnvClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: GCPEnvClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -6329,20 +6523,6 @@ type GCPEnvClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: GCPEnvClickHouseUserPasswordSpec!
-}
-
-type GCPEnvClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input GCPEnvClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type GCPEnvClickHouseUserDatabaseSpec {
@@ -6384,8 +6564,6 @@ input GCPEnvClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: GCPEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -6421,8 +6599,6 @@ input GCPEnvClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: GCPEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -7096,6 +7272,8 @@ type GCPEnvHostedClickHouseClusterSpec {
   serverSettings: [GCPEnvHostedClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: GCPEnvHostedClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: GCPEnvHostedClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -7153,6 +7331,8 @@ input GCPEnvHostedClickHouseClusterSpecInput {
   serverSettings: [GCPEnvHostedClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: GCPEnvHostedClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: GCPEnvHostedClickHouseConnectionSpecInput
 }
 
 input GCPEnvHostedClickHouseClustersPatchInput {
@@ -7218,6 +7398,66 @@ input GCPEnvHostedClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: GCPEnvHostedClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: GCPEnvHostedClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: GCPEnvHostedClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type GCPEnvHostedClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
+  Connections through Private Service Connect arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateServiceConsumers`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `privateServiceConsumers`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input GCPEnvHostedClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
+  Connections through Private Service Connect arrive from the VPC CIDR and pass this check; restrict them with the environment's `privateServiceConsumers`.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `privateServiceConsumers`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -7483,8 +7723,6 @@ type GCPEnvHostedClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: GCPEnvHostedClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -7501,20 +7739,6 @@ type GCPEnvHostedClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: GCPEnvHostedClickHouseUserPasswordSpec!
-}
-
-type GCPEnvHostedClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input GCPEnvHostedClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type GCPEnvHostedClickHouseUserDatabaseSpec {
@@ -7556,8 +7780,6 @@ input GCPEnvHostedClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: GCPEnvHostedClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -7593,8 +7815,6 @@ input GCPEnvHostedClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: GCPEnvHostedClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -8517,6 +8737,8 @@ type HCloudEnvClickHouseClusterSpec {
   serverSettings: [HCloudEnvClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: HCloudEnvClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: HCloudEnvClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -8574,6 +8796,8 @@ input HCloudEnvClickHouseClusterSpecInput {
   serverSettings: [HCloudEnvClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: HCloudEnvClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: HCloudEnvClickHouseConnectionSpecInput
 }
 
 input HCloudEnvClickHouseClustersPatchInput {
@@ -8639,6 +8863,66 @@ input HCloudEnvClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: HCloudEnvClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: HCloudEnvClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: HCloudEnvClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type HCloudEnvClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
+  The list is rejected unless PROXY protocol is enabled on the environment's load balancer, which otherwise hides client addresses.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input HCloudEnvClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
+  The list is rejected unless PROXY protocol is enabled on the environment's load balancer, which otherwise hides client addresses.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are enabled by default.
@@ -8904,8 +9188,6 @@ type HCloudEnvClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: HCloudEnvClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -8922,20 +9204,6 @@ type HCloudEnvClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: HCloudEnvClickHouseUserPasswordSpec!
-}
-
-type HCloudEnvClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input HCloudEnvClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type HCloudEnvClickHouseUserDatabaseSpec {
@@ -8977,8 +9245,6 @@ input HCloudEnvClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: HCloudEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -9014,8 +9280,6 @@ input HCloudEnvClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: HCloudEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -9512,6 +9776,8 @@ type K8SEnvClickHouseClusterSpec {
   serverSettings: [K8SEnvClickHouseServerSettingSpec!]!
   """Backup configuration."""
   backup: K8SEnvClickHouseBackupSpec!
+  """Client connection settings."""
+  connection: K8SEnvClickHouseConnectionSpec!
 }
 
 """ClickHouse cluster."""
@@ -9569,6 +9835,8 @@ input K8SEnvClickHouseClusterSpecInput {
   serverSettings: [K8SEnvClickHouseServerSettingSpecInput!]
   """Backup configuration. When unspecified, the existing configuration is kept."""
   backup: K8SEnvClickHouseBackupSpecInput
+  """Client connection settings. Existing settings are kept when omitted."""
+  connection: K8SEnvClickHouseConnectionSpecInput
 }
 
 input K8SEnvClickHouseClustersPatchInput {
@@ -9634,6 +9902,68 @@ input K8SEnvClickHouseClusterUpdateSpecInput {
   serverSettingsPatch: K8SEnvClickHouseServerSettingsPatchInput
   """Backup configuration update."""
   backup: K8SEnvClickHouseBackupUpdateSpecInput
+  """Client connection settings."""
+  connection: K8SEnvClickHouseConnectionSpecInput
+}
+
+"""ClickHouse cluster client connection settings."""
+type K8SEnvClickHouseConnectionSpec {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses and private (RFC 1918) addresses are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Altinity's health checks and management arrive through cloud-connect from the Kubernetes pod range; if the pod or node ranges are outside RFC 1918, include them, or Altinity loses access to the cluster.
+  Connections made directly to the ClickHouse Kubernetes service skip this check; restrict them with Kubernetes network policies.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]!
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+  """
+  publicEndpointEnabled: Boolean!
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+  """
+  zoneAwarenessEnabled: Boolean!
+}
+
+"""ClickHouse cluster client connection settings. Omitted fields keep their values."""
+input K8SEnvClickHouseConnectionSpecInput {
+  """
+  IPv4 addresses or CIDRs allowed to connect through the cluster endpoints.
+  Connections must also pass the environment's load balancer `sourceIPRanges`.
+  Altinity management addresses and private (RFC 1918) addresses are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
+  Altinity's health checks and management arrive through cloud-connect from the Kubernetes pod range; if the pod or node ranges are outside RFC 1918, include them, or Altinity loses access to the cluster.
+  Connections made directly to the ClickHouse Kubernetes service skip this check; restrict them with Kubernetes network policies.
+  Connections to the cluster's `MYSQL` endpoints skip this check; restrict them with the environment's load balancer `sourceIPRanges`.
+
+  Empty allows any address.
+  """
+  sourceIPRanges: [String!]
+  """
+  Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
+  Internal and private endpoint hostnames are not affected.
+  Can be turned off only when the environment has `loadBalancers.internal.enabled`.
+  Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
+  The hostnames in use are listed in the environment's `status.clickHouseClusters`.
+
+  Defaults to true for new clusters.
+  """
+  publicEndpointEnabled: Boolean
+  """
+  Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
+  Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
+
+  Defaults to true for new clusters.
+  """
+  zoneAwarenessEnabled: Boolean
 }
 """
 ClickHouse cluster backup configuration. Backups are disabled by default.
@@ -9962,8 +10292,6 @@ type K8SEnvClickHouseUserSpec {
   profile: String!
   """Quota assigned to the user."""
   quota: String!
-  """Networks the user may connect from."""
-  networks: K8SEnvClickHouseUserNetworksSpec!
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean!
   """Whether the user can create and drop named collections."""
@@ -9980,20 +10308,6 @@ type K8SEnvClickHouseUserSpec {
   grants: [String!]!
   """User password."""
   password: K8SEnvClickHouseUserPasswordSpec!
-}
-
-type K8SEnvClickHouseUserNetworksSpec {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]!
-}
-
-input K8SEnvClickHouseUserNetworksSpecInput {
-  """
-  IP addresses or CIDRs the user may connect from. When omitted or empty, only `127.0.0.1` and `::1` are allowed.
-  """
-  ips: [String!]
 }
 
 type K8SEnvClickHouseUserDatabaseSpec {
@@ -10044,8 +10358,6 @@ input K8SEnvClickHouseUserSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: K8SEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""
@@ -10081,8 +10393,6 @@ input K8SEnvClickHouseUserUpdateSpecInput {
   profile: String
   """Quota assigned to the user."""
   quota: String
-  """Networks the user may connect from."""
-  networks: K8SEnvClickHouseUserNetworksSpecInput
   """Whether the user can manage roles, users, and grants."""
   accessManagement: Boolean
   """Whether the user can create and drop named collections."""

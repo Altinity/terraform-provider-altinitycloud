@@ -376,3 +376,24 @@ func TestClickHouseZoneIDsAndDiskTuningRoundTrip(t *testing.T) {
 		t.Errorf("unexpected keeper: %#v", keeper)
 	}
 }
+
+func TestClickHouseConnectionRoundTrip(t *testing.T) {
+	cluster := minimalClusterModel()
+	cluster.Connection = common.ClickHouseConnectionToModel([]string{"203.0.113.0/24"}, false, true)
+
+	input, diags := clickHouseClustersToSDK(context.Background(), map[string]AWSEnvHostedClickHouseClusterModel{"ch": cluster})
+	if diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	c := input[0].Connection
+	if c == nil || !reflect.DeepEqual(c.SourceIPRanges.Value(), []string{"203.0.113.0/24"}) || c.PublicEndpointEnabled == nil || *c.PublicEndpointEnabled || c.ZoneAwarenessEnabled == nil || !*c.ZoneAwarenessEnabled {
+		t.Errorf("unexpected connection sent: %#v", c)
+	}
+
+	spec := minimalClusterSpec("ch")
+	spec.Connection = sdk.AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{SourceIPRanges: []string{"198.51.100.7"}, PublicEndpointEnabled: true, ZoneAwarenessEnabled: false}
+	got := clickHouseClusterToModel(AWSEnvHostedClickHouseClusterModel{}, spec)
+	if want := common.ClickHouseConnectionToModel([]string{"198.51.100.7"}, true, false); got.Connection == nil || !reflect.DeepEqual(*got.Connection, *want) {
+		t.Errorf("unexpected connection read: %#v", got.Connection)
+	}
+}

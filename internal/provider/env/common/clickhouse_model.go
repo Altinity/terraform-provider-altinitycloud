@@ -1,6 +1,11 @@
 package env
 
 import (
+	"slices"
+
+	"github.com/99designs/gqlgen/graphql"
+	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -37,6 +42,47 @@ func (b *ClickHouseBackupModel) KnownEnabled() *bool {
 
 func ClickHouseBackupToModel(enabled bool) *ClickHouseBackupModel {
 	return &ClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
+}
+
+type ClickHouseConnectionModel struct {
+	SourceIPRanges        types.Set  `tfsdk:"source_ip_ranges"`
+	PublicEndpointEnabled types.Bool `tfsdk:"public_endpoint_enabled"`
+	ZoneAwarenessEnabled  types.Bool `tfsdk:"zone_awareness_enabled"`
+}
+
+func ClickHouseConnectionToModel(sourceIPRanges []string, publicEndpointEnabled, zoneAwarenessEnabled bool) *ClickHouseConnectionModel {
+	ranges := make([]attr.Value, 0, len(sourceIPRanges))
+	for _, r := range sourceIPRanges {
+		ranges = append(ranges, types.StringValue(r))
+	}
+	return &ClickHouseConnectionModel{
+		SourceIPRanges:        types.SetValueMust(types.StringType, ranges),
+		PublicEndpointEnabled: types.BoolValue(publicEndpointEnabled),
+		ZoneAwarenessEnabled:  types.BoolValue(zoneAwarenessEnabled),
+	}
+}
+
+// The AWS input stands in for every env's identical one; ranges always go as a list, since the API keeps absent ones.
+func ClickHouseConnectionToSDK(c *ClickHouseConnectionModel) *sdk.AWSEnvClickHouseConnectionSpecInput {
+	if c == nil {
+		return nil
+	}
+	input := &sdk.AWSEnvClickHouseConnectionSpecInput{
+		PublicEndpointEnabled: KnownBoolPointer(c.PublicEndpointEnabled),
+		ZoneAwarenessEnabled:  KnownBoolPointer(c.ZoneAwarenessEnabled),
+	}
+	if c.SourceIPRanges.IsNull() || c.SourceIPRanges.IsUnknown() {
+		return input
+	}
+	ranges := []string{}
+	for _, r := range c.SourceIPRanges.Elements() {
+		if r, ok := r.(types.String); ok {
+			ranges = append(ranges, r.ValueString())
+		}
+	}
+	slices.Sort(ranges)
+	input.SourceIPRanges = graphql.OmittableOf(ranges)
+	return input
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.

@@ -11,6 +11,35 @@ models:
     model: github.com/99designs/gqlgen/graphql.Int64
   UInt64:
     model: github.com/99designs/gqlgen/graphql.Uint64
+  # The API keeps the current ranges when the field is absent, so clearing them needs an explicit empty list, which omitempty would drop.
+  AWSEnvClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  AWSEnvHostedClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  AzureEnvClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  GCPEnvClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  GCPEnvHostedClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  HCloudEnvClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
+  K8SEnvClickHouseConnectionSpecInput:
+    fields:
+      sourceIPRanges:
+        omittable: true
 schema:
   - "./graphql.schema"
 query:

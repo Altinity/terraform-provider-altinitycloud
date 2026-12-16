@@ -187,6 +187,11 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
     backup {
       enabled
     }
+    connection {
+      sourceIPRanges
+      publicEndpointEnabled
+      zoneAwarenessEnabled
+    }
   }
   clickHouseKeepers {
     name

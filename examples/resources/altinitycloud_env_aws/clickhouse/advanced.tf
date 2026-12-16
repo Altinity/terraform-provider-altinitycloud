@@ -107,6 +107,10 @@ resource "altinitycloud_env_aws" "this" {
       backup = {
         enabled = true
       }
+      // Public clients outside these ranges are refused; private addresses are always allowed.
+      connection = {
+        source_ip_ranges = ["203.0.113.0/24"]
+      }
       server_settings = {
         max_concurrent_queries = "200"
       }

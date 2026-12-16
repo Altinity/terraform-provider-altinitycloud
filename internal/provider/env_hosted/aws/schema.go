@@ -375,6 +375,7 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 		"disk":        common.GetClickHouseDiskAttribute(performance),
 		"extra_disks": common.GetClickHouseExtraDisksAttribute(performance),
 		"backup":      common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
+		"connection":  common.GetClickHouseConnectionAttribute(common.AWS_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION, common.AWS_CLICKHOUSE_CLUSTER_PUBLIC_ENDPOINT_DESCRIPTION),
 	})
 	delete(clusters.NestedObject.Attributes, "zones")
 	return clusters

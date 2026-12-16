@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -180,6 +181,8 @@ func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 				hasDefault = a.Default != nil
 			case rschema.ListAttribute:
 				hasDefault = a.Default != nil
+			case rschema.SetAttribute:
+				hasDefault = a.Default != nil
 			}
 			if a.IsOptional() && a.IsComputed() && !hasDefault && !sticky[p] {
 				t.Errorf("%s: removing it from config would keep the old value; add a Default or make it Optional only", p)
@@ -285,5 +288,42 @@ func TestClickHouseBackupPlanDecodesAndDefersToTheAPI(t *testing.T) {
 	}
 	if input[0].Backup != nil {
 		t.Errorf("an unknown backup must be left out so the API picks it, got %#v", input[0].Backup)
+	}
+}
+
+// An omitted connection plans as its default, which must match the attribute's type and be sent in full.
+func TestClickHouseConnectionDefaultDecodesAndIsSent(t *testing.T) {
+	ctx := context.Background()
+	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)
+	if !ok || connection.Default == nil {
+		t.Fatal("expected connection to be a single nested attribute with a default")
+	}
+	resp := &defaults.ObjectResponse{}
+	connection.Default.DefaultObject(ctx, defaults.ObjectRequest{}, resp)
+	if !resp.PlanValue.Type(ctx).Equal(connection.GetType()) {
+		t.Fatalf("default type %s does not match attribute type %s", resp.PlanValue.Type(ctx), connection.GetType())
+	}
+
+	schemaResp := &resource.SchemaResponse{}
+	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, schemaResp)
+	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")
+	plan := tfsdk.Plan{Schema: schemaResp.Schema, Raw: tftypes.NewValue(schemaResp.Schema.Type().TerraformType(ctx), nil)}
+	if diags := plan.SetAttribute(ctx, cluster.AtName("node_type"), "m6i.large"); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	if diags := plan.SetAttribute(ctx, cluster.AtName("connection"), resp.PlanValue); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	var model AWSEnvResourceModel
+	if diags := plan.Get(ctx, &model); diags.HasError() {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	input, diags := clickHouseClustersToSDK(ctx, model.ClickHouseClusters)
+	if diags.HasError() || len(input) != 1 {
+		t.Fatalf("unexpected result %#v / %v", input, diags)
+	}
+	c := input[0].Connection
+	if c == nil || !c.SourceIPRanges.IsSet() || len(c.SourceIPRanges.Value()) != 0 || c.PublicEndpointEnabled == nil || !*c.PublicEndpointEnabled || c.ZoneAwarenessEnabled == nil || !*c.ZoneAwarenessEnabled {
+		t.Errorf("expected the defaults to be sent in full, got %#v", c)
 	}
 }
