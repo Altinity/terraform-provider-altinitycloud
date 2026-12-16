@@ -156,11 +156,6 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	// A state written before the attribute existed holds null, which the default would plan as a change.
-	if data.AllowClickHouseDataLoss.IsNull() {
-		data.AllowClickHouseDataLoss = types.BoolValue(false)
-	}
-
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "getting environment", map[string]interface{}{"name": envName})
 	apiResp, err := r.Client.GetAWSEnv(ctx, envName)
@@ -182,11 +177,6 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	imported, diags := common.GetClickHouseImport(ctx, req.Private)
-	resp.Diagnostics.Append(diags...)
-	data.ClickHouseClusters = common.SeedClickHouseImport(data.ClickHouseClusters, imported.Clusters)
-	data.ClickHouseKeepers = common.SeedClickHouseImport(data.ClickHouseKeepers, imported.Keepers)
-
 	// Reorder node groups, zones and tags to respect order in the user's configuration
 	apiResp.AWSEnv.Spec.NodeGroups = common.ReorderByKey(data.NodeGroups, apiResp.AWSEnv.Spec.NodeGroups,
 		func(m common.NodeGroupsModel) string { return m.NodeType.ValueString() },
@@ -203,18 +193,13 @@ func (r *AWSEnvResource) Read(ctx context.Context, req resource.ReadRequest, res
 		func(m AWSEnvPeeringConnectionModel) string { return m.VpcID.ValueString() },
 		func(s *client.AWSEnvSpecFragment_PeeringConnections) string { return s.VpcID },
 	)
-	diags = data.toModel(*apiResp.AWSEnv)
-	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(common.ValidateClickHouseImport(envName, imported,
-		common.SortedKeys(data.ClickHouseClusters), common.SortedKeys(data.ClickHouseKeepers))...)
+	common.ReadClickHouse(ctx, req, resp, envName, data.clickHouse(), func() diag.Diagnostics {
+		return data.toModel(*apiResp.AWSEnv)
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	data.Id = data.Name
-	if !imported.IsEmpty() {
-		resp.Diagnostics.Append(common.ClearClickHouseImport(ctx, resp.Private)...)
-	}
-	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
 
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
@@ -239,69 +224,60 @@ func (r *AWSEnvResource) Update(ctx context.Context, req resource.UpdateRequest,
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
 
-	unconfirmed, diags := common.GetClickHouseUnconfirmed(ctx, req.Private)
-	resp.Diagnostics.Append(diags...)
-	_, sdkEnv, diags := data.toSDK(ctx, &state.AWSEnvModel, unconfirmed)
-	resp.Diagnostics.Append(diags...)
-	patched := sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil
-	resp.Diagnostics.Append(common.ValidateClickHouseUpdate(ctx, envName, data.AllowClickHouseDataLoss, state.SpecRevision, patched,
-		state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers, r.readEnvClickHouse)...)
+	var sdkEnv client.UpdateAWSEnvInput
+	var apiResp *client.UpdateAWSEnv
+	common.UpdateClickHouse(ctx, req, resp, envName, state.clickHouse(), data.clickHouse(), common.ClickHouseUpdateSteps{
+		Build: func(unconfirmed common.ClickHouseNames) (bool, diag.Diagnostics) {
+			var diags diag.Diagnostics
+			_, sdkEnv, diags = data.toSDK(ctx, &state.AWSEnvModel, unconfirmed)
+			return sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil, diags
+		},
+		Send: func() (err error) {
+			apiResp, err = r.Client.UpdateAWSEnv(ctx, sdkEnv)
+			return err
+		},
+		Map: func() diag.Diagnostics {
+			return data.applyUpdate(ctx, apiResp.UpdateAWSEnv)
+		},
+		ReadLive: r.readEnvClickHouse,
+	})
 	if resp.Diagnostics.HasError() {
-		return
-	}
-	apiResp, err := r.Client.UpdateAWSEnv(ctx, sdkEnv)
-
-	if err != nil {
-		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
-		// A refused request created nothing, and recording it could claim a same-named console entry made before the refresh.
-		if client.MayHaveApplied(err) {
-			added, diags := common.RecordAddedClickHouseEntries(ctx, &resp.State, state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers)
-			resp.Diagnostics.Append(diags...)
-			resp.Diagnostics.Append(common.SetClickHouseUnconfirmed(ctx, resp.Private, unconfirmed.Union(added))...)
-		}
-		return
-	}
-	// The API answered, so everything the request sent now exists.
-	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
-
-	// Mapping overwrites these, and a failed mapping can leave values it could not represent.
-	plannedClusters, plannedKeepers := data.ClickHouseClusters, data.ClickHouseKeepers
-
-	// Reorder node groups, zones and tags to respect order in the user's configuration
-	apiResp.UpdateAWSEnv.Spec.NodeGroups = common.ReorderByKey(data.NodeGroups, apiResp.UpdateAWSEnv.Spec.NodeGroups,
-		func(m common.NodeGroupsModel) string { return m.NodeType.ValueString() },
-		func(s *client.AWSEnvSpecFragment_NodeGroups) string { return s.NodeType },
-	)
-	resp.Diagnostics.Append(reorderNodeGroupZones(ctx, data.NodeGroups, apiResp.UpdateAWSEnv.Spec.NodeGroups)...)
-	apiResp.UpdateAWSEnv.Spec.Zones, diags = common.ReorderList(ctx, data.Zones, apiResp.UpdateAWSEnv.Spec.Zones)
-	resp.Diagnostics.Append(diags...)
-	apiResp.UpdateAWSEnv.Spec.Tags = common.ReorderByKey(data.Tags, apiResp.UpdateAWSEnv.Spec.Tags,
-		func(m common.KeyValueModel) string { return m.Key.ValueString() },
-		func(s *client.AWSEnvSpecFragment_Tags) string { return s.Key },
-	)
-	apiResp.UpdateAWSEnv.Spec.PeeringConnections = common.ReorderByKey(data.PeeringConnections, apiResp.UpdateAWSEnv.Spec.PeeringConnections,
-		func(m AWSEnvPeeringConnectionModel) string { return m.VpcID.ValueString() },
-		func(s *client.AWSEnvSpecFragment_PeeringConnections) string { return s.VpcID },
-	)
-	data.Zones, diags = common.ListToModel(apiResp.UpdateAWSEnv.Spec.Zones)
-	resp.Diagnostics.Append(diags...)
-	data.NodeGroups, diags = nodeGroupsToModel(apiResp.UpdateAWSEnv.Spec.NodeGroups)
-	resp.Diagnostics.Append(diags...)
-	data.SpecRevision = types.Int64Value(apiResp.UpdateAWSEnv.SpecRevision)
-	data.ResourcePrefix = types.StringValue(apiResp.UpdateAWSEnv.Spec.ResourcePrefix)
-	data.ClickHouseClusters, diags = clickHouseClustersToModel(data.ClickHouseClusters, apiResp.UpdateAWSEnv.Spec.ClickHouseClusters)
-	resp.Diagnostics.Append(diags...)
-	data.ClickHouseKeepers = clickHouseKeepersToModel(data.ClickHouseKeepers, apiResp.UpdateAWSEnv.Spec.ClickHouseKeepers)
-
-	if resp.Diagnostics.HasError() {
-		_, diags := common.RecordAddedClickHouseEntries(ctx, &resp.State, state.ClickHouseClusters, plannedClusters, state.ClickHouseKeepers, plannedKeepers)
-		resp.Diagnostics.Append(diags...)
 		return
 	}
 
 	tflog.Trace(ctx, "updated resource", map[string]interface{}{"name": envName})
 	diags = resp.State.Set(ctx, &data)
 	resp.Diagnostics.Append(diags...)
+}
+
+func (model *AWSEnvModel) applyUpdate(ctx context.Context, env client.UpdateAWSEnv_UpdateAWSEnv) diag.Diagnostics {
+	// Reorder node groups, zones and tags to respect order in the user's configuration
+	env.Spec.NodeGroups = common.ReorderByKey(model.NodeGroups, env.Spec.NodeGroups,
+		func(m common.NodeGroupsModel) string { return m.NodeType.ValueString() },
+		func(s *client.AWSEnvSpecFragment_NodeGroups) string { return s.NodeType },
+	)
+	diags := reorderNodeGroupZones(ctx, model.NodeGroups, env.Spec.NodeGroups)
+	var d diag.Diagnostics
+	env.Spec.Zones, d = common.ReorderList(ctx, model.Zones, env.Spec.Zones)
+	diags.Append(d...)
+	env.Spec.Tags = common.ReorderByKey(model.Tags, env.Spec.Tags,
+		func(m common.KeyValueModel) string { return m.Key.ValueString() },
+		func(s *client.AWSEnvSpecFragment_Tags) string { return s.Key },
+	)
+	env.Spec.PeeringConnections = common.ReorderByKey(model.PeeringConnections, env.Spec.PeeringConnections,
+		func(m AWSEnvPeeringConnectionModel) string { return m.VpcID.ValueString() },
+		func(s *client.AWSEnvSpecFragment_PeeringConnections) string { return s.VpcID },
+	)
+	model.Zones, d = common.ListToModel(env.Spec.Zones)
+	diags.Append(d...)
+	model.NodeGroups, d = nodeGroupsToModel(env.Spec.NodeGroups)
+	diags.Append(d...)
+	model.SpecRevision = types.Int64Value(env.SpecRevision)
+	model.ResourcePrefix = types.StringValue(env.Spec.ResourcePrefix)
+	model.ClickHouseClusters, d = clickHouseClustersToModel(model.ClickHouseClusters, env.Spec.ClickHouseClusters)
+	diags.Append(d...)
+	model.ClickHouseKeepers = clickHouseKeepersToModel(model.ClickHouseKeepers, env.Spec.ClickHouseKeepers)
+	return diags
 }
 
 func (r *AWSEnvResource) readEnvClickHouse(ctx context.Context, envName string) (*common.ClickHouseLive, diag.Diagnostics) {
@@ -315,18 +291,11 @@ func (r *AWSEnvResource) readEnvClickHouse(ctx context.Context, envName string) 
 		return nil, diags
 	}
 
-	live := &common.ClickHouseLive{SpecRevision: current.AWSEnv.SpecRevision, ClusterKeepers: map[string]string{}}
-	for _, c := range current.AWSEnv.Spec.ClickHouseClusters {
-		if c != nil {
-			live.ClusterKeepers[c.Name] = c.Keeper
-		}
-	}
-	for _, k := range current.AWSEnv.Spec.ClickHouseKeepers {
-		if k != nil {
-			live.Keepers = append(live.Keepers, k.Name)
-		}
-	}
-	return live, diags
+	spec := current.AWSEnv.Spec
+	return common.NewClickHouseLive(current.AWSEnv.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
+		func(c *client.AWSEnvSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
+		func(k *client.AWSEnvSpecFragment_ClickHouseKeepers) string { return k.Name },
+	), diags
 }
 
 func (r *AWSEnvResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

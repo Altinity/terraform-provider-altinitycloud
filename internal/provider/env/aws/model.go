@@ -57,6 +57,15 @@ type AWSEnvResourceModel struct {
 	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
+func (m *AWSEnvResourceModel) clickHouse() common.ClickHouseAttributes[AWSEnvClickHouseClusterModel, AWSEnvClickHouseKeeperModel] {
+	return common.ClickHouseAttributes[AWSEnvClickHouseClusterModel, AWSEnvClickHouseKeeperModel]{
+		AllowDataLoss: &m.AllowClickHouseDataLoss,
+		SpecRevision:  &m.SpecRevision,
+		Clusters:      &m.ClickHouseClusters,
+		Keepers:       &m.ClickHouseKeepers,
+	}
+}
+
 type AWSEnvDataSourceModel struct {
 	AWSEnvModel
 }

@@ -43,6 +43,15 @@ type GCPEnvHostedResourceModel struct {
 	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
 }
 
+func (m *GCPEnvHostedResourceModel) clickHouse() common.ClickHouseAttributes[GCPEnvHostedClickHouseClusterModel, GCPEnvHostedClickHouseKeeperModel] {
+	return common.ClickHouseAttributes[GCPEnvHostedClickHouseClusterModel, GCPEnvHostedClickHouseKeeperModel]{
+		AllowDataLoss: &m.AllowClickHouseDataLoss,
+		SpecRevision:  &m.SpecRevision,
+		Clusters:      &m.ClickHouseClusters,
+		Keepers:       &m.ClickHouseKeepers,
+	}
+}
+
 type GCPEnvHostedDataSourceModel struct {
 	GCPEnvHostedModel
 }

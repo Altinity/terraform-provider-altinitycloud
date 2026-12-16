@@ -9,7 +9,6 @@ import (
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
@@ -54,18 +53,11 @@ func (r *GCPEnvHostedResource) readEnvClickHouse(ctx context.Context, envName st
 		return nil, diags
 	}
 
-	live := &common.ClickHouseLive{SpecRevision: current.GCPEnvHosted.SpecRevision, ClusterKeepers: map[string]string{}}
-	for _, c := range current.GCPEnvHosted.Spec.ClickHouseClusters {
-		if c != nil {
-			live.ClusterKeepers[c.Name] = c.Keeper
-		}
-	}
-	for _, k := range current.GCPEnvHosted.Spec.ClickHouseKeepers {
-		if k != nil {
-			live.Keepers = append(live.Keepers, k.Name)
-		}
-	}
-	return live, diags
+	spec := current.GCPEnvHosted.Spec
+	return common.NewClickHouseLive(current.GCPEnvHosted.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
+		func(c *client.GCPEnvHostedSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
+		func(k *client.GCPEnvHostedSpecFragment_ClickHouseKeepers) string { return k.Name },
+	), diags
 }
 
 func (r *GCPEnvHostedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -115,11 +107,6 @@ func (r *GCPEnvHostedResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	// A state written before the attribute existed holds null, which the default would plan as a change.
-	if data.AllowClickHouseDataLoss.IsNull() {
-		data.AllowClickHouseDataLoss = types.BoolValue(false)
-	}
-
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "getting environment", map[string]interface{}{"name": envName})
 
@@ -141,22 +128,13 @@ func (r *GCPEnvHostedResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	imported, diags := common.GetClickHouseImport(ctx, req.Private)
-	resp.Diagnostics.Append(diags...)
-	data.ClickHouseClusters = common.SeedClickHouseImport(data.ClickHouseClusters, imported.Clusters)
-	data.ClickHouseKeepers = common.SeedClickHouseImport(data.ClickHouseKeepers, imported.Keepers)
-
-	resp.Diagnostics.Append(data.applySpec(ctx, apiResp.GCPEnvHosted.Name, apiResp.GCPEnvHosted.Spec, apiResp.GCPEnvHosted.SpecRevision)...)
-	resp.Diagnostics.Append(common.ValidateClickHouseImport(envName, imported,
-		common.SortedKeys(data.ClickHouseClusters), common.SortedKeys(data.ClickHouseKeepers))...)
+	common.ReadClickHouse(ctx, req, resp, envName, data.clickHouse(), func() diag.Diagnostics {
+		return data.applySpec(ctx, apiResp.GCPEnvHosted.Name, apiResp.GCPEnvHosted.Spec, apiResp.GCPEnvHosted.SpecRevision)
+	})
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	data.Id = data.Name
-	if !imported.IsEmpty() {
-		resp.Diagnostics.Append(common.ClearClickHouseImport(ctx, resp.Private)...)
-	}
-	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -178,38 +156,24 @@ func (r *GCPEnvHostedResource) Update(ctx context.Context, req resource.UpdateRe
 	envName := data.Name.ValueString()
 	tflog.Trace(ctx, "updating resource", map[string]interface{}{"name": envName})
 
-	unconfirmed, diags := common.GetClickHouseUnconfirmed(ctx, req.Private)
-	resp.Diagnostics.Append(diags...)
-	_, sdkEnv, diags := data.toSDK(ctx, &state.GCPEnvHostedModel, unconfirmed)
-	resp.Diagnostics.Append(diags...)
-	patched := sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil
-	resp.Diagnostics.Append(common.ValidateClickHouseUpdate(ctx, envName, data.AllowClickHouseDataLoss, state.SpecRevision, patched,
-		state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers, r.readEnvClickHouse)...)
+	var sdkEnv client.UpdateGCPEnvHostedInput
+	var apiResp *client.UpdateGCPEnvHosted
+	common.UpdateClickHouse(ctx, req, resp, envName, state.clickHouse(), data.clickHouse(), common.ClickHouseUpdateSteps{
+		Build: func(unconfirmed common.ClickHouseNames) (bool, diag.Diagnostics) {
+			var diags diag.Diagnostics
+			_, sdkEnv, diags = data.toSDK(ctx, &state.GCPEnvHostedModel, unconfirmed)
+			return sdkEnv.Spec.ClickHouseClustersPatch != nil || sdkEnv.Spec.ClickHouseKeepersPatch != nil, diags
+		},
+		Send: func() (err error) {
+			apiResp, err = r.Client.UpdateGCPEnvHosted(ctx, sdkEnv)
+			return err
+		},
+		Map: func() diag.Diagnostics {
+			return data.applySpec(ctx, envName, apiResp.UpdateGCPEnvHosted.Spec, apiResp.UpdateGCPEnvHosted.SpecRevision)
+		},
+		ReadLive: r.readEnvClickHouse,
+	})
 	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	apiResp, err := r.Client.UpdateGCPEnvHosted(ctx, sdkEnv)
-	if err != nil {
-		clientsupport.AddClientError(&resp.Diagnostics, fmt.Sprintf("Unable to update env %s, got error: %s", envName, client.FormatError(err, envName)))
-		// A refused request created nothing, and recording it could claim a same-named console entry made before the refresh.
-		if client.MayHaveApplied(err) {
-			added, diags := common.RecordAddedClickHouseEntries(ctx, &resp.State, state.ClickHouseClusters, data.ClickHouseClusters, state.ClickHouseKeepers, data.ClickHouseKeepers)
-			resp.Diagnostics.Append(diags...)
-			resp.Diagnostics.Append(common.SetClickHouseUnconfirmed(ctx, resp.Private, unconfirmed.Union(added))...)
-		}
-		return
-	}
-	// The API answered, so everything the request sent now exists.
-	resp.Diagnostics.Append(common.ClearClickHouseUnconfirmed(ctx, resp.Private)...)
-
-	// Mapping overwrites these, and a failed mapping can leave values it could not represent.
-	plannedClusters, plannedKeepers := data.ClickHouseClusters, data.ClickHouseKeepers
-
-	resp.Diagnostics.Append(data.applySpec(ctx, envName, apiResp.UpdateGCPEnvHosted.Spec, apiResp.UpdateGCPEnvHosted.SpecRevision)...)
-	if resp.Diagnostics.HasError() {
-		_, diags := common.RecordAddedClickHouseEntries(ctx, &resp.State, state.ClickHouseClusters, plannedClusters, state.ClickHouseKeepers, plannedKeepers)
-		resp.Diagnostics.Append(diags...)
 		return
 	}
 
