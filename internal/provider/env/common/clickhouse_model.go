@@ -52,7 +52,8 @@ type ClickHouseConnectionModel struct {
 
 func ClickHouseConnectionToModel(sourceIPRanges []string, publicEndpointEnabled, zoneAwarenessEnabled bool) *ClickHouseConnectionModel {
 	ranges := make([]attr.Value, 0, len(sourceIPRanges))
-	for _, r := range sourceIPRanges {
+	// The API stores duplicate ranges, which a set rejects.
+	for _, r := range slices.Compact(slices.Sorted(slices.Values(sourceIPRanges))) {
 		ranges = append(ranges, types.StringValue(r))
 	}
 	return &ClickHouseConnectionModel{

@@ -179,6 +179,7 @@ func GetClickHouseConnectionAttribute(sourceIPRangesDescription, publicEndpointD
 				Default:             setdefault.StaticValue(emptyStringSet),
 				MarkdownDescription: sourceIPRangesDescription,
 				Validators: []validator.Set{
+					setvalidator.NoNullValues(),
 					setvalidator.ValueStringsAre(validators.IPv4AddressOrCIDR()),
 				},
 			},

@@ -327,3 +327,24 @@ func TestClickHouseConnectionDefaultDecodesAndIsSent(t *testing.T) {
 		t.Errorf("expected the defaults to be sent in full, got %#v", c)
 	}
 }
+
+// The SDK mapper would send a null range as "", which the API rejects at apply.
+func TestClickHouseConnectionRejectsNullRanges(t *testing.T) {
+	ctx := context.Background()
+	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("expected connection to be a single nested attribute")
+	}
+	ranges, ok := connection.Attributes["source_ip_ranges"].(rschema.SetAttribute)
+	if !ok {
+		t.Fatal("expected source_ip_ranges to be a set attribute")
+	}
+	value := types.SetValueMust(types.StringType, []attr.Value{types.StringNull()})
+	validated := &validator.SetResponse{}
+	for _, v := range ranges.Validators {
+		v.ValidateSet(ctx, validator.SetRequest{Path: path.Root("source_ip_ranges"), ConfigValue: value}, validated)
+	}
+	if !validated.Diagnostics.HasError() {
+		t.Error("expected a null range to be rejected")
+	}
+}

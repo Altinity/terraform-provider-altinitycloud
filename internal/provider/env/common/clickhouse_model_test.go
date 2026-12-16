@@ -69,4 +69,9 @@ func TestClickHouseConnectionToModel(t *testing.T) {
 	if !got.SourceIPRanges.Equal(types.SetValueMust(types.StringType, []attr.Value{types.StringValue("203.0.113.0/24"), types.StringValue("198.51.100.7")})) {
 		t.Errorf("unexpected ranges: %v", got.SourceIPRanges)
 	}
+
+	got = ClickHouseConnectionToModel([]string{"192.0.2.0/24", "192.0.2.0/24"}, true, true)
+	if !got.SourceIPRanges.Equal(types.SetValueMust(types.StringType, []attr.Value{types.StringValue("192.0.2.0/24")})) {
+		t.Errorf("expected duplicate ranges from the API to collapse, got %v", got.SourceIPRanges)
+	}
 }
