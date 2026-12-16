@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -133,6 +132,15 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 						t.Errorf("%s: planned %s, want unknown", p, resp.PlanValue)
 					}
 				}
+			case rschema.SetAttribute:
+				for _, m := range a.PlanModifiers {
+					req := planmodifier.SetRequest{State: state, StateValue: types.SetNull(types.StringType), PlanValue: types.SetUnknown(types.StringType), ConfigValue: types.SetNull(types.StringType)}
+					resp := &planmodifier.SetResponse{PlanValue: req.PlanValue}
+					m.PlanModifySet(ctx, req, resp)
+					if !resp.PlanValue.IsUnknown() {
+						t.Errorf("%s: planned %s, want unknown", p, resp.PlanValue)
+					}
+				}
 			case rschema.SingleNestedAttribute:
 				walk(p, a.Attributes)
 			case rschema.MapNestedAttribute:
@@ -150,10 +158,13 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
 func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 	sticky := map[string]bool{
-		"clickhouse_clusters.image":          true,
-		"clickhouse_clusters.zones":          true,
-		"clickhouse_keepers.zones":           true,
-		"clickhouse_clusters.backup.enabled": true,
+		"clickhouse_clusters.image":                              true,
+		"clickhouse_clusters.zones":                              true,
+		"clickhouse_keepers.zones":                               true,
+		"clickhouse_clusters.backup.enabled":                     true,
+		"clickhouse_clusters.connection.source_ip_ranges":        true,
+		"clickhouse_clusters.connection.public_endpoint_enabled": true,
+		"clickhouse_clusters.connection.zone_awareness_enabled":  true,
 	}
 
 	var walk func(name string, attrs map[string]rschema.Attribute)
@@ -291,44 +302,6 @@ func TestClickHouseBackupPlanDecodesAndDefersToTheAPI(t *testing.T) {
 	}
 }
 
-// An omitted connection plans as its default, which must match the attribute's type and be sent in full.
-func TestClickHouseConnectionDefaultDecodesAndIsSent(t *testing.T) {
-	ctx := context.Background()
-	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)
-	if !ok || connection.Default == nil {
-		t.Fatal("expected connection to be a single nested attribute with a default")
-	}
-	resp := &defaults.ObjectResponse{}
-	connection.Default.DefaultObject(ctx, defaults.ObjectRequest{}, resp)
-	if !resp.PlanValue.Type(ctx).Equal(connection.GetType()) {
-		t.Fatalf("default type %s does not match attribute type %s", resp.PlanValue.Type(ctx), connection.GetType())
-	}
-
-	schemaResp := &resource.SchemaResponse{}
-	(&AWSEnvResource{}).Schema(ctx, resource.SchemaRequest{}, schemaResp)
-	cluster := path.Root("clickhouse_clusters").AtMapKey("ch")
-	plan := tfsdk.Plan{Schema: schemaResp.Schema, Raw: tftypes.NewValue(schemaResp.Schema.Type().TerraformType(ctx), nil)}
-	if diags := plan.SetAttribute(ctx, cluster.AtName("node_type"), "m6i.large"); diags.HasError() {
-		t.Fatalf("unexpected diags: %v", diags)
-	}
-	if diags := plan.SetAttribute(ctx, cluster.AtName("connection"), resp.PlanValue); diags.HasError() {
-		t.Fatalf("unexpected diags: %v", diags)
-	}
-	var model AWSEnvResourceModel
-	if diags := plan.Get(ctx, &model); diags.HasError() {
-		t.Fatalf("unexpected diags: %v", diags)
-	}
-	input, diags := clickHouseClustersToSDK(ctx, model.ClickHouseClusters)
-	if diags.HasError() || len(input) != 1 {
-		t.Fatalf("unexpected result %#v / %v", input, diags)
-	}
-	c := input[0].Connection
-	if c == nil || !c.SourceIPRanges.IsSet() || len(c.SourceIPRanges.Value()) != 0 || c.PublicEndpointEnabled == nil || !*c.PublicEndpointEnabled || c.ZoneAwarenessEnabled == nil || !*c.ZoneAwarenessEnabled {
-		t.Errorf("expected the defaults to be sent in full, got %#v", c)
-	}
-}
-
-// The SDK mapper would send a null range as "", which the API rejects at apply.
 func TestClickHouseConnectionRejectsNullRanges(t *testing.T) {
 	ctx := context.Background()
 	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)

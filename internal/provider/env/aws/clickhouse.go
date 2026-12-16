@@ -81,7 +81,7 @@ func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvS
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
 		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
-		Connection:     common.ClickHouseConnectionToModel(c.Connection.SourceIPRanges, c.Connection.PublicEndpointEnabled, c.Connection.ZoneAwarenessEnabled),
+		Connection:     common.ClickHouseConnectionToModel(c.GetConnection()),
 	}
 }
 
@@ -175,6 +175,9 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 		users, diags := clickHouseUsersToSDK(ctx, c.Users)
 		allDiags.Append(diags...)
 
+		connection, diags := common.ClickHouseConnectionToSDK(ctx, c.Connection)
+		allDiags.Append(diags...)
+
 		var extraDisks []*sdk.AWSEnvClickHouseNamedDiskSpecInput
 		for _, diskName := range common.SortedKeys(c.ExtraDisks) {
 			d := c.ExtraDisks[diskName]
@@ -221,7 +224,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
 			Backup:         backup,
-			Connection:     common.ClickHouseConnectionToSDK(c.Connection),
+			Connection:     connection,
 		})
 	}
 
@@ -259,12 +262,10 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickH
 	return input, allDiags
 }
 
-func withoutUnchangedPasswords(clusters, prior map[string]AWSEnvClickHouseClusterModel) map[string]AWSEnvClickHouseClusterModel {
-	return common.ClickHouseWithoutUnchangedPasswords(clusters, prior,
-		func(c AWSEnvClickHouseClusterModel, users map[string]common.ClickHouseUserModel) AWSEnvClickHouseClusterModel {
-			c.Users = users
-			return c
-		})
+func (c AWSEnvClickHouseClusterModel) ForUpdate(prior AWSEnvClickHouseClusterModel) AWSEnvClickHouseClusterModel {
+	c.Users = common.ClickHouseUsersForUpdate(c.Users, prior.Users)
+	c.Connection = c.Connection.ChangesFrom(prior.Connection)
+	return c
 }
 
 // A nil patch leaves the API's entries untouched; one is sent only when Terraform owns a change.

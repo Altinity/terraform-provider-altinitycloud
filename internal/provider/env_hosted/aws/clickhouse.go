@@ -50,6 +50,9 @@ func (c AWSEnvHostedClickHouseClusterModel) ClickHouseExtraDiskNames() []string 
 func (c AWSEnvHostedClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
 	return c.Users
 }
+func (c AWSEnvHostedClickHouseClusterModel) ClickHouseConnection() *common.ClickHouseConnectionModel {
+	return c.Connection
+}
 
 func clickHouseClustersToModel(prior map[string]AWSEnvHostedClickHouseClusterModel, clusters []*sdk.AWSEnvHostedSpecFragment_ClickHouseClusters) (map[string]AWSEnvHostedClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseOwnedToModel(prior, clusters, (*sdk.AWSEnvHostedSpecFragment_ClickHouseClusters).GetName, clickHouseClusterToModel)
@@ -145,7 +148,7 @@ func clickHouseClusterToModel(prior AWSEnvHostedClickHouseClusterModel, c *sdk.A
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
 		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
-		Connection:     common.ClickHouseConnectionToModel(c.Connection.SourceIPRanges, c.Connection.PublicEndpointEnabled, c.Connection.ZoneAwarenessEnabled),
+		Connection:     common.ClickHouseConnectionToModel(c.GetConnection()),
 	}
 }
 
@@ -197,6 +200,9 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvHost
 		allDiags.Append(diags...)
 
 		users, diags := clickHouseUsersToSDK(ctx, c.Users)
+		allDiags.Append(diags...)
+
+		connection, diags := common.ClickHouseConnectionToSDK(ctx, c.Connection)
 		allDiags.Append(diags...)
 
 		var disk *sdk.AWSEnvHostedClickHouseClusterDiskSpecInput
@@ -254,7 +260,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvHost
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
 			Backup:         backup,
-			Connection:     (*sdk.AWSEnvHostedClickHouseConnectionSpecInput)(common.ClickHouseConnectionToSDK(c.Connection)),
+			Connection:     (*sdk.AWSEnvHostedClickHouseConnectionSpecInput)(connection),
 		})
 	}
 
@@ -332,12 +338,10 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 	return input, allDiags
 }
 
-func withoutUnchangedPasswords(clusters, prior map[string]AWSEnvHostedClickHouseClusterModel) map[string]AWSEnvHostedClickHouseClusterModel {
-	return common.ClickHouseWithoutUnchangedPasswords(clusters, prior,
-		func(c AWSEnvHostedClickHouseClusterModel, users map[string]common.ClickHouseUserModel) AWSEnvHostedClickHouseClusterModel {
-			c.Users = users
-			return c
-		})
+func (c AWSEnvHostedClickHouseClusterModel) ForUpdate(prior AWSEnvHostedClickHouseClusterModel) AWSEnvHostedClickHouseClusterModel {
+	c.Users = common.ClickHouseUsersForUpdate(c.Users, prior.Users)
+	c.Connection = c.Connection.ChangesFrom(prior.Connection)
+	return c
 }
 
 // A nil patch leaves the API's entries untouched; one is sent only when Terraform owns a change.

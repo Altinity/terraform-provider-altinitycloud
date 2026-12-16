@@ -70,9 +70,14 @@ func ValidateClickHouseDataLoss(allow types.Bool, losses []ClickHouseDataLoss) d
 
 // What the env holds right now, managed by Terraform or not.
 type ClickHouseLive struct {
-	SpecRevision   int64
-	ClusterKeepers map[string]string
-	Keepers        []string
+	SpecRevision int64
+	Clusters     map[string]liveClickHouseCluster
+	Keepers      []string
+}
+
+type liveClickHouseCluster struct {
+	keeper     string
+	connection ClickHouseConnectionFragment
 }
 
 // Returns nil without an error when the env is gone.
@@ -125,7 +130,7 @@ func ValidateClickHouseUpdate[C ClickHouseClusterModel, K any](ctx context.Conte
 	if patched {
 		live, d := read(ctx, envName)
 		diags.Append(d...)
-		diags.Append(rejectStaleClickHouseUpdate(envName, priorRevision, live)...)
+		diags.Append(rejectStaleClickHouseUpdate(envName, priorRevision, priorClusters, live)...)
 		if diags.HasError() {
 			return diags
 		}
@@ -143,14 +148,28 @@ func ValidateClickHouseUpdate[C ClickHouseClusterModel, K any](ctx context.Conte
 	return diags
 }
 
-func rejectStaleClickHouseUpdate(envName string, priorRevision types.Int64, live *ClickHouseLive) diag.Diagnostics {
+func rejectStaleClickHouseUpdate[C ClickHouseClusterModel](envName string, priorRevision types.Int64, prior map[string]C, live *ClickHouseLive) diag.Diagnostics {
 	var diags diag.Diagnostics
-	if live == nil || priorRevision.IsNull() || priorRevision.IsUnknown() || live.SpecRevision == priorRevision.ValueInt64() {
+	if live == nil {
 		return diags
 	}
-	diags.AddAttributeError(path.Root("spec_revision"), "Environment Changed Since Plan",
-		fmt.Sprintf("Env %s changed after Terraform last read it (spec revision %d, now %d). The ClickHouse changes were planned against the old configuration and could undo or delete what changed. Plan again to check them against the current env.",
-			envName, priorRevision.ValueInt64(), live.SpecRevision))
+	if !priorRevision.IsNull() && !priorRevision.IsUnknown() && live.SpecRevision != priorRevision.ValueInt64() {
+		diags.AddAttributeError(path.Root("spec_revision"), "Environment Changed Since Plan",
+			fmt.Sprintf("Env %s changed after Terraform last read it (spec revision %d, now %d). The ClickHouse changes were planned against the old configuration and could undo or delete what changed. Plan again to check them against the current env.",
+				envName, priorRevision.ValueInt64(), live.SpecRevision))
+		return diags
+	}
+
+	// Two writes in the same second can have the same spec revision.
+	for _, name := range SortedKeys(prior) {
+		before := prior[name].ClickHouseConnection()
+		current, ok := live.Clusters[name]
+		if !ok || before == nil || before.ChangesFrom(ClickHouseConnectionToModel(current.connection)) == nil {
+			continue
+		}
+		diags.AddAttributeError(path.Root("clickhouse_clusters").AtMapKey(name).AtName("connection"), "ClickHouse Connection Changed Since Plan",
+			fmt.Sprintf("Connection settings for cluster %q in env %s changed after Terraform last read them. Plan again to review the current settings.", name, envName))
+	}
 	return diags
 }
 
@@ -347,10 +366,10 @@ func rejectMissingKeepers[C ClickHouseClusterModel](envName string, live *ClickH
 // Clusters Terraform manages are checked against the plan, so only the env's other clusters are looked at here.
 func rejectKeepersInUse[C ClickHouseClusterModel](live *ClickHouseLive, priorClusters, plannedClusters map[string]C, removedKeepers []string) diag.Diagnostics {
 	var diags diag.Diagnostics
-	for _, name := range SortedKeys(live.ClusterKeepers) {
+	for _, name := range SortedKeys(live.Clusters) {
 		_, prior := priorClusters[name]
 		_, planned := plannedClusters[name]
-		keeper := live.ClusterKeepers[name]
+		keeper := live.Clusters[name].keeper
 		if prior || planned || !slices.Contains(removedKeepers, keeper) {
 			continue
 		}
@@ -363,7 +382,7 @@ func rejectKeepersInUse[C ClickHouseClusterModel](live *ClickHouseLive, priorClu
 // Patch Replace upserts by name, so a "pure create" plan can overwrite an unmanaged entry.
 func rejectClickHouseCollisions(envName string, live *ClickHouseLive, addedClusters, addedKeepers, priorClusters, priorKeepers []string) diag.Diagnostics {
 	var diags diag.Diagnostics
-	clusterCollisions := ClickHouseCollisions(addedClusters, SortedKeys(live.ClusterKeepers))
+	clusterCollisions := ClickHouseCollisions(addedClusters, SortedKeys(live.Clusters))
 	keeperCollisions := ClickHouseCollisions(addedKeepers, live.Keepers)
 	if len(clusterCollisions) == 0 && len(keeperCollisions) == 0 {
 		return diags

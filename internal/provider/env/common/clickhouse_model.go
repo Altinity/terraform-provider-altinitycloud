@@ -3,8 +3,6 @@ package env
 import (
 	"slices"
 
-	"github.com/99designs/gqlgen/graphql"
-	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -15,6 +13,7 @@ type ClickHouseClusterModel interface {
 	ClickHouseShards() types.Int64
 	ClickHouseExtraDiskNames() []string
 	ClickHouseUsers() map[string]ClickHouseUserModel
+	ClickHouseConnection() *ClickHouseConnectionModel
 }
 
 type ClickHouseUserModel struct {
@@ -50,40 +49,46 @@ type ClickHouseConnectionModel struct {
 	ZoneAwarenessEnabled  types.Bool `tfsdk:"zone_awareness_enabled"`
 }
 
-func ClickHouseConnectionToModel(sourceIPRanges []string, publicEndpointEnabled, zoneAwarenessEnabled bool) *ClickHouseConnectionModel {
+// A saved plan can otherwise undo a restriction added after the last refresh.
+func (c *ClickHouseConnectionModel) ChangesFrom(prior *ClickHouseConnectionModel) *ClickHouseConnectionModel {
+	if c == nil || prior == nil {
+		return c
+	}
+	changes := ClickHouseConnectionModel{SourceIPRanges: types.SetNull(types.StringType)}
+	if !c.SourceIPRanges.Equal(prior.SourceIPRanges) {
+		changes.SourceIPRanges = c.SourceIPRanges
+	}
+	if !c.PublicEndpointEnabled.Equal(prior.PublicEndpointEnabled) {
+		changes.PublicEndpointEnabled = c.PublicEndpointEnabled
+	}
+	if !c.ZoneAwarenessEnabled.Equal(prior.ZoneAwarenessEnabled) {
+		changes.ZoneAwarenessEnabled = c.ZoneAwarenessEnabled
+	}
+	if changes.SourceIPRanges.IsNull() && changes.PublicEndpointEnabled.IsNull() && changes.ZoneAwarenessEnabled.IsNull() {
+		return nil
+	}
+	return &changes
+}
+
+type ClickHouseConnectionFragment interface {
+	GetSourceIPRanges() []string
+	GetPublicEndpointEnabled() bool
+	GetZoneAwarenessEnabled() bool
+}
+
+func ClickHouseConnectionToModel(c ClickHouseConnectionFragment) *ClickHouseConnectionModel {
+	sourceIPRanges := slices.Clone(c.GetSourceIPRanges())
+	slices.Sort(sourceIPRanges)
 	ranges := make([]attr.Value, 0, len(sourceIPRanges))
 	// The API stores duplicate ranges, which a set rejects.
-	for _, r := range slices.Compact(slices.Sorted(slices.Values(sourceIPRanges))) {
+	for _, r := range slices.Compact(sourceIPRanges) {
 		ranges = append(ranges, types.StringValue(r))
 	}
 	return &ClickHouseConnectionModel{
 		SourceIPRanges:        types.SetValueMust(types.StringType, ranges),
-		PublicEndpointEnabled: types.BoolValue(publicEndpointEnabled),
-		ZoneAwarenessEnabled:  types.BoolValue(zoneAwarenessEnabled),
+		PublicEndpointEnabled: types.BoolValue(c.GetPublicEndpointEnabled()),
+		ZoneAwarenessEnabled:  types.BoolValue(c.GetZoneAwarenessEnabled()),
 	}
-}
-
-// The AWS input stands in for every env's identical one; ranges always go as a list, since the API keeps absent ones.
-func ClickHouseConnectionToSDK(c *ClickHouseConnectionModel) *sdk.AWSEnvClickHouseConnectionSpecInput {
-	if c == nil {
-		return nil
-	}
-	input := &sdk.AWSEnvClickHouseConnectionSpecInput{
-		PublicEndpointEnabled: KnownBoolPointer(c.PublicEndpointEnabled),
-		ZoneAwarenessEnabled:  KnownBoolPointer(c.ZoneAwarenessEnabled),
-	}
-	if c.SourceIPRanges.IsNull() || c.SourceIPRanges.IsUnknown() {
-		return input
-	}
-	ranges := []string{}
-	for _, r := range c.SourceIPRanges.Elements() {
-		if r, ok := r.(types.String); ok {
-			ranges = append(ranges, r.ValueString())
-		}
-	}
-	slices.Sort(ranges)
-	input.SourceIPRanges = graphql.OmittableOf(ranges)
-	return input
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.

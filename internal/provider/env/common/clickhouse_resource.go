@@ -28,17 +28,26 @@ type ClickHouseUpdateSteps struct {
 	ReadLive ClickHouseLiveReader
 }
 
-func NewClickHouseLive[CS, KS any](specRevision int64, clusters []*CS, keepers []*KS, cluster func(*CS) (name, keeper string), keeper func(*KS) string) *ClickHouseLive {
-	live := &ClickHouseLive{SpecRevision: specRevision, ClusterKeepers: map[string]string{}}
+type clickHouseClusterFragment[Connection ClickHouseConnectionFragment] interface {
+	GetName() string
+	GetKeeper() string
+	GetConnection() Connection
+}
+
+func NewClickHouseLive[
+	Conn ClickHouseConnectionFragment,
+	C clickHouseClusterFragment[Conn],
+	K interface{ GetName() string },
+](specRevision int64, clusters []C, keepers []K) *ClickHouseLive {
+	live := &ClickHouseLive{SpecRevision: specRevision, Clusters: map[string]liveClickHouseCluster{}}
 	for _, c := range clusters {
-		if c != nil {
-			name, keeperName := cluster(c)
-			live.ClusterKeepers[name] = keeperName
+		if name := c.GetName(); name != "" {
+			live.Clusters[name] = liveClickHouseCluster{keeper: c.GetKeeper(), connection: c.GetConnection()}
 		}
 	}
 	for _, k := range keepers {
-		if k != nil {
-			live.Keepers = append(live.Keepers, keeper(k))
+		if name := k.GetName(); name != "" {
+			live.Keepers = append(live.Keepers, name)
 		}
 	}
 	return live

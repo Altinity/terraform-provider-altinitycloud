@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/99designs/gqlgen/graphql"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -60,6 +61,32 @@ func ClickHouseSettingsToSDK[I any](settings map[string]types.String, toInput fu
 		input = append(input, toInput(key, KnownStringPointer(settings[key])))
 	}
 	return input
+}
+
+// The generated connection inputs have identical fields across environments.
+func ClickHouseConnectionToSDK(ctx context.Context, c *ClickHouseConnectionModel) (*sdk.AWSEnvClickHouseConnectionSpecInput, diag.Diagnostics) {
+	if c == nil {
+		return nil, nil
+	}
+	input := &sdk.AWSEnvClickHouseConnectionSpecInput{
+		PublicEndpointEnabled: KnownBoolPointer(c.PublicEndpointEnabled),
+		ZoneAwarenessEnabled:  KnownBoolPointer(c.ZoneAwarenessEnabled),
+	}
+	if c.SourceIPRanges.IsNull() || c.SourceIPRanges.IsUnknown() {
+		if input.PublicEndpointEnabled == nil && input.ZoneAwarenessEnabled == nil {
+			return nil, nil
+		}
+		return input, nil
+	}
+
+	var ranges []string
+	diags := c.SourceIPRanges.ElementsAs(ctx, &ranges, false)
+	if diags.HasError() {
+		return nil, diags
+	}
+	slices.Sort(ranges)
+	input.SourceIPRanges = graphql.OmittableOf(ranges)
+	return input, diags
 }
 
 func StringListToSDK(ctx context.Context, list types.List) ([]string, diag.Diagnostics) {
@@ -154,25 +181,27 @@ func ClickHouseCollisions(added, existing []string) []string {
 	return collisions
 }
 
+func ClickHouseClustersForUpdate[C interface{ ForUpdate(C) C }](clusters, prior map[string]C) map[string]C {
+	updated := maps.Clone(clusters)
+	for name, c := range clusters {
+		if previous, ok := prior[name]; ok {
+			updated[name] = c.ForUpdate(previous)
+		}
+	}
+	return updated
+}
+
 // The API applies every enc_value it is sent, so resending an unchanged one would undo a password changed outside Terraform.
-func ClickHouseWithoutUnchangedPasswords[C ClickHouseClusterModel](clusters, prior map[string]C, withUsers func(C, map[string]ClickHouseUserModel) C) map[string]C {
-	stripped := maps.Clone(clusters)
-	for clusterName, c := range clusters {
-		var priorUsers map[string]ClickHouseUserModel
-		if p, ok := prior[clusterName]; ok {
-			priorUsers = p.ClickHouseUsers()
+func ClickHouseUsersForUpdate(users, prior map[string]ClickHouseUserModel) map[string]ClickHouseUserModel {
+	stripped := maps.Clone(users)
+	for name, u := range users {
+		p, ok := prior[name]
+		if !ok || u.Password == nil || p.Password == nil ||
+			!u.Password.Type.Equal(p.Password.Type) || !u.Password.EncValue.Equal(p.Password.EncValue) {
+			continue
 		}
-		users := maps.Clone(c.ClickHouseUsers())
-		for userName, u := range c.ClickHouseUsers() {
-			p, ok := priorUsers[userName]
-			if !ok || u.Password == nil || p.Password == nil ||
-				!u.Password.Type.Equal(p.Password.Type) || !u.Password.EncValue.Equal(p.Password.EncValue) {
-				continue
-			}
-			u.Password = &ClickHouseUserPasswordModel{Type: u.Password.Type, EncValue: types.StringNull()}
-			users[userName] = u
-		}
-		stripped[clusterName] = withUsers(c, users)
+		u.Password = &ClickHouseUserPasswordModel{Type: u.Password.Type, EncValue: types.StringNull()}
+		stripped[name] = u
 	}
 	return stripped
 }

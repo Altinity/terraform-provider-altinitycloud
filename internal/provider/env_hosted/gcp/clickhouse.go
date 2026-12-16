@@ -48,6 +48,9 @@ func (c GCPEnvHostedClickHouseClusterModel) ClickHouseExtraDiskNames() []string 
 func (c GCPEnvHostedClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
 	return c.Users
 }
+func (c GCPEnvHostedClickHouseClusterModel) ClickHouseConnection() *common.ClickHouseConnectionModel {
+	return c.Connection
+}
 
 func clickHouseClustersToModel(prior map[string]GCPEnvHostedClickHouseClusterModel, clusters []*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters) (map[string]GCPEnvHostedClickHouseClusterModel, diag.Diagnostics) {
 	models := common.ClickHouseOwnedToModel(prior, clusters, (*sdk.GCPEnvHostedSpecFragment_ClickHouseClusters).GetName, clickHouseClusterToModel)
@@ -134,7 +137,7 @@ func clickHouseClusterToModel(prior GCPEnvHostedClickHouseClusterModel, c *sdk.G
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
 		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
-		Connection:     common.ClickHouseConnectionToModel(c.Connection.SourceIPRanges, c.Connection.PublicEndpointEnabled, c.Connection.ZoneAwarenessEnabled),
+		Connection:     common.ClickHouseConnectionToModel(c.GetConnection()),
 	}
 }
 
@@ -187,6 +190,9 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]GCPEnvHost
 		users, diags := clickHouseUsersToSDK(ctx, c.Users)
 		allDiags.Append(diags...)
 
+		connection, diags := common.ClickHouseConnectionToSDK(ctx, c.Connection)
+		allDiags.Append(diags...)
+
 		var disk *sdk.GCPEnvHostedClickHouseClusterDiskSpecInput
 		if c.Disk != nil {
 			disk = &sdk.GCPEnvHostedClickHouseClusterDiskSpecInput{SizeInGiB: c.Disk.SizeGiB.ValueInt64()}
@@ -235,7 +241,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]GCPEnvHost
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
 			Backup:         backup,
-			Connection:     (*sdk.GCPEnvHostedClickHouseConnectionSpecInput)(common.ClickHouseConnectionToSDK(c.Connection)),
+			Connection:     (*sdk.GCPEnvHostedClickHouseConnectionSpecInput)(connection),
 		})
 	}
 
@@ -309,12 +315,10 @@ func clickHouseUsersToSDK(ctx context.Context, users map[string]common.ClickHous
 	return input, allDiags
 }
 
-func withoutUnchangedPasswords(clusters, prior map[string]GCPEnvHostedClickHouseClusterModel) map[string]GCPEnvHostedClickHouseClusterModel {
-	return common.ClickHouseWithoutUnchangedPasswords(clusters, prior,
-		func(c GCPEnvHostedClickHouseClusterModel, users map[string]common.ClickHouseUserModel) GCPEnvHostedClickHouseClusterModel {
-			c.Users = users
-			return c
-		})
+func (c GCPEnvHostedClickHouseClusterModel) ForUpdate(prior GCPEnvHostedClickHouseClusterModel) GCPEnvHostedClickHouseClusterModel {
+	c.Users = common.ClickHouseUsersForUpdate(c.Users, prior.Users)
+	c.Connection = c.Connection.ChangesFrom(prior.Connection)
+	return c
 }
 
 // A nil patch leaves the API's entries untouched; one is sent only when Terraform owns a change.

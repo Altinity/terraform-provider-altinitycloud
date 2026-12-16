@@ -292,10 +292,7 @@ func (r *AWSEnvResource) readEnvClickHouse(ctx context.Context, envName string) 
 	}
 
 	spec := current.AWSEnv.Spec
-	return common.NewClickHouseLive(current.AWSEnv.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
-		func(c *client.AWSEnvSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
-		func(k *client.AWSEnvSpecFragment_ClickHouseKeepers) string { return k.Name },
-	), diags
+	return common.NewClickHouseLive(current.AWSEnv.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers), diags
 }
 
 func (r *AWSEnvResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

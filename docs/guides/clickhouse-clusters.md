@@ -345,7 +345,7 @@ resource "altinitycloud_env_aws" "this" {
 - `public_endpoint_enabled = false` removes the cluster's public hostnames and leaves the internal and private endpoint ones. The API allows it only when the environment has another way in: an internal load balancer or a VPC endpoint service on AWS, `private_service_consumers` on GCP.
 - `zone_awareness_enabled = false` spreads connections over replicas in all zones instead of preferring the zone they enter in. Turn it off when all clients connect from one zone.
 
-Unlike `backup`, every field has a fixed default, so leaving `connection` out, or removing it later, allows any address, keeps the public hostnames and keeps zone awareness on.
+New clusters allow any source address and enable public hostnames and zone awareness by default. On an existing or imported cluster, omitting `connection` or removing individual fields keeps their current values. To clear the cluster allowlist, set `source_ip_ranges = []`. To re-enable either flag, set it to `true`.
 
 ### Upgrade
 
