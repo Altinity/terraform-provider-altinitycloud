@@ -85,9 +85,9 @@ func (e GCPEnvHostedModel) toSDK(ctx context.Context, prior *GCPEnvHostedModel, 
 		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
 	}
 	confirmedClusters := common.WithoutNames(priorClusters, unconfirmed.Clusters)
-	updateClusters, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(e.ClickHouseClusters, confirmedClusters))
+	updateClusters, diags := clickHouseClustersToSDK(ctx, common.ClickHouseClustersForUpdate(e.ClickHouseClusters, confirmedClusters))
 	allDiags.Append(diags...)
-	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, withoutUnchangedPasswords(confirmedClusters, confirmedClusters))
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, common.ClickHouseClustersForUpdate(confirmedClusters, confirmedClusters))
 	allDiags.Append(diags...)
 	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, common.WithoutNames(priorKeepers, unconfirmed.Keepers))
 	allDiags.Append(diags...)

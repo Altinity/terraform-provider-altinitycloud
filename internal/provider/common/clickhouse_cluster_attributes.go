@@ -5,10 +5,12 @@ import (
 	"regexp"
 
 	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/modifiers"
+	"github.com/altinity/terraform-provider-altinitycloud/internal/provider/validators"
 	"github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -18,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -155,6 +158,43 @@ func GetClickHouseBackupAttribute(description string) rschema.SingleNestedAttrib
 				Computed:            true,
 				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
 				MarkdownDescription: CLICKHOUSE_CLUSTER_BACKUP_ENABLED_DESCRIPTION,
+			},
+		},
+	}
+}
+
+func GetClickHouseConnectionAttribute(sourceIPRangesDescription, publicEndpointDescription string) rschema.SingleNestedAttribute {
+	return rschema.SingleNestedAttribute{
+		Optional:            true,
+		Computed:            true,
+		MarkdownDescription: CLICKHOUSE_CLUSTER_CONNECTION_DESCRIPTION,
+		PlanModifiers: []planmodifier.Object{
+			objectplanmodifier.UseNonNullStateForUnknown(),
+			modifiers.UnknownFieldsObject(),
+		},
+		Attributes: map[string]rschema.Attribute{
+			"source_ip_ranges": rschema.SetAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Set{setplanmodifier.UseNonNullStateForUnknown()},
+				MarkdownDescription: sourceIPRangesDescription,
+				Validators: []validator.Set{
+					setvalidator.NoNullValues(),
+					setvalidator.ValueStringsAre(validators.IPv4AddressOrCIDR()),
+				},
+			},
+			"public_endpoint_enabled": rschema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
+				MarkdownDescription: publicEndpointDescription,
+			},
+			"zone_awareness_enabled": rschema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
+				MarkdownDescription: CLICKHOUSE_CLUSTER_ZONE_AWARENESS_DESCRIPTION,
 			},
 		},
 	}

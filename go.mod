@@ -12,6 +12,7 @@ require (
 )
 
 require (
+	github.com/99designs/gqlgen v0.17.73
 	github.com/MakeNowJust/heredoc/v2 v2.0.1
 	github.com/hashicorp/terraform-exec v0.26.0
 	github.com/hashicorp/terraform-plugin-framework-timeouts v0.7.0
@@ -23,7 +24,6 @@ require (
 )
 
 require (
-	github.com/99designs/gqlgen v0.17.73 // indirect
 	github.com/BurntSushi/toml v1.4.0 // indirect
 	github.com/Kunde21/markdownfmt/v3 v3.1.0 // indirect
 	github.com/Masterminds/goutils v1.1.1 // indirect

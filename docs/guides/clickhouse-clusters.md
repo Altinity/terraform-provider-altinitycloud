@@ -227,6 +227,8 @@ clickhouse-client --host hello.acme-staging.altinity.cloud --port 9440 --secure 
 curl --user 'admin:<password>' 'https://hello.acme-staging.altinity.cloud:8443/?query=SELECT+version()'
 ```
 
+To limit who can connect, or to drop the public hostnames, see [Connections](#connections).
+
 To get the endpoint of every cluster in an environment, including ones Terraform does not manage, read them from the data source:
 
 ```terraform
@@ -318,6 +320,32 @@ resource "altinitycloud_env_aws" "this" {
 ```
 
 Leaving `backup` out keeps the cluster's current setting. The backup schedule and retention are managed in the Altinity Cloud Manager. On `env_aws`, where backups are stored is set separately, by the environment's `backups`.
+
+### Connections
+
+`connection` controls how clients reach the cluster:
+
+```terraform
+resource "altinitycloud_env_aws" "this" {
+  # ...
+  clickhouse_clusters = {
+    hello = {
+      connection = {
+        source_ip_ranges        = ["203.0.113.0/24"]
+        public_endpoint_enabled = false
+        zone_awareness_enabled  = false
+      }
+      # ...
+    }
+  }
+}
+```
+
+- `source_ip_ranges` lists the IPv4 addresses or CIDRs allowed to connect. It restricts public clients only: private (RFC 1918) addresses, the environment's VPC CIDR and Altinity management addresses are always allowed, so restrict private clients with the environment's own settings, such as `load_balancers.internal.source_ip_ranges` on AWS. Connections must also pass the environment's load balancer `source_ip_ranges`.
+- `public_endpoint_enabled = false` removes the cluster's public hostnames and leaves the internal and private endpoint ones. The API allows it only when the environment has another way in: an internal load balancer or a VPC endpoint service on AWS, `private_service_consumers` on GCP.
+- `zone_awareness_enabled = false` spreads connections over replicas in all zones instead of preferring the zone they enter in. Turn it off when all clients connect from one zone.
+
+New clusters allow any source address and enable public hostnames and zone awareness by default. On an existing or imported cluster, omitting `connection` or removing individual fields keeps their current values. To clear the cluster allowlist, set `source_ip_ranges = []`. To re-enable either flag, set it to `true`.
 
 ### Upgrade
 
@@ -706,6 +734,10 @@ resource "altinitycloud_env_aws" "this" {
       // When omitted, a new cluster gets the environment's default and an existing one keeps its setting.
       backup = {
         enabled = true
+      }
+      // Public clients outside these ranges are refused; private addresses are always allowed.
+      connection = {
+        source_ip_ranges = ["203.0.113.0/24"]
       }
       server_settings = {
         max_concurrent_queries = "200"

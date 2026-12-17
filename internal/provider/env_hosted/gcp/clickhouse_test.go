@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/stretchr/testify/require"
 )
 
 func ptr[T any](v T) *T { return &v }
@@ -334,4 +335,21 @@ func TestClickHouseBackupRoundTrip(t *testing.T) {
 	if got := clickHouseClusterToModel(GCPEnvHostedClickHouseClusterModel{}, spec); got.Backup == nil || !got.Backup.Enabled.ValueBool() {
 		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
 	}
+}
+
+func TestClickHouseConnectionRoundTrip(t *testing.T) {
+	spec := minimalClusterSpec("ch")
+	spec.Connection = sdk.GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{
+		SourceIPRanges:       []string{"203.0.113.0/24"},
+		ZoneAwarenessEnabled: true,
+	}
+	cluster := clickHouseClusterToModel(GCPEnvHostedClickHouseClusterModel{}, spec)
+	input, diags := clickHouseClustersToSDK(t.Context(), map[string]GCPEnvHostedClickHouseClusterModel{"ch": cluster})
+	require.Empty(t, diags)
+	require.Len(t, input, 1)
+	c := input[0].Connection
+	require.NotNil(t, c)
+	require.Equal(t, spec.Connection.SourceIPRanges, c.SourceIPRanges.Value())
+	require.Equal(t, &spec.Connection.PublicEndpointEnabled, c.PublicEndpointEnabled)
+	require.Equal(t, &spec.Connection.ZoneAwarenessEnabled, c.ZoneAwarenessEnabled)
 }

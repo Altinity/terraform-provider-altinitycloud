@@ -54,10 +54,7 @@ func (r *GCPEnvHostedResource) readEnvClickHouse(ctx context.Context, envName st
 	}
 
 	spec := current.GCPEnvHosted.Spec
-	return common.NewClickHouseLive(current.GCPEnvHosted.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers,
-		func(c *client.GCPEnvHostedSpecFragment_ClickHouseClusters) (string, string) { return c.Name, c.Keeper },
-		func(k *client.GCPEnvHostedSpecFragment_ClickHouseKeepers) string { return k.Name },
-	), diags
+	return common.NewClickHouseLive(current.GCPEnvHosted.SpecRevision, spec.ClickHouseClusters, spec.ClickHouseKeepers), diags
 }
 
 func (r *GCPEnvHostedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {

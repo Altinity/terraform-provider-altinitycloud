@@ -162,6 +162,7 @@ func getClickHouseClustersAttribute(required, optional, computed bool) rschema.M
 		"image":       common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
 		"disk":        common.GetClickHouseDiskAttribute(nil),
 		"extra_disks": common.GetClickHouseExtraDisksAttribute(nil),
+		"connection":  common.GetClickHouseConnectionAttribute(common.HOSTED_GCP_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION, common.HOSTED_GCP_CLICKHOUSE_CLUSTER_PUBLIC_ENDPOINT_DESCRIPTION),
 	})
 }
 

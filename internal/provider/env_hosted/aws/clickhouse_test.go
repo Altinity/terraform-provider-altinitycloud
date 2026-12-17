@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/stretchr/testify/require"
 )
 
 func ptr[T any](v T) *T { return &v }
@@ -375,4 +376,21 @@ func TestClickHouseZoneIDsAndDiskTuningRoundTrip(t *testing.T) {
 	if keeper.NodeType.ValueString() != "t4g.large" || firstString(t, keeper.ZoneIDs) != "use1-az1" || keeper.Disk.ThroughputMiBs.ValueInt64() != 125 || !keeper.Disk.Iops.IsNull() {
 		t.Errorf("unexpected keeper: %#v", keeper)
 	}
+}
+
+func TestClickHouseConnectionRoundTrip(t *testing.T) {
+	spec := minimalClusterSpec("ch")
+	spec.Connection = sdk.AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{
+		SourceIPRanges:       []string{"203.0.113.0/24"},
+		ZoneAwarenessEnabled: true,
+	}
+	cluster := clickHouseClusterToModel(AWSEnvHostedClickHouseClusterModel{}, spec)
+	input, diags := clickHouseClustersToSDK(t.Context(), map[string]AWSEnvHostedClickHouseClusterModel{"ch": cluster})
+	require.Empty(t, diags)
+	require.Len(t, input, 1)
+	c := input[0].Connection
+	require.NotNil(t, c)
+	require.Equal(t, spec.Connection.SourceIPRanges, c.SourceIPRanges.Value())
+	require.Equal(t, &spec.Connection.PublicEndpointEnabled, c.PublicEndpointEnabled)
+	require.Equal(t, &spec.Connection.ZoneAwarenessEnabled, c.ZoneAwarenessEnabled)
 }

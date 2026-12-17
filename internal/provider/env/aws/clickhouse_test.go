@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/stretchr/testify/require"
 )
 
 func chList(t *testing.T, values ...string) types.List {
@@ -188,10 +189,6 @@ func TestClickHouseClustersToSDK(t *testing.T) {
 		}
 		if len(u.Grants) != 1 {
 			t.Errorf("unexpected grants: %v", u.Grants)
-		}
-		// The resource does not expose networks, so the API default applies to every user it writes.
-		if u.Networks != nil {
-			t.Errorf("expected no networks to be sent, got %#v", u.Networks)
 		}
 	})
 }
@@ -669,6 +666,9 @@ func TestClickHouseDataSourceModelReportsEverything(t *testing.T) {
 	if bare.Users == nil || bare.ExtraDisks == nil || bare.Profiles == nil || bare.Quotas == nil {
 		t.Errorf("a cluster's maps must be empty, not null, got %#v", bare)
 	}
+	if bare.Connection == nil || !bare.Connection.SourceIPRanges.Equal(types.SetValueMust(types.StringType, []attr.Value{})) {
+		t.Errorf("expected an empty set of source ranges, got %#v", bare.Connection)
+	}
 
 	keepers := clickHouseKeepersToDataSourceModel([]*sdk.AWSEnvSpecFragment_ClickHouseKeepers{{Name: "keeper", Replicas: 3}})
 	if len(keepers) != 1 || keepers["keeper"].Replicas.ValueInt64() != 3 {
@@ -785,11 +785,16 @@ func TestUpdateNamesDroppedClickHouseEntriesForDeletion(t *testing.T) {
 }
 
 func TestUpdateResendsUnconfirmedClickHouseEntries(t *testing.T) {
+	unconfirmed := minimalClusterModel()
+	unconfirmed.Connection = &common.ClickHouseConnectionModel{
+		SourceIPRanges:        types.SetValueMust(types.StringType, []attr.Value{types.StringValue("192.0.2.0/24")}),
+		PublicEndpointEnabled: types.BoolValue(false),
+	}
 	prior := AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{
-		"same": minimalClusterModel(), "unconfirmed": minimalClusterModel(), "dropped": minimalClusterModel(),
+		"same": minimalClusterModel(), "unconfirmed": unconfirmed, "dropped": minimalClusterModel(),
 	}}
 	planned := AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{
-		"same": minimalClusterModel(), "unconfirmed": minimalClusterModel(),
+		"same": minimalClusterModel(), "unconfirmed": unconfirmed,
 	}}
 
 	_, update, diags := planned.toSDK(context.Background(), &prior, common.ClickHouseNames{Clusters: []string{"unconfirmed", "dropped"}})
@@ -801,6 +806,9 @@ func TestUpdateResendsUnconfirmedClickHouseEntries(t *testing.T) {
 	if clusters == nil || len(clusters.Replace) != 1 || clusters.Replace[0].Name != "unconfirmed" {
 		t.Fatalf("expected only the unconfirmed cluster resent, got %#v", clusters)
 	}
+	require.NotNil(t, clusters.Replace[0].Connection)
+	require.Equal(t, []string{"192.0.2.0/24"}, clusters.Replace[0].Connection.SourceIPRanges.Value())
+	require.Equal(t, new(false), clusters.Replace[0].Connection.PublicEndpointEnabled)
 	if !slices.Equal(clusters.Delete, []string{"dropped"}) {
 		t.Errorf("an unconfirmed cluster dropped from the config may still exist, so it must be deleted, got %v", clusters.Delete)
 	}
@@ -1280,7 +1288,10 @@ func TestImportTakesOnlyListedClickHouse(t *testing.T) {
 	ctx := context.Background()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{"clickHouseClusters":[{"name":"ch1"},{"name":"console-ch"}],"clickHouseKeepers":[{"name":"keeper"},{"name":"console-keeper"}]}}}}`)
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","spec":{
+			"clickHouseClusters":[{"name":"ch1","connection":{"sourceIPRanges":["192.0.2.0/24","192.0.2.0/24"],"publicEndpointEnabled":false,"zoneAwarenessEnabled":true}},{"name":"console-ch"}],
+			"clickHouseKeepers":[{"name":"keeper"},{"name":"console-keeper"}]
+		}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
@@ -1345,6 +1356,15 @@ func TestImportTakesOnlyListedClickHouse(t *testing.T) {
 		}
 		if got := keys(t, read.State, "clickhouse_keepers"); !slices.Equal(got, []string{"keeper"}) {
 			t.Errorf("expected [keeper], got %v", got)
+		}
+		var connection common.ClickHouseConnectionModel
+		p := path.Root("clickhouse_clusters").AtMapKey("ch1").AtName("connection")
+		if diags := read.State.GetAttribute(ctx, p, &connection); diags.HasError() {
+			t.Fatalf("unexpected diags: %v", diags)
+		}
+		want := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("192.0.2.0/24")})
+		if !connection.SourceIPRanges.Equal(want) || !connection.PublicEndpointEnabled.Equal(types.BoolValue(false)) || !connection.ZoneAwarenessEnabled.Equal(types.BoolValue(true)) {
+			t.Errorf("expected imported settings with duplicate ranges collapsed, got %#v", connection)
 		}
 
 		// Later reads must keep only what state holds, not re-take the list.
@@ -1577,7 +1597,10 @@ func TestValidateClickHouseUpdateRefusesStaleEnv(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","specRevision":200,"spec":{"clickHouseClusters":[{"name":"ch1","keeper":"keeper"}],"clickHouseKeepers":[{"name":"keeper"}]}}}}`)
+		fmt.Fprint(w, `{"data":{"awsEnv":{"name":"env","specRevision":200,"spec":{
+			"clickHouseClusters":[{"name":"ch1","keeper":"keeper","connection":{"sourceIPRanges":["192.0.2.0/24"],"publicEndpointEnabled":false,"zoneAwarenessEnabled":true}}],
+			"clickHouseKeepers":[{"name":"keeper"}]
+		}}}}`)
 	}))
 	t.Cleanup(srv.Close)
 	r := newAWSResource(sdk.NewClient(srv.Client(), srv.URL, nil))
@@ -1617,6 +1640,22 @@ func TestValidateClickHouseUpdateRefusesStaleEnv(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("a change in the same revision requires a new plan", func(t *testing.T) {
+		requests.Store(0)
+		cluster := minimalClusterModel()
+		cluster.Connection = &common.ClickHouseConnectionModel{
+			SourceIPRanges:        types.SetValueMust(types.StringType, []attr.Value{}),
+			PublicEndpointEnabled: types.BoolValue(false),
+			ZoneAwarenessEnabled:  types.BoolValue(true),
+		}
+		clusters := map[string]AWSEnvClickHouseClusterModel{"ch1": cluster}
+		diags := common.ValidateClickHouseUpdate(t.Context(), "env", types.BoolValue(false), types.Int64Value(200), true,
+			clusters, clusters, keepers, keepers, r.readEnvClickHouse)
+		require.Len(t, diags.Errors(), 1)
+		require.Equal(t, "ClickHouse Connection Changed Since Plan", diags.Errors()[0].Summary())
+		require.EqualValues(t, 1, requests.Load())
+	})
 }
 
 func TestClickHouseBackupRoundTrip(t *testing.T) {
@@ -1644,4 +1683,67 @@ func TestClickHouseBackupRoundTrip(t *testing.T) {
 	if got.Backup == nil || !got.Backup.Enabled.ValueBool() {
 		t.Errorf("expected backups read as enabled, got %#v", got.Backup)
 	}
+}
+
+func TestClickHouseConnectionRoundTrip(t *testing.T) {
+	spec := minimalClusterFragment("ch")
+	spec.Connection = sdk.AWSEnvSpecFragment_ClickHouseClusters_Connection{
+		SourceIPRanges:       []string{"203.0.113.0/24"},
+		ZoneAwarenessEnabled: true,
+	}
+	cluster := clickHouseClusterToModel(AWSEnvClickHouseClusterModel{}, spec)
+	input, diags := clickHouseClustersToSDK(t.Context(), map[string]AWSEnvClickHouseClusterModel{"ch": cluster})
+	require.Empty(t, diags)
+	require.Len(t, input, 1)
+	c := input[0].Connection
+	require.NotNil(t, c)
+	require.Equal(t, spec.Connection.SourceIPRanges, c.SourceIPRanges.Value())
+	require.Equal(t, &spec.Connection.PublicEndpointEnabled, c.PublicEndpointEnabled)
+	require.Equal(t, &spec.Connection.ZoneAwarenessEnabled, c.ZoneAwarenessEnabled)
+}
+
+func TestClickHouseConnectionPatch(t *testing.T) {
+	first, second := types.StringValue("192.0.2.0/24"), types.StringValue("203.0.113.8")
+	connection := common.ClickHouseConnectionModel{
+		SourceIPRanges:        types.SetValueMust(types.StringType, []attr.Value{first, second}),
+		PublicEndpointEnabled: types.BoolValue(false),
+		ZoneAwarenessEnabled:  types.BoolValue(true),
+	}
+	env := func(disk int64, c common.ClickHouseConnectionModel) AWSEnvModel {
+		cluster := minimalClusterModel()
+		cluster.Disk.SizeGiB = types.Int64Value(disk)
+		cluster.Connection = &c
+		return AWSEnvModel{ClickHouseClusters: map[string]AWSEnvClickHouseClusterModel{"ch": cluster}}
+	}
+	prior := env(100, connection)
+	patch := func(planned AWSEnvModel) *sdk.AWSEnvClickHouseClustersPatchInput {
+		t.Helper()
+		_, update, diags := planned.toSDK(t.Context(), &prior, common.ClickHouseNames{})
+		require.Empty(t, diags)
+		return update.Spec.ClickHouseClustersPatch
+	}
+
+	connection.SourceIPRanges = types.SetValueMust(types.StringType, []attr.Value{second, first})
+	require.Nil(t, patch(env(100, connection)))
+	resize := patch(env(200, connection))
+	require.NotNil(t, resize)
+	require.Len(t, resize.Replace, 1)
+	require.Nil(t, resize.Replace[0].Connection)
+
+	connection.PublicEndpointEnabled = types.BoolValue(true)
+	public := patch(env(100, connection))
+	require.NotNil(t, public)
+	require.Len(t, public.Replace, 1)
+	require.Equal(t, &sdk.AWSEnvClickHouseConnectionSpecInput{PublicEndpointEnabled: new(true)}, public.Replace[0].Connection)
+
+	connection.PublicEndpointEnabled = types.BoolValue(false)
+	connection.SourceIPRanges = types.SetValueMust(types.StringType, []attr.Value{})
+	clearRanges := patch(env(100, connection))
+	require.NotNil(t, clearRanges)
+	require.Len(t, clearRanges.Replace, 1)
+	c := clearRanges.Replace[0].Connection
+	require.NotNil(t, c)
+	require.Equal(t, []string{}, c.SourceIPRanges.Value())
+	require.Nil(t, c.PublicEndpointEnabled)
+	require.Nil(t, c.ZoneAwarenessEnabled)
 }

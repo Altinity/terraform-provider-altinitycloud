@@ -1,6 +1,9 @@
 package env
 
 import (
+	"slices"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -10,6 +13,7 @@ type ClickHouseClusterModel interface {
 	ClickHouseShards() types.Int64
 	ClickHouseExtraDiskNames() []string
 	ClickHouseUsers() map[string]ClickHouseUserModel
+	ClickHouseConnection() *ClickHouseConnectionModel
 }
 
 type ClickHouseUserModel struct {
@@ -37,6 +41,54 @@ func (b *ClickHouseBackupModel) KnownEnabled() *bool {
 
 func ClickHouseBackupToModel(enabled bool) *ClickHouseBackupModel {
 	return &ClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
+}
+
+type ClickHouseConnectionModel struct {
+	SourceIPRanges        types.Set  `tfsdk:"source_ip_ranges"`
+	PublicEndpointEnabled types.Bool `tfsdk:"public_endpoint_enabled"`
+	ZoneAwarenessEnabled  types.Bool `tfsdk:"zone_awareness_enabled"`
+}
+
+// A saved plan can otherwise undo a restriction added after the last refresh.
+func (c *ClickHouseConnectionModel) ChangesFrom(prior *ClickHouseConnectionModel) *ClickHouseConnectionModel {
+	if c == nil || prior == nil {
+		return c
+	}
+	changes := ClickHouseConnectionModel{SourceIPRanges: types.SetNull(types.StringType)}
+	if !c.SourceIPRanges.Equal(prior.SourceIPRanges) {
+		changes.SourceIPRanges = c.SourceIPRanges
+	}
+	if !c.PublicEndpointEnabled.Equal(prior.PublicEndpointEnabled) {
+		changes.PublicEndpointEnabled = c.PublicEndpointEnabled
+	}
+	if !c.ZoneAwarenessEnabled.Equal(prior.ZoneAwarenessEnabled) {
+		changes.ZoneAwarenessEnabled = c.ZoneAwarenessEnabled
+	}
+	if changes.SourceIPRanges.IsNull() && changes.PublicEndpointEnabled.IsNull() && changes.ZoneAwarenessEnabled.IsNull() {
+		return nil
+	}
+	return &changes
+}
+
+type ClickHouseConnectionFragment interface {
+	GetSourceIPRanges() []string
+	GetPublicEndpointEnabled() bool
+	GetZoneAwarenessEnabled() bool
+}
+
+func ClickHouseConnectionToModel(c ClickHouseConnectionFragment) *ClickHouseConnectionModel {
+	sourceIPRanges := slices.Clone(c.GetSourceIPRanges())
+	slices.Sort(sourceIPRanges)
+	ranges := make([]attr.Value, 0, len(sourceIPRanges))
+	// The API stores duplicate ranges, which a set rejects.
+	for _, r := range slices.Compact(sourceIPRanges) {
+		ranges = append(ranges, types.StringValue(r))
+	}
+	return &ClickHouseConnectionModel{
+		SourceIPRanges:        types.SetValueMust(types.StringType, ranges),
+		PublicEndpointEnabled: types.BoolValue(c.GetPublicEndpointEnabled()),
+		ZoneAwarenessEnabled:  types.BoolValue(c.GetZoneAwarenessEnabled()),
+	}
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.

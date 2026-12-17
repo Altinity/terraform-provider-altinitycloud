@@ -1711,8 +1711,34 @@ func (t *AWSEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
 	return t.Enabled
 }
 
+type AWSEnvSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *AWSEnvSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type AWSEnvSpecFragment_ClickHouseClusters struct {
 	Backup         AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     AWSEnvSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                  "json:\"image\" graphql:\"image\""
@@ -1734,6 +1760,12 @@ func (t *AWSEnvSpecFragment_ClickHouseClusters) GetBackup() *AWSEnvSpecFragment_
 		t = &AWSEnvSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *AWSEnvSpecFragment_ClickHouseClusters) GetConnection() *AWSEnvSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -2583,8 +2615,34 @@ func (t *AWSEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
 	return t.Enabled
 }
 
+type AWSEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type AWSEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         AWSEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     AWSEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           AWSEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*AWSEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                        "json:\"image\" graphql:\"image\""
@@ -2606,6 +2664,12 @@ func (t *AWSEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *AWSEnvHostedS
 		t = &AWSEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *AWSEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *AWSEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &AWSEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *AWSEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *AWSEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -3765,8 +3829,34 @@ func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
 	return t.Enabled
 }
 
+type GCPEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type GCPEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     GCPEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                        "json:\"image\" graphql:\"image\""
@@ -3788,6 +3878,12 @@ func (t *GCPEnvHostedSpecFragment_ClickHouseClusters) GetBackup() *GCPEnvHostedS
 		t = &GCPEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *GCPEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *GCPEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -5292,8 +5388,34 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup) Get
 	return t.Enabled
 }
 
+type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
 	Backup         GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                        "json:\"image\" graphql:\"image\""
@@ -5315,6 +5437,12 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetBackup(
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetConnection() *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -6404,8 +6532,34 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Ba
 	return t.Enabled
 }
 
+type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
 	Backup         CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                 "json:\"image\" graphql:\"image\""
@@ -6427,6 +6581,12 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) G
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetConnection() *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -7362,8 +7522,34 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Ba
 	return t.Enabled
 }
 
+type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters struct {
 	Backup         UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                 "json:\"image\" graphql:\"image\""
@@ -7385,6 +7571,12 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) G
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetConnection() *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters) GetDisk() *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -8277,8 +8469,34 @@ func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseCl
 	return t.Enabled
 }
 
+type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                          "json:\"image\" graphql:\"image\""
@@ -8300,6 +8518,12 @@ func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseCl
 		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *GetAWSEnvHosted_AWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -9271,8 +9495,34 @@ func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Cli
 	return t.Enabled
 }
 
+type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -9294,6 +9544,12 @@ func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Cli
 		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *CreateAWSEnvHosted_CreateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -10168,8 +10424,34 @@ func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Cli
 	return t.Enabled
 }
 
+type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -10191,6 +10473,12 @@ func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_Cli
 		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *UpdateAWSEnvHosted_UpdateAWSEnvHosted_Spec_AWSEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -12557,8 +12845,34 @@ func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCl
 	return t.Enabled
 }
 
+type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                          "json:\"image\" graphql:\"image\""
@@ -12580,6 +12894,12 @@ func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseCl
 		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *GetGCPEnvHosted_GCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -13276,8 +13596,34 @@ func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.Enabled
 }
 
+type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -13299,6 +13645,12 @@ func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *CreateGCPEnvHosted_CreateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -13920,8 +14272,34 @@ func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 	return t.Enabled
 }
 
+type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection struct {
+	PublicEndpointEnabled bool     "json:\"publicEndpointEnabled\" graphql:\"publicEndpointEnabled\""
+	SourceIPRanges        []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+	ZoneAwarenessEnabled  bool     "json:\"zoneAwarenessEnabled\" graphql:\"zoneAwarenessEnabled\""
+}
+
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetPublicEndpointEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.PublicEndpointEnabled
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.SourceIPRanges
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection) GetZoneAwarenessEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection{}
+	}
+	return t.ZoneAwarenessEnabled
+}
+
 type UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters struct {
 	Backup         UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connection     UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection        "json:\"connection\" graphql:\"connection\""
 	Disk           UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
 	ExtraDisks     []*UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
 	Image          string                                                                                                   "json:\"image\" graphql:\"image\""
@@ -13943,6 +14321,12 @@ func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_Cli
 		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
 	}
 	return &t.Backup
+}
+func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetConnection() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Connection {
+	if t == nil {
+		t = &UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connection
 }
 func (t *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters) GetDisk() *UpdateGCPEnvHosted_UpdateGCPEnvHosted_Spec_GCPEnvHostedSpecFragment_ClickHouseClusters_Disk {
 	if t == nil {
@@ -16821,6 +17205,11 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		backup {
 			enabled
 		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -17083,6 +17472,11 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		backup {
 			enabled
 		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -17297,6 +17691,11 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		}
 		backup {
 			enabled
+		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
 		}
 	}
 	clickHouseKeepers {
@@ -17517,6 +17916,11 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		}
 		backup {
 			enabled
+		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
 		}
 	}
 	clickHouseKeepers {
@@ -17751,6 +18155,11 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		backup {
 			enabled
 		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -17945,6 +18354,11 @@ fragment AWSEnvHostedSpecFragment on AWSEnvHostedSpec {
 		}
 		backup {
 			enabled
+		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
 		}
 	}
 	clickHouseKeepers {
@@ -18748,6 +19162,11 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 		backup {
 			enabled
 		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -18932,6 +19351,11 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 		backup {
 			enabled
 		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
+		}
 	}
 	clickHouseKeepers {
 		name
@@ -19081,6 +19505,11 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
 		}
 		backup {
 			enabled
+		}
+		connection {
+			sourceIPRanges
+			publicEndpointEnabled
+			zoneAwarenessEnabled
 		}
 	}
 	clickHouseKeepers {

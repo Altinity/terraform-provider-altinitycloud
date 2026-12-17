@@ -132,6 +132,15 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 						t.Errorf("%s: planned %s, want unknown", p, resp.PlanValue)
 					}
 				}
+			case rschema.SetAttribute:
+				for _, m := range a.PlanModifiers {
+					req := planmodifier.SetRequest{State: state, StateValue: types.SetNull(types.StringType), PlanValue: types.SetUnknown(types.StringType), ConfigValue: types.SetNull(types.StringType)}
+					resp := &planmodifier.SetResponse{PlanValue: req.PlanValue}
+					m.PlanModifySet(ctx, req, resp)
+					if !resp.PlanValue.IsUnknown() {
+						t.Errorf("%s: planned %s, want unknown", p, resp.PlanValue)
+					}
+				}
 			case rschema.SingleNestedAttribute:
 				walk(p, a.Attributes)
 			case rschema.MapNestedAttribute:
@@ -149,10 +158,13 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
 func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 	sticky := map[string]bool{
-		"clickhouse_clusters.image":          true,
-		"clickhouse_clusters.zones":          true,
-		"clickhouse_keepers.zones":           true,
-		"clickhouse_clusters.backup.enabled": true,
+		"clickhouse_clusters.image":                              true,
+		"clickhouse_clusters.zones":                              true,
+		"clickhouse_keepers.zones":                               true,
+		"clickhouse_clusters.backup.enabled":                     true,
+		"clickhouse_clusters.connection.source_ip_ranges":        true,
+		"clickhouse_clusters.connection.public_endpoint_enabled": true,
+		"clickhouse_clusters.connection.zone_awareness_enabled":  true,
 	}
 
 	var walk func(name string, attrs map[string]rschema.Attribute)
@@ -179,6 +191,8 @@ func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 			case rschema.BoolAttribute:
 				hasDefault = a.Default != nil
 			case rschema.ListAttribute:
+				hasDefault = a.Default != nil
+			case rschema.SetAttribute:
 				hasDefault = a.Default != nil
 			}
 			if a.IsOptional() && a.IsComputed() && !hasDefault && !sticky[p] {
@@ -285,5 +299,25 @@ func TestClickHouseBackupPlanDecodesAndDefersToTheAPI(t *testing.T) {
 	}
 	if input[0].Backup != nil {
 		t.Errorf("an unknown backup must be left out so the API picks it, got %#v", input[0].Backup)
+	}
+}
+
+func TestClickHouseConnectionRejectsNullRanges(t *testing.T) {
+	ctx := context.Background()
+	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("expected connection to be a single nested attribute")
+	}
+	ranges, ok := connection.Attributes["source_ip_ranges"].(rschema.SetAttribute)
+	if !ok {
+		t.Fatal("expected source_ip_ranges to be a set attribute")
+	}
+	value := types.SetValueMust(types.StringType, []attr.Value{types.StringNull()})
+	validated := &validator.SetResponse{}
+	for _, v := range ranges.Validators {
+		v.ValidateSet(ctx, validator.SetRequest{Path: path.Root("source_ip_ranges"), ConfigValue: value}, validated)
+	}
+	if !validated.Diagnostics.HasError() {
+		t.Error("expected a null range to be rejected")
 	}
 }
