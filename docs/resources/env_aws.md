@@ -1274,7 +1274,7 @@ Required:
 Required:
 
 - `alias` (String) By default, VPC endpoints get assigned $endpoint_service_id.$env_name.altinity.cloud DNS record. Alias allows to override DNS record name to `$alias.$env_name.altinity.cloud`.
-- `service_name` (String) VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+- `service_name` (String) VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
 
 Optional:
 

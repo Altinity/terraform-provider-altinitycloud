@@ -945,7 +945,7 @@ Optional:
 
 Required:
 
-- `service_name` (String) VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format.
+- `service_name` (String) VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format.
 
 Optional:
 

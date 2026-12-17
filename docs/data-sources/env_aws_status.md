@@ -106,7 +106,7 @@ Read-Only:
 
 Read-Only:
 
-- `endpoint_service_name` (String) VPC endpoint service name in $endpoint_service_id.$region.vpce.amazonaws.com format (if any)
+- `endpoint_service_name` (String) VPC endpoint service name in com.amazonaws.vpce.$region.$endpoint_service_id format (if any)
 
 
 
