@@ -158,13 +158,12 @@ func TestClickHouseComputedStayUnknownForNewEntries(t *testing.T) {
 // Optional+Computed without a Default keeps the old value when its line is removed; only backend-chosen values may do that.
 func TestClickHouseOnlyBackendChosenValuesAreSticky(t *testing.T) {
 	sticky := map[string]bool{
-		"clickhouse_clusters.image":                              true,
-		"clickhouse_clusters.zones":                              true,
-		"clickhouse_keepers.zones":                               true,
-		"clickhouse_clusters.backup.enabled":                     true,
-		"clickhouse_clusters.connection.source_ip_ranges":        true,
-		"clickhouse_clusters.connection.public_endpoint_enabled": true,
-		"clickhouse_clusters.connection.zone_awareness_enabled":  true,
+		"clickhouse_clusters.image":                         true,
+		"clickhouse_clusters.zones":                         true,
+		"clickhouse_keepers.zones":                          true,
+		"clickhouse_clusters.backup.enabled":                true,
+		"clickhouse_clusters.connectivity.source_ip_ranges": true,
+		"clickhouse_clusters.connectivity.hostname_aliases": true,
 	}
 
 	var walk func(name string, attrs map[string]rschema.Attribute)
@@ -302,13 +301,13 @@ func TestClickHouseBackupPlanDecodesAndDefersToTheAPI(t *testing.T) {
 	}
 }
 
-func TestClickHouseConnectionRejectsNullRanges(t *testing.T) {
+func TestClickHouseConnectivityRejectsNullRanges(t *testing.T) {
 	ctx := context.Background()
-	connection, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connection"].(rschema.SingleNestedAttribute)
+	connectivity, ok := clickHouseEntryAttributes(t, "clickhouse_clusters")["connectivity"].(rschema.SingleNestedAttribute)
 	if !ok {
-		t.Fatal("expected connection to be a single nested attribute")
+		t.Fatal("expected connectivity to be a single nested attribute")
 	}
-	ranges, ok := connection.Attributes["source_ip_ranges"].(rschema.SetAttribute)
+	ranges, ok := connectivity.Attributes["source_ip_ranges"].(rschema.SetAttribute)
 	if !ok {
 		t.Fatal("expected source_ip_ranges to be a set attribute")
 	}

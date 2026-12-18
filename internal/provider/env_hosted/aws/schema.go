@@ -370,12 +370,12 @@ var maintenanceDefaultObject, _ = types.ObjectValue(
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
 	performance := common.GetClickHouseDiskPerformanceAttributes()
 	clusters := common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
-		"image":       common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
-		"zone_ids":    common.GetClickHouseZonesAttribute(common.HOSTED_AWS_CLICKHOUSE_CLUSTER_ZONE_IDS_DESCRIPTION),
-		"disk":        common.GetClickHouseDiskAttribute(performance),
-		"extra_disks": common.GetClickHouseExtraDisksAttribute(performance),
-		"backup":      common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
-		"connection":  common.GetClickHouseConnectionAttribute(common.AWS_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION, common.AWS_CLICKHOUSE_CLUSTER_PUBLIC_ENDPOINT_DESCRIPTION),
+		"image":        common.GetClickHouseImageAttribute(common.HOSTED_CLICKHOUSE_CLUSTER_IMAGE_DESCRIPTION),
+		"zone_ids":     common.GetClickHouseZonesAttribute(common.HOSTED_AWS_CLICKHOUSE_CLUSTER_ZONE_IDS_DESCRIPTION),
+		"disk":         common.GetClickHouseDiskAttribute(performance),
+		"extra_disks":  common.GetClickHouseExtraDisksAttribute(performance),
+		"backup":       common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
+		"connectivity": common.GetClickHouseConnectivityAttribute(common.AWS_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION),
 	})
 	delete(clusters.NestedObject.Attributes, "zones")
 	return clusters

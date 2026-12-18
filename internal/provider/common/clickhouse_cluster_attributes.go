@@ -163,11 +163,11 @@ func GetClickHouseBackupAttribute(description string) rschema.SingleNestedAttrib
 	}
 }
 
-func GetClickHouseConnectionAttribute(sourceIPRangesDescription, publicEndpointDescription string) rschema.SingleNestedAttribute {
+func GetClickHouseConnectivityAttribute(sourceIPRangesDescription string) rschema.SingleNestedAttribute {
 	return rschema.SingleNestedAttribute{
 		Optional:            true,
 		Computed:            true,
-		MarkdownDescription: CLICKHOUSE_CLUSTER_CONNECTION_DESCRIPTION,
+		MarkdownDescription: CLICKHOUSE_CLUSTER_CONNECTIVITY_DESCRIPTION,
 		PlanModifiers: []planmodifier.Object{
 			objectplanmodifier.UseNonNullStateForUnknown(),
 			modifiers.UnknownFieldsObject(),
@@ -184,17 +184,13 @@ func GetClickHouseConnectionAttribute(sourceIPRangesDescription, publicEndpointD
 					setvalidator.ValueStringsAre(validators.IPv4AddressOrCIDR()),
 				},
 			},
-			"public_endpoint_enabled": rschema.BoolAttribute{
+			"hostname_aliases": rschema.SetAttribute{
+				ElementType:         types.StringType,
 				Optional:            true,
 				Computed:            true,
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
-				MarkdownDescription: publicEndpointDescription,
-			},
-			"zone_awareness_enabled": rschema.BoolAttribute{
-				Optional:            true,
-				Computed:            true,
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
-				MarkdownDescription: CLICKHOUSE_CLUSTER_ZONE_AWARENESS_DESCRIPTION,
+				PlanModifiers:       []planmodifier.Set{setplanmodifier.UseNonNullStateForUnknown()},
+				MarkdownDescription: CLICKHOUSE_CLUSTER_HOSTNAME_ALIASES_DESCRIPTION,
+				Validators:          []validator.Set{setvalidator.NoNullValues()},
 			},
 		},
 	}

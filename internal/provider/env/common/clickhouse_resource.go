@@ -28,21 +28,21 @@ type ClickHouseUpdateSteps struct {
 	ReadLive ClickHouseLiveReader
 }
 
-type clickHouseClusterFragment[Connection ClickHouseConnectionFragment] interface {
+type clickHouseClusterFragment[Connectivity ClickHouseConnectivityFragment] interface {
 	GetName() string
 	GetKeeper() string
-	GetConnection() Connection
+	GetConnectivity() Connectivity
 }
 
 func NewClickHouseLive[
-	Conn ClickHouseConnectionFragment,
+	Conn ClickHouseConnectivityFragment,
 	C clickHouseClusterFragment[Conn],
 	K interface{ GetName() string },
 ](specRevision int64, clusters []C, keepers []K) *ClickHouseLive {
 	live := &ClickHouseLive{SpecRevision: specRevision, Clusters: map[string]liveClickHouseCluster{}}
 	for _, c := range clusters {
 		if name := c.GetName(); name != "" {
-			live.Clusters[name] = liveClickHouseCluster{keeper: c.GetKeeper(), connection: c.GetConnection()}
+			live.Clusters[name] = liveClickHouseCluster{keeper: c.GetKeeper(), connectivity: c.GetConnectivity()}
 		}
 	}
 	for _, k := range keepers {
