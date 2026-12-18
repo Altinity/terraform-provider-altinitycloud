@@ -378,19 +378,18 @@ func TestClickHouseZoneIDsAndDiskTuningRoundTrip(t *testing.T) {
 	}
 }
 
-func TestClickHouseConnectionRoundTrip(t *testing.T) {
+func TestClickHouseConnectivityRoundTrip(t *testing.T) {
 	spec := minimalClusterSpec("ch")
-	spec.Connection = sdk.AWSEnvHostedSpecFragment_ClickHouseClusters_Connection{
-		SourceIPRanges:       []string{"203.0.113.0/24"},
-		ZoneAwarenessEnabled: true,
+	spec.Connectivity = sdk.AWSEnvHostedSpecFragment_ClickHouseClusters_Connectivity{
+		SourceIPRanges:  []string{"203.0.113.0/24"},
+		HostnameAliases: []string{"alias"},
 	}
 	cluster := clickHouseClusterToModel(AWSEnvHostedClickHouseClusterModel{}, spec)
 	input, diags := clickHouseClustersToSDK(t.Context(), map[string]AWSEnvHostedClickHouseClusterModel{"ch": cluster})
 	require.Empty(t, diags)
 	require.Len(t, input, 1)
-	c := input[0].Connection
+	c := input[0].Connectivity
 	require.NotNil(t, c)
-	require.Equal(t, spec.Connection.SourceIPRanges, c.SourceIPRanges.Value())
-	require.Equal(t, &spec.Connection.PublicEndpointEnabled, c.PublicEndpointEnabled)
-	require.Equal(t, &spec.Connection.ZoneAwarenessEnabled, c.ZoneAwarenessEnabled)
+	require.Equal(t, spec.Connectivity.SourceIPRanges, c.SourceIPRanges.Value())
+	require.Equal(t, spec.Connectivity.HostnameAliases, c.HostnameAliases.Value())
 }

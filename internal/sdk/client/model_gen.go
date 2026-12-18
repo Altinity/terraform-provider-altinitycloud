@@ -155,8 +155,8 @@ type AWSEnvClickHouseClusterSpec struct {
 	ServerSettings []*AWSEnvClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *AWSEnvClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *AWSEnvClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *AWSEnvClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -204,8 +204,8 @@ type AWSEnvClickHouseClusterSpecInput struct {
 	ServerSettings []*AWSEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *AWSEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *AWSEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *AWSEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AWSEnvClickHouseClusterStatus struct {
@@ -261,8 +261,8 @@ type AWSEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *AWSEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *AWSEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *AWSEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *AWSEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AWSEnvClickHouseClustersPatchInput struct {
@@ -274,8 +274,8 @@ type AWSEnvClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type AWSEnvClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type AWSEnvClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -284,19 +284,13 @@ type AWSEnvClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type AWSEnvClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type AWSEnvClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -305,19 +299,9 @@ type AWSEnvClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type AWSEnvClickHouseEndpoint struct {
@@ -873,8 +857,8 @@ type AWSEnvHostedClickHouseClusterSpec struct {
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *AWSEnvHostedClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *AWSEnvHostedClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *AWSEnvHostedClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -922,8 +906,8 @@ type AWSEnvHostedClickHouseClusterSpecInput struct {
 	ServerSettings []*AWSEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *AWSEnvHostedClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *AWSEnvHostedClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *AWSEnvHostedClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClusterStatus struct {
@@ -979,8 +963,8 @@ type AWSEnvHostedClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *AWSEnvHostedClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *AWSEnvHostedClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *AWSEnvHostedClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *AWSEnvHostedClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AWSEnvHostedClickHouseClustersPatchInput struct {
@@ -992,8 +976,8 @@ type AWSEnvHostedClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type AWSEnvHostedClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type AWSEnvHostedClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -1002,19 +986,13 @@ type AWSEnvHostedClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type AWSEnvHostedClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type AWSEnvHostedClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -1023,19 +1001,9 @@ type AWSEnvHostedClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `loadBalancers.internal.endpointServiceAllowedPrincipals`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type AWSEnvHostedClickHouseEndpoint struct {
@@ -2321,8 +2289,8 @@ type AzureEnvClickHouseClusterSpec struct {
 	ServerSettings []*AzureEnvClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *AzureEnvClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *AzureEnvClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *AzureEnvClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -2370,8 +2338,8 @@ type AzureEnvClickHouseClusterSpecInput struct {
 	ServerSettings []*AzureEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *AzureEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *AzureEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *AzureEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AzureEnvClickHouseClusterStatus struct {
@@ -2427,8 +2395,8 @@ type AzureEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *AzureEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *AzureEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *AzureEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *AzureEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type AzureEnvClickHouseClustersPatchInput struct {
@@ -2440,8 +2408,8 @@ type AzureEnvClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type AzureEnvClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type AzureEnvClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -2450,19 +2418,13 @@ type AzureEnvClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateLinkService.allowedSubscriptions`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type AzureEnvClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type AzureEnvClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -2471,19 +2433,9 @@ type AzureEnvClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateLinkService.allowedSubscriptions`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type AzureEnvClickHouseEndpoint struct {
@@ -4173,8 +4125,8 @@ type GCPEnvClickHouseClusterSpec struct {
 	ServerSettings []*GCPEnvClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *GCPEnvClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *GCPEnvClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *GCPEnvClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -4222,8 +4174,8 @@ type GCPEnvClickHouseClusterSpecInput struct {
 	ServerSettings []*GCPEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *GCPEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *GCPEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *GCPEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type GCPEnvClickHouseClusterStatus struct {
@@ -4279,8 +4231,8 @@ type GCPEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *GCPEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *GCPEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *GCPEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *GCPEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type GCPEnvClickHouseClustersPatchInput struct {
@@ -4292,8 +4244,8 @@ type GCPEnvClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type GCPEnvClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type GCPEnvClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -4302,19 +4254,13 @@ type GCPEnvClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateServiceConsumers`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type GCPEnvClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type GCPEnvClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -4323,19 +4269,9 @@ type GCPEnvClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled` or `privateServiceConsumers`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type GCPEnvClickHouseEndpoint struct {
@@ -4741,8 +4677,8 @@ type GCPEnvHostedClickHouseClusterSpec struct {
 	ServerSettings []*GCPEnvHostedClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *GCPEnvHostedClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *GCPEnvHostedClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *GCPEnvHostedClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -4790,8 +4726,8 @@ type GCPEnvHostedClickHouseClusterSpecInput struct {
 	ServerSettings []*GCPEnvHostedClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *GCPEnvHostedClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *GCPEnvHostedClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *GCPEnvHostedClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type GCPEnvHostedClickHouseClusterStatus struct {
@@ -4847,8 +4783,8 @@ type GCPEnvHostedClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *GCPEnvHostedClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *GCPEnvHostedClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *GCPEnvHostedClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *GCPEnvHostedClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type GCPEnvHostedClickHouseClustersPatchInput struct {
@@ -4860,8 +4796,8 @@ type GCPEnvHostedClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type GCPEnvHostedClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type GCPEnvHostedClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
@@ -4870,19 +4806,13 @@ type GCPEnvHostedClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `privateServiceConsumers`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type GCPEnvHostedClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type GCPEnvHostedClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
@@ -4891,19 +4821,9 @@ type GCPEnvHostedClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `privateServiceConsumers`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type GCPEnvHostedClickHouseEndpoint struct {
@@ -5647,6 +5567,9 @@ type GCPEnvSpec struct {
 type GCPEnvStatus struct {
 	// Applied spec revision (monotonically-increasing).
 	AppliedSpecRevision int64 `json:"appliedSpecRevision"`
+	// Private Service Connect (PSC) service attachment URI
+	// (requires at least one spec.privateServiceConsumers to be enabled).
+	PrivateServiceAttachmentURI string `json:"privateServiceAttachmentURI"`
 	// Status of ClickHouse clusters.
 	ClickHouseClusters []*GCPEnvClickHouseClusterStatus `json:"clickHouseClusters"`
 	// True indicates that environment is pending deletion.
@@ -5743,8 +5666,8 @@ type HCloudEnvClickHouseClusterSpec struct {
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *HCloudEnvClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *HCloudEnvClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *HCloudEnvClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -5792,8 +5715,8 @@ type HCloudEnvClickHouseClusterSpecInput struct {
 	ServerSettings []*HCloudEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *HCloudEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *HCloudEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *HCloudEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type HCloudEnvClickHouseClusterStatus struct {
@@ -5849,8 +5772,8 @@ type HCloudEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *HCloudEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *HCloudEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *HCloudEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *HCloudEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type HCloudEnvClickHouseClustersPatchInput struct {
@@ -5862,8 +5785,8 @@ type HCloudEnvClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type HCloudEnvClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type HCloudEnvClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
@@ -5872,19 +5795,13 @@ type HCloudEnvClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type HCloudEnvClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type HCloudEnvClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints, including internal ones.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses, private (RFC 1918) addresses, and the environment's VPC CIDR are always allowed, so the list restricts public clients.
@@ -5893,19 +5810,9 @@ type HCloudEnvClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type HCloudEnvClickHouseEndpoint struct {
@@ -6648,8 +6555,8 @@ type K8SEnvClickHouseClusterSpec struct {
 	ServerSettings []*K8SEnvClickHouseServerSettingSpec `json:"serverSettings"`
 	// Backup configuration.
 	Backup *K8SEnvClickHouseBackupSpec `json:"backup"`
-	// Client connection settings.
-	Connection *K8SEnvClickHouseConnectionSpec `json:"connection"`
+	// Client connectivity settings.
+	Connectivity *K8SEnvClickHouseConnectivitySpec `json:"connectivity"`
 }
 
 // ClickHouse cluster.
@@ -6697,8 +6604,8 @@ type K8SEnvClickHouseClusterSpecInput struct {
 	ServerSettings []*K8SEnvClickHouseServerSettingSpecInput `json:"serverSettings,omitempty"`
 	// Backup configuration. When unspecified, the existing configuration is kept.
 	Backup *K8SEnvClickHouseBackupSpecInput `json:"backup,omitempty"`
-	// Client connection settings. Existing settings are kept when omitted.
-	Connection *K8SEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings. Existing settings are kept when omitted.
+	Connectivity *K8SEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type K8SEnvClickHouseClusterStatus struct {
@@ -6754,8 +6661,8 @@ type K8SEnvClickHouseClusterUpdateSpecInput struct {
 	ServerSettingsPatch *K8SEnvClickHouseServerSettingsPatchInput `json:"serverSettingsPatch,omitempty"`
 	// Backup configuration update.
 	Backup *K8SEnvClickHouseBackupUpdateSpecInput `json:"backup,omitempty"`
-	// Client connection settings.
-	Connection *K8SEnvClickHouseConnectionSpecInput `json:"connection,omitempty"`
+	// Client connectivity settings.
+	Connectivity *K8SEnvClickHouseConnectivitySpecInput `json:"connectivity,omitempty"`
 }
 
 type K8SEnvClickHouseClustersPatchInput struct {
@@ -6767,8 +6674,8 @@ type K8SEnvClickHouseClustersPatchInput struct {
 	Delete []string `json:"delete,omitempty"`
 }
 
-// ClickHouse cluster client connection settings.
-type K8SEnvClickHouseConnectionSpec struct {
+// ClickHouse cluster client connectivity settings.
+type K8SEnvClickHouseConnectivitySpec struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses and private (RFC 1918) addresses are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -6778,19 +6685,13 @@ type K8SEnvClickHouseConnectionSpec struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges []string `json:"sourceIPRanges"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	PublicEndpointEnabled bool `json:"publicEndpointEnabled"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	ZoneAwarenessEnabled bool `json:"zoneAwarenessEnabled"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster.
+	HostnameAliases []string `json:"hostnameAliases"`
 }
 
-// ClickHouse cluster client connection settings. Omitted fields keep their values.
-type K8SEnvClickHouseConnectionSpecInput struct {
+// ClickHouse cluster client connectivity settings. Omitted fields keep their values.
+type K8SEnvClickHouseConnectivitySpecInput struct {
 	// IPv4 addresses or CIDRs allowed to connect through the cluster endpoints.
 	// Connections must also pass the environment's load balancer `sourceIPRanges`.
 	// Altinity management addresses and private (RFC 1918) addresses are always allowed, so the list restricts public clients; restrict private clients with the environment's `loadBalancers.internal.sourceIPRanges`.
@@ -6800,19 +6701,9 @@ type K8SEnvClickHouseConnectionSpecInput struct {
 	//
 	// Empty allows any address.
 	SourceIPRanges graphql.Omittable[[]string] `json:"sourceIPRanges,omitempty"`
-	// Whether the cluster's public hostnames accept connections: `$cluster.$env_name.altinity.cloud`, `$cluster.$custom_domain` for each of the environment's `customDomains`, and their per-replica forms.
-	// Internal and private endpoint hostnames are not affected.
-	// Can be turned off only when the environment has `loadBalancers.internal.enabled`.
-	// Turning it off removes the hostnames, not the environment's public load balancer, which also routes the internal hostnames; restrict who can connect with `sourceIPRanges`.
-	// The hostnames in use are listed in the environment's `status.clickHouseClusters`.
-	//
-	// Defaults to true for new clusters.
-	PublicEndpointEnabled *bool `json:"publicEndpointEnabled,omitempty"`
-	// Whether connections go to replicas in the zone where they enter the environment, falling back to other zones when no replica there is available.
-	// Turn it off when clients connect from a single zone, so that their connections spread over replicas in all zones.
-	//
-	// Defaults to true for new clusters.
-	ZoneAwarenessEnabled *bool `json:"zoneAwarenessEnabled,omitempty"`
+	// Extra names for the cluster. Each gets the same hostnames as the cluster name, such as `$alias.$env_name.altinity.cloud`.
+	// Must not share a hostname with another cluster. Empty removes all aliases.
+	HostnameAliases graphql.Omittable[[]string] `json:"hostnameAliases,omitempty"`
 }
 
 type K8SEnvClickHouseEndpoint struct {

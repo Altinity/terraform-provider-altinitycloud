@@ -13,7 +13,7 @@ type ClickHouseClusterModel interface {
 	ClickHouseShards() types.Int64
 	ClickHouseExtraDiskNames() []string
 	ClickHouseUsers() map[string]ClickHouseUserModel
-	ClickHouseConnection() *ClickHouseConnectionModel
+	ClickHouseConnectivity() *ClickHouseConnectivityModel
 }
 
 type ClickHouseUserModel struct {
@@ -43,52 +43,53 @@ func ClickHouseBackupToModel(enabled bool) *ClickHouseBackupModel {
 	return &ClickHouseBackupModel{Enabled: types.BoolValue(enabled)}
 }
 
-type ClickHouseConnectionModel struct {
-	SourceIPRanges        types.Set  `tfsdk:"source_ip_ranges"`
-	PublicEndpointEnabled types.Bool `tfsdk:"public_endpoint_enabled"`
-	ZoneAwarenessEnabled  types.Bool `tfsdk:"zone_awareness_enabled"`
+type ClickHouseConnectivityModel struct {
+	SourceIPRanges  types.Set `tfsdk:"source_ip_ranges"`
+	HostnameAliases types.Set `tfsdk:"hostname_aliases"`
 }
 
 // A saved plan can otherwise undo a restriction added after the last refresh.
-func (c *ClickHouseConnectionModel) ChangesFrom(prior *ClickHouseConnectionModel) *ClickHouseConnectionModel {
+func (c *ClickHouseConnectivityModel) ChangesFrom(prior *ClickHouseConnectivityModel) *ClickHouseConnectivityModel {
 	if c == nil || prior == nil {
 		return c
 	}
-	changes := ClickHouseConnectionModel{SourceIPRanges: types.SetNull(types.StringType)}
+	changes := ClickHouseConnectivityModel{
+		SourceIPRanges:  types.SetNull(types.StringType),
+		HostnameAliases: types.SetNull(types.StringType),
+	}
 	if !c.SourceIPRanges.Equal(prior.SourceIPRanges) {
 		changes.SourceIPRanges = c.SourceIPRanges
 	}
-	if !c.PublicEndpointEnabled.Equal(prior.PublicEndpointEnabled) {
-		changes.PublicEndpointEnabled = c.PublicEndpointEnabled
+	if !c.HostnameAliases.Equal(prior.HostnameAliases) {
+		changes.HostnameAliases = c.HostnameAliases
 	}
-	if !c.ZoneAwarenessEnabled.Equal(prior.ZoneAwarenessEnabled) {
-		changes.ZoneAwarenessEnabled = c.ZoneAwarenessEnabled
-	}
-	if changes.SourceIPRanges.IsNull() && changes.PublicEndpointEnabled.IsNull() && changes.ZoneAwarenessEnabled.IsNull() {
+	if changes.SourceIPRanges.IsNull() && changes.HostnameAliases.IsNull() {
 		return nil
 	}
 	return &changes
 }
 
-type ClickHouseConnectionFragment interface {
+type ClickHouseConnectivityFragment interface {
 	GetSourceIPRanges() []string
-	GetPublicEndpointEnabled() bool
-	GetZoneAwarenessEnabled() bool
+	GetHostnameAliases() []string
 }
 
-func ClickHouseConnectionToModel(c ClickHouseConnectionFragment) *ClickHouseConnectionModel {
-	sourceIPRanges := slices.Clone(c.GetSourceIPRanges())
-	slices.Sort(sourceIPRanges)
-	ranges := make([]attr.Value, 0, len(sourceIPRanges))
-	// The API stores duplicate ranges, which a set rejects.
-	for _, r := range slices.Compact(sourceIPRanges) {
-		ranges = append(ranges, types.StringValue(r))
+func ClickHouseConnectivityToModel(c ClickHouseConnectivityFragment) *ClickHouseConnectivityModel {
+	return &ClickHouseConnectivityModel{
+		SourceIPRanges:  uniqueStringSet(c.GetSourceIPRanges()),
+		HostnameAliases: uniqueStringSet(c.GetHostnameAliases()),
 	}
-	return &ClickHouseConnectionModel{
-		SourceIPRanges:        types.SetValueMust(types.StringType, ranges),
-		PublicEndpointEnabled: types.BoolValue(c.GetPublicEndpointEnabled()),
-		ZoneAwarenessEnabled:  types.BoolValue(c.GetZoneAwarenessEnabled()),
+}
+
+// The API stores duplicates, which a set rejects.
+func uniqueStringSet(values []string) types.Set {
+	sorted := slices.Clone(values)
+	slices.Sort(sorted)
+	elements := make([]attr.Value, 0, len(sorted))
+	for _, v := range slices.Compact(sorted) {
+		elements = append(elements, types.StringValue(v))
 	}
+	return types.SetValueMust(types.StringType, elements)
 }
 
 // `enc_value` is write-only, like datadog's enc_api_key: the API never returns it.

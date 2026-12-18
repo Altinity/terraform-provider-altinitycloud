@@ -108,8 +108,10 @@ resource "altinitycloud_env_aws" "this" {
         enabled = true
       }
       // Public clients outside these ranges are refused; private addresses are always allowed.
-      connection = {
+      // Each alias gets the same hostnames as the cluster name.
+      connectivity = {
         source_ip_ranges = ["203.0.113.0/24"]
+        hostname_aliases = ["analytics"]
       }
       server_settings = {
         max_concurrent_queries = "200"

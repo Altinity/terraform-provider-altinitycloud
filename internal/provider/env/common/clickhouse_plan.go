@@ -76,8 +76,8 @@ type ClickHouseLive struct {
 }
 
 type liveClickHouseCluster struct {
-	keeper     string
-	connection ClickHouseConnectionFragment
+	keeper       string
+	connectivity ClickHouseConnectivityFragment
 }
 
 // Returns nil without an error when the env is gone.
@@ -162,13 +162,13 @@ func rejectStaleClickHouseUpdate[C ClickHouseClusterModel](envName string, prior
 
 	// Two writes in the same second can have the same spec revision.
 	for _, name := range SortedKeys(prior) {
-		before := prior[name].ClickHouseConnection()
+		before := prior[name].ClickHouseConnectivity()
 		current, ok := live.Clusters[name]
-		if !ok || before == nil || before.ChangesFrom(ClickHouseConnectionToModel(current.connection)) == nil {
+		if !ok || before == nil || before.ChangesFrom(ClickHouseConnectivityToModel(current.connectivity)) == nil {
 			continue
 		}
-		diags.AddAttributeError(path.Root("clickhouse_clusters").AtMapKey(name).AtName("connection"), "ClickHouse Connection Changed Since Plan",
-			fmt.Sprintf("Connection settings for cluster %q in env %s changed after Terraform last read them. Plan again to review the current settings.", name, envName))
+		diags.AddAttributeError(path.Root("clickhouse_clusters").AtMapKey(name).AtName("connectivity"), "ClickHouse Connectivity Changed Since Plan",
+			fmt.Sprintf("Connectivity settings for cluster %q in env %s changed after Terraform last read them. Plan again to review the current settings.", name, envName))
 	}
 	return diags
 }
