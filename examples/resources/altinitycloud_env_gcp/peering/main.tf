@@ -80,6 +80,11 @@ resource "altinitycloud_env_gcp" "this" {
       network_name = "peering-network-name"
     }
   ]
+
+  depends_on = [
+    // "depends_on" is here to enforce "this resource, then google_project_iam_member" order on destroy.
+    google_project_iam_member.this
+  ]
 }
 
 // ⚠️ Environment provisioning is asynchronous.

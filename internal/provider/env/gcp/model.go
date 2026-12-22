@@ -18,32 +18,44 @@ type GCPEnvModel struct {
 	CustomDomains types.List               `tfsdk:"custom_domains"`
 	NodeGroups    []common.NodeGroupsModel `tfsdk:"node_groups"`
 
-	Region                    types.String                          `tfsdk:"region"`
-	CIDR                      types.String                          `tfsdk:"cidr"`
-	GCPProjectID              types.String                          `tfsdk:"gcp_project_id"`
-	Zones                     types.List                            `tfsdk:"zones"`
-	LoadBalancers             *LoadBalancersModel                   `tfsdk:"load_balancers"`
-	LoadBalancingStrategy     types.String                          `tfsdk:"load_balancing_strategy"`
-	MaintenanceWindows        []common.MaintenanceWindowModel       `tfsdk:"maintenance_windows"`
-	PeeringConnections        []GCPEnvPeeringConnectionModel        `tfsdk:"peering_connections"`
-	PrivateServiceConsumers   types.List                            `tfsdk:"private_service_consumers"`
-	PrivateServiceConnections []GCPEnvPrivateServiceConnectionModel `tfsdk:"private_service_connections"`
-	Labels                    []common.KeyValueModel                `tfsdk:"labels"`
-	MetricsEndpoint           *common.MetricsEndpointModel          `tfsdk:"metrics_endpoint"`
-	Datadog                   *common.DatadogModel                  `tfsdk:"datadog"`
-	MFA                       types.Bool                            `tfsdk:"mfa"`
+	Region                    types.String                            `tfsdk:"region"`
+	CIDR                      types.String                            `tfsdk:"cidr"`
+	GCPProjectID              types.String                            `tfsdk:"gcp_project_id"`
+	Zones                     types.List                              `tfsdk:"zones"`
+	LoadBalancers             *LoadBalancersModel                     `tfsdk:"load_balancers"`
+	LoadBalancingStrategy     types.String                            `tfsdk:"load_balancing_strategy"`
+	MaintenanceWindows        []common.MaintenanceWindowModel         `tfsdk:"maintenance_windows"`
+	PeeringConnections        []GCPEnvPeeringConnectionModel          `tfsdk:"peering_connections"`
+	PrivateServiceConsumers   types.List                              `tfsdk:"private_service_consumers"`
+	PrivateServiceConnections []GCPEnvPrivateServiceConnectionModel   `tfsdk:"private_service_connections"`
+	Labels                    []common.KeyValueModel                  `tfsdk:"labels"`
+	MetricsEndpoint           *common.MetricsEndpointModel            `tfsdk:"metrics_endpoint"`
+	Datadog                   *common.DatadogModel                    `tfsdk:"datadog"`
+	MFA                       types.Bool                              `tfsdk:"mfa"`
+	ClickHouseClusters        map[string]GCPEnvClickHouseClusterModel `tfsdk:"clickhouse_clusters"`
+	ClickHouseKeepers         map[string]GCPEnvClickHouseKeeperModel  `tfsdk:"clickhouse_keepers"`
 
 	SpecRevision types.Int64 `tfsdk:"spec_revision"`
 }
 
-// Split models: `timeouts` and the delete flags only exist on the resource schema and the framework requires an exact struct/schema match.
+// Split models: `timeouts`, the delete flags and `allow_clickhouse_data_loss` only exist on the resource schema and the framework requires an exact struct/schema match.
 type GCPEnvResourceModel struct {
 	GCPEnvModel
 	ForceDestroy                 types.Bool     `tfsdk:"force_destroy"`
 	ForceDestroyClusters         types.Bool     `tfsdk:"force_destroy_clusters"`
 	SkipDeprovisionOnDestroy     types.Bool     `tfsdk:"skip_deprovision_on_destroy"`
 	AllowDeleteWhileDisconnected types.Bool     `tfsdk:"allow_delete_while_disconnected"`
+	AllowClickHouseDataLoss      types.Bool     `tfsdk:"allow_clickhouse_data_loss"`
 	Timeouts                     timeouts.Value `tfsdk:"timeouts"`
+}
+
+func (m *GCPEnvResourceModel) clickHouse() common.ClickHouseAttributes[GCPEnvClickHouseClusterModel, GCPEnvClickHouseKeeperModel] {
+	return common.ClickHouseAttributes[GCPEnvClickHouseClusterModel, GCPEnvClickHouseKeeperModel]{
+		AllowDataLoss: &m.AllowClickHouseDataLoss,
+		SpecRevision:  &m.SpecRevision,
+		Clusters:      &m.ClickHouseClusters,
+		Keepers:       &m.ClickHouseKeepers,
+	}
 }
 
 type GCPEnvDataSourceModel struct {
@@ -76,9 +88,29 @@ type GCPEnvPrivateServiceConnectionModel struct {
 	Alias  types.String `tfsdk:"alias"`
 }
 
-func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.UpdateGCPEnvInput, diag.Diagnostics) {
-	var zones []string
+// prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.
+// Unconfirmed entries may not exist despite being in prior, so they are resent whole.
+func (e GCPEnvModel) toSDK(ctx context.Context, prior *GCPEnvModel, unconfirmed common.ClickHouseNames) (sdk.CreateGCPEnvInput, sdk.UpdateGCPEnvInput, diag.Diagnostics) {
 	var allDiags diag.Diagnostics
+
+	clickHouseClusters, diags := clickHouseClustersToSDK(ctx, e.ClickHouseClusters)
+	allDiags.Append(diags...)
+	clickHouseKeepers, diags := clickHouseKeepersToSDK(ctx, e.ClickHouseKeepers)
+	allDiags.Append(diags...)
+	var priorClusters map[string]GCPEnvClickHouseClusterModel
+	var priorKeepers map[string]GCPEnvClickHouseKeeperModel
+	if prior != nil {
+		priorClusters, priorKeepers = prior.ClickHouseClusters, prior.ClickHouseKeepers
+	}
+	confirmedClusters := common.WithoutNames(priorClusters, unconfirmed.Clusters)
+	updateClusters, diags := clickHouseClustersToSDK(ctx, common.ClickHouseClustersForUpdate(e.ClickHouseClusters, confirmedClusters))
+	allDiags.Append(diags...)
+	priorClusterInputs, diags := clickHouseClustersToSDK(ctx, common.ClickHouseClustersForUpdate(confirmedClusters, confirmedClusters))
+	allDiags.Append(diags...)
+	priorKeeperInputs, diags := clickHouseKeepersToSDK(ctx, common.WithoutNames(priorKeepers, unconfirmed.Keepers))
+	allDiags.Append(diags...)
+
+	var zones []string
 	if !e.Zones.IsUnknown() && !e.Zones.IsNull() {
 		diags := e.Zones.ElementsAs(ctx, &zones, false)
 		allDiags.Append(diags...)
@@ -147,6 +179,8 @@ func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.Upda
 			MetricsEndpoint:           metricsEndpoint,
 			Datadog:                   datadog,
 			Mfa:                       e.MFA.ValueBoolPointer(),
+			ClickHouseClusters:        clickHouseClusters,
+			ClickHouseKeepers:         clickHouseKeepers,
 		},
 	}
 
@@ -169,6 +203,8 @@ func (e GCPEnvModel) toSDK(ctx context.Context) (sdk.CreateGCPEnvInput, sdk.Upda
 			MetricsEndpoint:           metricsEndpoint,
 			Datadog:                   datadog,
 			Mfa:                       e.MFA.ValueBoolPointer(),
+			ClickHouseClustersPatch:   clickHouseClustersPatch(updateClusters, priorClusterInputs, common.ClickHouseNamesToDelete(priorClusters, e.ClickHouseClusters)),
+			ClickHouseKeepersPatch:    clickHouseKeepersPatch(clickHouseKeepers, priorKeeperInputs, common.ClickHouseNamesToDelete(priorKeepers, e.ClickHouseKeepers)),
 		},
 	}
 
@@ -215,9 +251,7 @@ func (model *GCPEnvModel) toModel(env sdk.GetGCPEnv_GCPEnv) diag.Diagnostics {
 	allDiags.Append(diags...)
 	model.Zones = zones
 
-	psc, diags := common.ListToModel(env.Spec.PrivateServiceConsumers)
-	allDiags.Append(diags...)
-	model.PrivateServiceConsumers = psc
+	model.PrivateServiceConsumers = common.StringListToModel(model.PrivateServiceConsumers, env.Spec.PrivateServiceConsumers)
 
 	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, env.Spec.MetricsEndpoint.Enabled, env.Spec.MetricsEndpoint.SourceIPRanges)
 	model.Datadog = common.DatadogToModel(model.Datadog, env.Spec.Datadog.Enabled, env.Spec.Datadog.Domain, env.Spec.Datadog.LogsEnabled, env.Spec.Datadog.MetricsEnabled)
@@ -251,6 +285,9 @@ func (model *GCPEnvModel) toModel(env sdk.GetGCPEnv_GCPEnv) diag.Diagnostics {
 	model.PrivateServiceConnections = privateServiceConnections
 	model.SpecRevision = types.Int64Value(env.SpecRevision)
 	model.MFA = types.BoolValue(env.Spec.Mfa)
+	model.ClickHouseClusters, diags = clickHouseClustersToModel(model.ClickHouseClusters, env.Spec.ClickHouseClusters)
+	allDiags.Append(diags...)
+	model.ClickHouseKeepers = clickHouseKeepersToModel(model.ClickHouseKeepers, env.Spec.ClickHouseKeepers)
 	return allDiags
 }
 

@@ -9,7 +9,7 @@ description: |-
 
 ClickHouse clusters and Keepers are not standalone resources. They are nested maps on the environment resource, `clickhouse_clusters` and `clickhouse_keepers`, keyed by name. Adding a key creates the entry, editing it updates the entry, and removing the key deletes it along with its data, which the plan only allows with `allow_clickhouse_data_loss = true` (see [Changes that delete data](#changes-that-delete-data)). Users, profiles, quotas and extra disks inside a cluster are keyed by name the same way, so the plan always shows exactly which entry changes.
 
-~> **Note:** `altinitycloud_env_aws`, `altinitycloud_env_aws_hosted` and `altinitycloud_env_gcp_hosted` support `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow. The examples in this guide use `altinitycloud_env_aws`. `altinitycloud_env_aws_hosted` takes the same configuration, except that clusters and Keepers take `zone_ids` (e.g. `use1-az1`) instead of `zones`, like the environment itself. `altinitycloud_env_gcp_hosted` takes the same configuration, except that its disks only have `size_in_gib` (no `iops` or `throughput_in_mibps`).
+~> **Note:** `altinitycloud_env_aws`, `altinitycloud_env_aws_hosted`, `altinitycloud_env_gcp` and `altinitycloud_env_gcp_hosted` support `clickhouse_clusters` and `clickhouse_keepers` today. Other environment types will follow. The examples in this guide use `altinitycloud_env_aws`. `altinitycloud_env_aws_hosted` takes the same configuration, except that clusters and Keepers take `zone_ids` (e.g. `use1-az1`) instead of `zones`, like the environment itself. `altinitycloud_env_gcp` and `altinitycloud_env_gcp_hosted` take the same configuration, except that their disks only have `size_in_gib` (no `iops` or `throughput_in_mibps`).
 
 How the pieces fit together:
 
@@ -18,7 +18,7 @@ How the pieces fit together:
 - A cluster needs a node group with a `CLICKHOUSE` reservation with the same `node_type` as the cluster.
 - Every cluster needs a Keeper, even with a single replica. Set its `keeper` to the name of an entry in `clickhouse_keepers`, or of a Keeper that already exists in the environment.
 
-For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters), [`altinitycloud_env_aws_hosted`](../resources/env_aws_hosted#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
+For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters), [`altinitycloud_env_aws_hosted`](../resources/env_aws_hosted#nestedatt--clickhouse_clusters), [`altinitycloud_env_gcp`](../resources/env_gcp#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
 
 ## Prerequisites
 
@@ -170,7 +170,7 @@ resource "altinitycloud_env_aws" "this" {
 }
 ```
 
-- `source_ip_ranges` lists the IPv4 addresses or CIDRs allowed to connect. It restricts public clients only: private (RFC 1918) addresses, the environment's VPC CIDR and Altinity management addresses are always allowed, so restrict private clients with the environment's own settings, such as `load_balancers.internal.source_ip_ranges` on AWS. Connections must also pass the environment's load balancer `source_ip_ranges`.
+- `source_ip_ranges` lists the IPv4 addresses or CIDRs allowed to connect. It restricts public clients only: private (RFC 1918) addresses, the environment's VPC CIDR and Altinity management addresses are always allowed, so restrict private clients with the environment's own settings, such as `load_balancers.internal.source_ip_ranges` on `env_aws` and `env_gcp`. Connections must also pass the environment's load balancer `source_ip_ranges`.
 - `hostname_aliases` lists extra names for the cluster. Each alias gets the same hostnames as the cluster name, such as `analytics.<env>.altinity.cloud`, so give names, not FQDNs: 2 to 30 characters each, at most 5 per cluster. An alias must not be the cluster's own name or share a hostname with another cluster.
 
 New clusters allow any source address and have no aliases by default. On an existing or imported cluster, omitting `connectivity` or removing individual fields keeps their current values. To clear the cluster allowlist, set `source_ip_ranges = []`. To remove every alias, set `hostname_aliases = []`.
