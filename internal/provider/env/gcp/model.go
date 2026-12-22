@@ -251,9 +251,7 @@ func (model *GCPEnvModel) toModel(env sdk.GetGCPEnv_GCPEnv) diag.Diagnostics {
 	allDiags.Append(diags...)
 	model.Zones = zones
 
-	psc, diags := common.ListToModel(env.Spec.PrivateServiceConsumers)
-	allDiags.Append(diags...)
-	model.PrivateServiceConsumers = psc
+	model.PrivateServiceConsumers = common.StringListToModel(model.PrivateServiceConsumers, env.Spec.PrivateServiceConsumers)
 
 	model.MetricsEndpoint = common.MetricsEndpointToModel(model.MetricsEndpoint, env.Spec.MetricsEndpoint.Enabled, env.Spec.MetricsEndpoint.SourceIPRanges)
 	model.Datadog = common.DatadogToModel(model.Datadog, env.Spec.Datadog.Enabled, env.Spec.Datadog.Domain, env.Spec.Datadog.LogsEnabled, env.Spec.Datadog.MetricsEnabled)

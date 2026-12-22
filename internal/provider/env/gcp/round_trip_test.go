@@ -7,6 +7,7 @@ import (
 
 	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 func TestGCPEnvModel_RoundTripsPrivateServiceConnections(t *testing.T) {
@@ -45,5 +46,21 @@ func TestGCPEnvModel_EmptyPrivateServiceConnectionsStayNull(t *testing.T) {
 	}
 	if model.PrivateServiceConnections != nil {
 		t.Errorf("private service connections = %#v, want nil", model.PrivateServiceConnections)
+	}
+}
+
+// Reading back [] for an omitted attribute would show a change on every plan.
+func TestGCPEnvModel_EmptyPrivateServiceConsumersEchoPrior(t *testing.T) {
+	for name, prior := range map[string]types.List{"omitted": types.ListNull(types.StringType), "empty": stringList()} {
+		t.Run(name, func(t *testing.T) {
+			model := GCPEnvModel{PrivateServiceConsumers: prior}
+			spec := &sdk.GCPEnvSpecFragment{PrivateServiceConsumers: []string{}}
+			if diags := model.toModel(sdk.GetGCPEnv_GCPEnv{Spec: spec}); diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			if !model.PrivateServiceConsumers.Equal(prior) {
+				t.Errorf("private service consumers = %v, want %v", model.PrivateServiceConsumers, prior)
+			}
+		})
 	}
 }
