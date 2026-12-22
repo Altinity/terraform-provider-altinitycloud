@@ -16,7 +16,7 @@ How the pieces fit together:
 - The environment provides **node groups**. Each node group has `reservations` that say what it may run.
 - A Keeper needs a node group with a `ZOOKEEPER` reservation with the same `node_type` as the Keeper.
 - A cluster needs a node group with a `CLICKHOUSE` reservation with the same `node_type` as the cluster.
-- A Keeper is only needed for replication: a cluster with `replicas` greater than 1 must set `keeper` to the name of a Keeper: an entry in `clickhouse_keepers`, or one that already exists in the environment.
+- Every cluster needs a Keeper, even with a single replica. Set its `keeper` to the name of an entry in `clickhouse_keepers`, or of a Keeper that already exists in the environment.
 
 For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_keepers` in the [`altinitycloud_env_aws`](../resources/env_aws#nestedatt--clickhouse_clusters), [`altinitycloud_env_aws_hosted`](../resources/env_aws_hosted#nestedatt--clickhouse_clusters) and [`altinitycloud_env_gcp_hosted`](../resources/env_gcp_hosted#nestedatt--clickhouse_clusters) docs.
 
@@ -27,13 +27,14 @@ For the complete attribute reference, see `clickhouse_clusters` and `clickhouse_
 
 ## Minimal cluster
 
-A cluster only needs the same three fields the ACM "Launch a Cluster" dialog asks for:
+A cluster needs:
 
 - its name, as the map key
 - `node_type`
 - `disk.size_in_gib`
+- `keeper`, the name of its Keeper
 
-Everything else has a default: 1 shard, 1 replica, no Keeper, the platform's current ClickHouse image, and the first three environment zones.
+Everything else has a default: 1 shard, 1 replica, the platform's current ClickHouse image, and the first three environment zones. The Keeper needs a name, a `node_type` and a disk size, and has a single node by default.
 
 ```terraform
 resource "altinitycloud_env_certificate" "this" {
@@ -80,10 +81,21 @@ resource "altinitycloud_env_aws" "this" {
     }
   ]
 
+  // Every cluster needs a Keeper; a single node, the default, is enough for a single replica.
+  clickhouse_keepers = {
+    keeper = {
+      node_type = "t4g.large" // must match the node_type of a node group with the ZOOKEEPER reservation
+      disk = {
+        size_in_gib = 30
+      }
+    }
+  }
+
   // Single shard, single replica, default image. Add users to be able to connect.
   clickhouse_clusters = {
     hello = {
       node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
+      keeper    = "keeper"    // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
@@ -170,9 +182,20 @@ resource "altinitycloud_env_aws" "this" {
     }
   ]
 
+  // Every cluster needs a Keeper; a single node, the default, is enough for a single replica.
+  clickhouse_keepers = {
+    keeper = {
+      node_type = "t4g.large" // must match the node_type of a node group with the ZOOKEEPER reservation
+      disk = {
+        size_in_gib = 30
+      }
+    }
+  }
+
   clickhouse_clusters = {
     hello = {
       node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
+      keeper    = "keeper"    // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
@@ -250,7 +273,7 @@ The snippets below show only the relevant fragment of the environment resource.
 
 ### Scale replicas and shards
 
-Going above one replica requires a Keeper. See [Highly available Keeper](#highly-available-keeper).
+Before going above one replica, grow the Keeper to 3 nodes so that it is not a single point of failure. See [Highly available Keeper](#highly-available-keeper).
 
 ```terraform
 resource "altinitycloud_env_aws" "this" {
@@ -341,7 +364,7 @@ resource "altinitycloud_env_aws" "this" {
 ```
 
 - `source_ip_ranges` lists the IPv4 addresses or CIDRs allowed to connect. It restricts public clients only: private (RFC 1918) addresses, the environment's VPC CIDR and Altinity management addresses are always allowed, so restrict private clients with the environment's own settings, such as `load_balancers.internal.source_ip_ranges` on AWS. Connections must also pass the environment's load balancer `source_ip_ranges`.
-- `hostname_aliases` lists extra names for the cluster. Each alias gets the same hostnames as the cluster name, such as `analytics.<env>.altinity.cloud`, so give names, not FQDNs: 2 to 30 characters each, at most 5 per cluster. An alias must not share a hostname with another cluster.
+- `hostname_aliases` lists extra names for the cluster. Each alias gets the same hostnames as the cluster name, such as `analytics.<env>.altinity.cloud`, so give names, not FQDNs: 2 to 30 characters each, at most 5 per cluster. An alias must not be the cluster's own name or share a hostname with another cluster.
 
 New clusters allow any source address and have no aliases by default. On an existing or imported cluster, omitting `connectivity` or removing individual fields keeps their current values. To clear the cluster allowlist, set `source_ip_ranges = []`. To remove every alias, set `hostname_aliases = []`.
 
@@ -457,7 +480,7 @@ Inside a cluster Terraform manages, the configuration is authoritative: users, p
 
 ### Highly available Keeper
 
-A replicated cluster coordinates through a Keeper. The Keeper's `node_type` must match the `node_type` of a node group with the `ZOOKEEPER` reservation. A Keeper has either 1 replica or 3 for a highly available ensemble.
+A Keeper has either 1 node or 3 for a highly available ensemble. A single node is a single point of failure: replicated tables are read-only while it is down. Use 3 nodes for clusters with more than one replica.
 
 ```terraform
 resource "altinitycloud_env_aws" "this" {
@@ -481,7 +504,7 @@ resource "altinitycloud_env_aws" "this" {
 }
 ```
 
-To detach a Keeper, remove the `keeper` attribute from the cluster; the cluster must be back to 1 replica. A Keeper can only be removed from `clickhouse_keepers` once no cluster references it, which can happen in the same apply.
+A cluster's `keeper` cannot be removed. A Keeper can only be removed from `clickhouse_keepers` once no cluster uses it, for example when its clusters are removed in the same apply.
 
 ### Extra disks and disk performance
 
@@ -737,7 +760,7 @@ resource "altinitycloud_env_aws" "this" {
       // Each alias gets the same hostnames as the cluster name.
       connectivity = {
         source_ip_ranges = ["203.0.113.0/24"]
-        hostname_aliases = ["analytics"]
+        hostname_aliases = ["reports"]
       }
       server_settings = {
         max_concurrent_queries = "200"

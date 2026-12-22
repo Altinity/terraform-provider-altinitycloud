@@ -42,10 +42,21 @@ resource "altinitycloud_env_aws" "this" {
     }
   ]
 
+  // Every cluster needs a Keeper; a single node, the default, is enough for a single replica.
+  clickhouse_keepers = {
+    keeper = {
+      node_type = "t4g.large" // must match the node_type of a node group with the ZOOKEEPER reservation
+      disk = {
+        size_in_gib = 30
+      }
+    }
+  }
+
   // Single shard, single replica, default image. Add users to be able to connect.
   clickhouse_clusters = {
     hello = {
       node_type = "m6i.large" // must match the node_type of a node group with the CLICKHOUSE reservation
+      keeper    = "keeper"    // must name one of clickhouse_keepers
       disk = {
         size_in_gib = 100
       }
