@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.9.0...v0.10.0)
+### Added
+- New `clickhouse_clusters` and `clickhouse_keepers` attributes on `altinitycloud_env_aws`, `altinitycloud_env_aws_hosted` and `altinitycloud_env_gcp_hosted`: ClickHouse clusters and Keepers managed as maps keyed by name, with users, profiles, quotas, extra disks and `backup` per cluster. Clusters and Keepers created outside Terraform are left alone, and `terraform import` takes the ones listed in the ID (`<env>:clusters=a,b;keepers=k`). The data sources list every cluster and Keeper the API exposes. An apply that changes clusters or Keepers fails if the environment changed after the plan was made. See the new [ClickHouse clusters guide](docs/guides/clickhouse-clusters.md) [#292](https://github.com/Altinity/terraform-provider-altinitycloud/pull/292), [#323](https://github.com/Altinity/terraform-provider-altinitycloud/pull/323), [#296](https://github.com/Altinity/terraform-provider-altinitycloud/pull/296).
+
+### Fixed
+- Fix the VPC endpoint `service_name` descriptions on `altinitycloud_env_aws` and `altinitycloud_env_aws_hosted`: the format is `com.amazonaws.vpce.$region.$endpoint_service_id` [72b2121](https://github.com/Altinity/terraform-provider-altinitycloud/commit/72b2121).
+- Fix the Azure and K8S examples that failed `terraform validate` [#322](https://github.com/Altinity/terraform-provider-altinitycloud/pull/322).
+
+### Changed
+- 🚨 [BREAKING CHANGE] `storage_classes` is now required on the `altinitycloud_env_k8s` resource, with at least one entry. Configurations that omit it (possible since v0.8.4) must declare it [#327](https://github.com/Altinity/terraform-provider-altinitycloud/pull/327).
+- 🚨 [BREAKING CHANGE] `force_destroy`, `force_destroy_clusters`, `skip_deprovision_on_destroy` and `allow_delete_while_disconnected` are removed from every environment data source. They only drive resource deletion and were always null there [#313](https://github.com/Altinity/terraform-provider-altinitycloud/pull/313).
+- The hosted environment docs warn that existing zones cannot be removed [#321](https://github.com/Altinity/terraform-provider-altinitycloud/pull/321).
+- The `altinitycloud_env_gcp` docs state the `private_service_consumers` connection limit [#324](https://github.com/Altinity/terraform-provider-altinitycloud/pull/324).
+- The `altinitycloud_env_gcp_hosted` Private Service Connect example is now complete [#328](https://github.com/Altinity/terraform-provider-altinitycloud/pull/328).
+- Bump github.com/vektah/gqlparser/v2 to `2.5.67` [#336](https://github.com/Altinity/terraform-provider-altinitycloud/pull/336).
+
 ## [0.9.0](https://github.com/Altinity/terraform-provider-altinitycloud/compare/v0.8.5...v0.9.0)
 ### Added
 - New `altinitycloud_env_gcp_hosted` resource and data source, plus the `altinitycloud_env_gcp_hosted_status` data source, to manage Altinity-hosted GCP environments: `zones` by name, public load balancer, `private_service_consumers` and `private_service_connections`. The status data source exposes `private_service_attachment_uri` [#310](https://github.com/Altinity/terraform-provider-altinitycloud/pull/310).
