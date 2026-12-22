@@ -182,7 +182,7 @@ type AWSEnvClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AWSEnvClickHouseClusterDiskSpecInput `json:"disk"`
@@ -229,7 +229,7 @@ type AWSEnvClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AWSEnvClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -884,7 +884,7 @@ type AWSEnvHostedClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AWSEnvHostedClickHouseClusterDiskSpecInput `json:"disk"`
@@ -931,7 +931,7 @@ type AWSEnvHostedClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AWSEnvHostedClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -2316,7 +2316,7 @@ type AzureEnvClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AzureEnvClickHouseClusterDiskSpecInput `json:"disk"`
@@ -2363,7 +2363,7 @@ type AzureEnvClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *AzureEnvClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -4152,7 +4152,7 @@ type GCPEnvClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through. Required when replicas is greater than 1.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *GCPEnvClickHouseClusterDiskSpecInput `json:"disk"`
@@ -4199,7 +4199,7 @@ type GCPEnvClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through. A Keeper must be configured when replicas is greater than 1.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *GCPEnvClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -4704,7 +4704,7 @@ type GCPEnvHostedClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *GCPEnvHostedClickHouseClusterDiskSpecInput `json:"disk"`
@@ -4751,7 +4751,7 @@ type GCPEnvHostedClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *GCPEnvHostedClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -5693,7 +5693,7 @@ type HCloudEnvClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *HCloudEnvClickHouseClusterDiskSpecInput `json:"disk"`
@@ -5740,7 +5740,7 @@ type HCloudEnvClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *HCloudEnvClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
@@ -6582,7 +6582,7 @@ type K8SEnvClickHouseClusterSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Required.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *K8SEnvClickHouseClusterDiskSpecInput `json:"disk"`
@@ -6629,7 +6629,7 @@ type K8SEnvClickHouseClusterUpdateSpecInput struct {
 	Replicas *int64 `json:"replicas,omitempty"`
 	// Whether the cluster should be stopped.
 	Stopped *bool `json:"stopped,omitempty"`
-	// Name of the Keeper this cluster coordinates through.
+	// Name of the Keeper this cluster coordinates through. Cannot be removed.
 	Keeper *string `json:"keeper,omitempty"`
 	// Main data volume.
 	Disk *K8SEnvClickHouseClusterDiskUpdateSpecInput `json:"disk,omitempty"`
