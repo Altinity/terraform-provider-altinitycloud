@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func TestClickHouseConnectionToSDK(t *testing.T) {
+func TestClickHouseConnectivityToSDK(t *testing.T) {
 	set := func(values ...string) types.Set {
 		elements := make([]attr.Value, 0, len(values))
 		for _, v := range values {
@@ -17,30 +17,34 @@ func TestClickHouseConnectionToSDK(t *testing.T) {
 		return types.SetValueMust(types.StringType, elements)
 	}
 	tests := map[string]struct {
-		model *ClickHouseConnectionModel
+		model *ClickHouseConnectivityModel
 		want  string
 	}{
-		"empty ranges are sent to clear them": {
-			model: &ClickHouseConnectionModel{SourceIPRanges: set(), PublicEndpointEnabled: types.BoolValue(true), ZoneAwarenessEnabled: types.BoolValue(true)},
-			want:  `{"publicEndpointEnabled":true,"sourceIPRanges":[],"zoneAwarenessEnabled":true}`,
+		"empty lists are sent to clear them": {
+			model: &ClickHouseConnectivityModel{SourceIPRanges: set(), HostnameAliases: set()},
+			want:  `{"hostnameAliases":[],"sourceIPRanges":[]}`,
 		},
-		"ranges are sorted": {
-			model: &ClickHouseConnectionModel{SourceIPRanges: set("203.0.113.0/24", "198.51.100.7"), PublicEndpointEnabled: types.BoolValue(false), ZoneAwarenessEnabled: types.BoolValue(false)},
-			want:  `{"publicEndpointEnabled":false,"sourceIPRanges":["198.51.100.7","203.0.113.0/24"],"zoneAwarenessEnabled":false}`,
+		"values are sorted": {
+			model: &ClickHouseConnectivityModel{SourceIPRanges: set("203.0.113.0/24", "198.51.100.7"), HostnameAliases: set("b", "a")},
+			want:  `{"hostnameAliases":["a","b"],"sourceIPRanges":["198.51.100.7","203.0.113.0/24"]}`,
 		},
-		"omitted connection": {want: `null`},
+		"omitted connectivity": {want: `null`},
 		"all unknown values defer to the API": {
-			model: &ClickHouseConnectionModel{SourceIPRanges: types.SetUnknown(types.StringType), PublicEndpointEnabled: types.BoolUnknown(), ZoneAwarenessEnabled: types.BoolUnknown()},
+			model: &ClickHouseConnectivityModel{SourceIPRanges: types.SetUnknown(types.StringType), HostnameAliases: types.SetUnknown(types.StringType)},
 			want:  `null`,
 		},
-		"only the public endpoint is set": {
-			model: &ClickHouseConnectionModel{SourceIPRanges: types.SetUnknown(types.StringType), PublicEndpointEnabled: types.BoolValue(false), ZoneAwarenessEnabled: types.BoolNull()},
-			want:  `{"publicEndpointEnabled":false,"sourceIPRanges":null}`,
+		"only the aliases are set": {
+			model: &ClickHouseConnectivityModel{SourceIPRanges: types.SetUnknown(types.StringType), HostnameAliases: set("alias")},
+			want:  `{"hostnameAliases":["alias"],"sourceIPRanges":null}`,
+		},
+		"null aliases keep the current ones": {
+			model: &ClickHouseConnectivityModel{SourceIPRanges: set("198.51.100.7"), HostnameAliases: types.SetNull(types.StringType)},
+			want:  `{"hostnameAliases":null,"sourceIPRanges":["198.51.100.7"]}`,
 		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
-			input, diags := ClickHouseConnectionToSDK(t.Context(), tt.model)
+			input, diags := ClickHouseConnectivityToSDK(t.Context(), tt.model)
 			if diags.HasError() {
 				t.Fatalf("unexpected diags: %v", diags)
 			}
@@ -55,9 +59,9 @@ func TestClickHouseConnectionToSDK(t *testing.T) {
 	}
 }
 
-func TestClickHouseConnectionRejectsUnresolvedRange(t *testing.T) {
-	model := &ClickHouseConnectionModel{SourceIPRanges: types.SetValueMust(types.StringType, []attr.Value{types.StringUnknown()})}
-	if input, diags := ClickHouseConnectionToSDK(t.Context(), model); !diags.HasError() || input != nil {
+func TestClickHouseConnectivityRejectsUnresolvedRange(t *testing.T) {
+	model := &ClickHouseConnectivityModel{SourceIPRanges: types.SetValueMust(types.StringType, []attr.Value{types.StringUnknown()})}
+	if input, diags := ClickHouseConnectivityToSDK(t.Context(), model); !diags.HasError() || input != nil {
 		t.Errorf("expected a conversion error, got %#v / %v", input, diags)
 	}
 }

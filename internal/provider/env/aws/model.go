@@ -158,7 +158,7 @@ type AWSEnvClickHouseClusterModel struct {
 	Quotas         map[string]common.ClickHouseQuotaModel    `tfsdk:"quotas"`
 	ServerSettings map[string]types.String                   `tfsdk:"server_settings"`
 	Backup         *common.ClickHouseBackupModel             `tfsdk:"backup"`
-	Connection     *common.ClickHouseConnectionModel         `tfsdk:"connection"`
+	Connectivity   *common.ClickHouseConnectivityModel       `tfsdk:"connectivity"`
 }
 
 type AWSEnvClickHouseKeeperModel struct {
@@ -195,8 +195,8 @@ func (c AWSEnvClickHouseClusterModel) ClickHouseExtraDiskNames() []string {
 func (c AWSEnvClickHouseClusterModel) ClickHouseUsers() map[string]common.ClickHouseUserModel {
 	return c.Users
 }
-func (c AWSEnvClickHouseClusterModel) ClickHouseConnection() *common.ClickHouseConnectionModel {
-	return c.Connection
+func (c AWSEnvClickHouseClusterModel) ClickHouseConnectivity() *common.ClickHouseConnectivityModel {
+	return c.Connectivity
 }
 
 // prior is the update's starting state; it decides which ClickHouse entries are deleted and which are not resent.

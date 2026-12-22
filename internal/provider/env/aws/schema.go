@@ -559,10 +559,10 @@ func getEksLoggingAttribute(required, optional, computed bool) rschema.BoolAttri
 func getClickHouseClustersAttribute(required, optional, computed bool) rschema.MapNestedAttribute {
 	performance := common.GetClickHouseDiskPerformanceAttributes()
 	return common.GetClickHouseClustersAttribute(required, optional, computed, map[string]rschema.Attribute{
-		"disk":        common.GetClickHouseDiskAttribute(performance),
-		"extra_disks": common.GetClickHouseExtraDisksAttribute(performance),
-		"backup":      common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
-		"connection":  common.GetClickHouseConnectionAttribute(common.AWS_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION, common.AWS_CLICKHOUSE_CLUSTER_PUBLIC_ENDPOINT_DESCRIPTION),
+		"disk":         common.GetClickHouseDiskAttribute(performance),
+		"extra_disks":  common.GetClickHouseExtraDisksAttribute(performance),
+		"backup":       common.GetClickHouseBackupAttribute(common.AWS_CLICKHOUSE_CLUSTER_BACKUP_DESCRIPTION),
+		"connectivity": common.GetClickHouseConnectivityAttribute(common.AWS_CLICKHOUSE_CLUSTER_SOURCE_IP_RANGES_DESCRIPTION),
 	})
 }
 

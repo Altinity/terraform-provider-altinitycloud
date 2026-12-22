@@ -63,29 +63,33 @@ func ClickHouseSettingsToSDK[I any](settings map[string]types.String, toInput fu
 	return input
 }
 
-// The generated connection inputs have identical fields across environments.
-func ClickHouseConnectionToSDK(ctx context.Context, c *ClickHouseConnectionModel) (*sdk.AWSEnvClickHouseConnectionSpecInput, diag.Diagnostics) {
+// The generated connectivity inputs have identical fields across environments.
+func ClickHouseConnectivityToSDK(ctx context.Context, c *ClickHouseConnectivityModel) (*sdk.AWSEnvClickHouseConnectivitySpecInput, diag.Diagnostics) {
 	if c == nil {
 		return nil, nil
 	}
-	input := &sdk.AWSEnvClickHouseConnectionSpecInput{
-		PublicEndpointEnabled: KnownBoolPointer(c.PublicEndpointEnabled),
-		ZoneAwarenessEnabled:  KnownBoolPointer(c.ZoneAwarenessEnabled),
-	}
-	if c.SourceIPRanges.IsNull() || c.SourceIPRanges.IsUnknown() {
-		if input.PublicEndpointEnabled == nil && input.ZoneAwarenessEnabled == nil {
-			return nil, nil
+	var diags diag.Diagnostics
+	input := &sdk.AWSEnvClickHouseConnectivitySpecInput{}
+	sent := false
+	for _, field := range []struct {
+		set types.Set
+		out *graphql.Omittable[[]string]
+	}{
+		{c.SourceIPRanges, &input.SourceIPRanges},
+		{c.HostnameAliases, &input.HostnameAliases},
+	} {
+		if field.set.IsNull() || field.set.IsUnknown() {
+			continue
 		}
-		return input, nil
+		values := []string{}
+		diags.Append(field.set.ElementsAs(ctx, &values, false)...)
+		slices.Sort(values)
+		*field.out = graphql.OmittableOf(values)
+		sent = true
 	}
-
-	var ranges []string
-	diags := c.SourceIPRanges.ElementsAs(ctx, &ranges, false)
-	if diags.HasError() {
+	if diags.HasError() || !sent {
 		return nil, diags
 	}
-	slices.Sort(ranges)
-	input.SourceIPRanges = graphql.OmittableOf(ranges)
 	return input, diags
 }
 

@@ -81,7 +81,7 @@ func clickHouseClusterToModel(prior AWSEnvClickHouseClusterModel, c *sdk.AWSEnvS
 		Quotas:         common.ClickHouseQuotasToModel(prior.Quotas, c.Quotas),
 		ServerSettings: common.ClickHouseSettingsToModel(prior.ServerSettings, serverSettings),
 		Backup:         common.ClickHouseBackupToModel(c.Backup.Enabled),
-		Connection:     common.ClickHouseConnectionToModel(c.GetConnection()),
+		Connectivity:   common.ClickHouseConnectivityToModel(c.GetConnectivity()),
 	}
 }
 
@@ -175,7 +175,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 		users, diags := clickHouseUsersToSDK(ctx, c.Users)
 		allDiags.Append(diags...)
 
-		connection, diags := common.ClickHouseConnectionToSDK(ctx, c.Connection)
+		connectivity, diags := common.ClickHouseConnectivityToSDK(ctx, c.Connectivity)
 		allDiags.Append(diags...)
 
 		var extraDisks []*sdk.AWSEnvClickHouseNamedDiskSpecInput
@@ -224,7 +224,7 @@ func clickHouseClustersToSDK(ctx context.Context, clusters map[string]AWSEnvClic
 			Quotas:         common.ClickHouseQuotasToSDK(c.Quotas),
 			ServerSettings: serverSettings,
 			Backup:         backup,
-			Connection:     connection,
+			Connectivity:   connectivity,
 		})
 	}
 
@@ -264,7 +264,7 @@ func clickHouseKeepersToSDK(ctx context.Context, keepers map[string]AWSEnvClickH
 
 func (c AWSEnvClickHouseClusterModel) ForUpdate(prior AWSEnvClickHouseClusterModel) AWSEnvClickHouseClusterModel {
 	c.Users = common.ClickHouseUsersForUpdate(c.Users, prior.Users)
-	c.Connection = c.Connection.ChangesFrom(prior.Connection)
+	c.Connectivity = c.Connectivity.ChangesFrom(prior.Connectivity)
 	return c
 }
 

@@ -176,10 +176,9 @@ resource "%s" "dummy" {
       backup = {
         enabled = false
       }
-      connection = {
-        source_ip_ranges        = ["203.0.113.0/24"]
-        public_endpoint_enabled = false
-        zone_awareness_enabled  = false
+      connectivity = {
+        source_ip_ranges = ["203.0.113.0/24"]
+        hostname_aliases = ["tf-e2e-alias"]
       }
     }
   }

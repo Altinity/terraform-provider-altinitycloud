@@ -140,10 +140,9 @@ fragment GCPEnvHostedSpecFragment on GCPEnvHostedSpec {
     backup {
       enabled
     }
-    connection {
+    connectivity {
       sourceIPRanges
-      publicEndpointEnabled
-      zoneAwarenessEnabled
+      hostnameAliases
     }
   }
   clickHouseKeepers {
