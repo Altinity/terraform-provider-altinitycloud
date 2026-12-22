@@ -99,7 +99,7 @@ Optional:
 - `connectivity` (Attributes) How clients connect to the cluster. On existing clusters, omitting `connectivity` or any of its fields preserves the current settings. (see [below for nested schema](#nestedatt--clickhouse_clusters--connectivity))
 - `extra_disks` (Attributes Map) Extra data volumes added to the default ClickHouse storage policy, keyed by volume name: 16 chars max, starting with `disk`. A volume named `diskN`, where `N` is a positive integer, is mounted at `/var/lib/clickhouseN`; any other name is mounted at `/var/lib/clickhouse<name>`. Each replica receives one volume per entry, and ClickHouse balances new data across the main and extra volumes with the `least_used` strategy. 8 maximum. (see [below for nested schema](#nestedatt--clickhouse_clusters--extra_disks))
 - `image` (String) Server image, tag included, e.g. `altinity/clickhouse-server:25.8.16.10002.altinitystable`. The platform picks a current image when omitted; removing it later keeps the image the cluster runs. Altinity-hosted environments only accept `altinity/clickhouse-server` and `clickhouse/clickhouse-server` images.
-- `keeper` (String) Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required when `replicas` is greater than 1; omit it for no Keeper, or to detach the current one.
+- `keeper` (String) Name of the Keeper this cluster coordinates through. Must be in `clickhouse_keepers` or already exist in the environment. Required for new clusters, and cannot be removed once set.
 - `profiles` (Attributes Map) Settings profiles users can be assigned to, keyed by profile name. A user's `profile` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--profiles))
 - `quotas` (Attributes Map) Resource quotas users can be assigned to, keyed by quota name. A user's `quota` references the key. (see [below for nested schema](#nestedatt--clickhouse_clusters--quotas))
 - `replicas` (Number) Number of replicas per shard.
@@ -130,7 +130,7 @@ Optional:
 
 Optional:
 
-- `hostname_aliases` (Set of String) Extra names for the cluster, 2 to 30 characters each and at most 5 per cluster. Each alias gets the same hostnames as the cluster name, such as `<alias>.<env>.altinity.cloud`, so give names, not FQDNs. An alias must not share a hostname with another cluster. Set `[]` to remove all aliases.
+- `hostname_aliases` (Set of String) Extra names for the cluster, 2 to 30 characters each and at most 5 per cluster. Each alias gets the same hostnames as the cluster name, such as `<alias>.<env>.altinity.cloud`, so give names, not FQDNs. An alias must not be the cluster's own name or share a hostname with another cluster. Set `[]` to remove all aliases.
 - `source_ip_ranges` (Set of String) IPv4 addresses or CIDRs allowed to connect to the cluster, through its internal and public endpoints. Set `[]` to allow any address, the default for new clusters. Connections must also pass the environment's load balancer `source_ip_ranges`. Altinity management addresses, private (RFC 1918) addresses and the environment's VPC CIDR are always allowed, so the list restricts public clients only. Connections over the MySQL protocol are not checked against it. Restrict clients connecting through Private Service Connect with the environment's `private_service_consumers`.
 
 
