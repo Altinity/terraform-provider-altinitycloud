@@ -81,6 +81,11 @@ resource "altinitycloud_env_gcp" "this" {
       reservations      = ["CLICKHOUSE"]
     }
   ]
+
+  depends_on = [
+    // "depends_on" is here to enforce "this resource, then google_project_iam_member" order on destroy.
+    google_project_iam_member.this
+  ]
 }
 
 // ⚠️ Environment provisioning is asynchronous.
@@ -116,6 +121,29 @@ resource "google_project" "this" {
   project_id          = "YYYYYYYYYYYYYYYYYY"
   name                = "ZZZZZZZZZZZZZZZZZZ"
   auto_create_network = false
+}
+
+resource "google_project_iam_member" "this" {
+  for_each = toset([
+    # https://cloud.google.com/iam/docs/understanding-roles
+    "roles/compute.admin",
+    "roles/container.admin",
+    "roles/dns.admin",
+    "roles/storage.admin",
+    "roles/storage.hmacKeyAdmin",
+    "roles/iam.serviceAccountAdmin",
+    "roles/iam.serviceAccountKeyAdmin",
+    "roles/iam.serviceAccountTokenCreator",
+    "roles/iam.serviceAccountUser",
+    "roles/iam.workloadIdentityPoolAdmin",
+    "roles/serviceusage.serviceUsageAdmin",
+    "roles/resourcemanager.projectIamAdmin",
+    "roles/iap.tunnelResourceAccessor",
+    "roles/iam.roleAdmin"
+  ])
+  project = google_project.this.id
+  role    = each.key
+  member  = "group:anywhere-admin@altinity.com"
 }
 
 locals {
@@ -158,6 +186,11 @@ resource "altinitycloud_env_gcp" "this" {
     logs_enabled    = true
     metrics_enabled = true
   }
+
+  depends_on = [
+    // "depends_on" is here to enforce "this resource, then google_project_iam_member" order on destroy.
+    google_project_iam_member.this
+  ]
 }
 
 // ⚠️ Environment provisioning is asynchronous.
@@ -253,6 +286,11 @@ resource "altinitycloud_env_gcp" "this" {
       network_name = "peering-network-name"
     }
   ]
+
+  depends_on = [
+    // "depends_on" is here to enforce "this resource, then google_project_iam_member" order on destroy.
+    google_project_iam_member.this
+  ]
 }
 
 // ⚠️ Environment provisioning is asynchronous.
@@ -273,6 +311,29 @@ resource "google_project" "this" {
   project_id          = "YYYYYYYYYYYYYYYYYY"
   name                = "ZZZZZZZZZZZZZZZZZZ"
   auto_create_network = false
+}
+
+resource "google_project_iam_member" "this" {
+  for_each = toset([
+    # https://cloud.google.com/iam/docs/understanding-roles
+    "roles/compute.admin",
+    "roles/container.admin",
+    "roles/dns.admin",
+    "roles/storage.admin",
+    "roles/storage.hmacKeyAdmin",
+    "roles/iam.serviceAccountAdmin",
+    "roles/iam.serviceAccountKeyAdmin",
+    "roles/iam.serviceAccountTokenCreator",
+    "roles/iam.serviceAccountUser",
+    "roles/iam.workloadIdentityPoolAdmin",
+    "roles/serviceusage.serviceUsageAdmin",
+    "roles/resourcemanager.projectIamAdmin",
+    "roles/iap.tunnelResourceAccessor",
+    "roles/iam.roleAdmin"
+  ])
+  project = google_project.this.id
+  role    = each.key
+  member  = "group:anywhere-admin@altinity.com"
 }
 
 resource "altinitycloud_env_certificate" "this" {
@@ -380,6 +441,11 @@ resource "altinitycloud_env_gcp" "this" {
       }
     }
   }
+
+  depends_on = [
+    // "depends_on" is here to enforce "this resource, then google_project_iam_member" order on destroy.
+    google_project_iam_member.this
+  ]
 }
 
 // ⚠️ Environment provisioning is asynchronous.
