@@ -57,6 +57,10 @@ func (d *GCPEnvDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	}
 	data.CustomDomain, data.CustomDomains, diags = common.DataSourceCustomDomainsToModel(apiResp.GCPEnv.Spec.CustomDomain, apiResp.GCPEnv.Spec.CustomDomains)
 	resp.Diagnostics.Append(diags...)
+	// A data source reports the environment as it is, ownership filter skipped.
+	data.ClickHouseClusters, diags = clickHouseClustersToDataSourceModel(apiResp.GCPEnv.Spec.ClickHouseClusters)
+	resp.Diagnostics.Append(diags...)
+	data.ClickHouseKeepers = clickHouseKeepersToDataSourceModel(apiResp.GCPEnv.Spec.ClickHouseKeepers)
 	data.Id = data.Name
 
 	diags = resp.State.Set(ctx, &data)

@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"testing"
 
+	common "github.com/altinity/terraform-provider-altinitycloud/internal/provider/env/common"
 	sdk "github.com/altinity/terraform-provider-altinitycloud/internal/sdk/client"
 )
 
@@ -21,7 +22,7 @@ func TestGCPEnvModel_RoundTripsPrivateServiceConnections(t *testing.T) {
 	if diags := model.toModel(sdk.GetGCPEnv_GCPEnv{Spec: spec}); diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
-	_, update, diags := model.toSDK(context.Background())
+	_, update, diags := model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}

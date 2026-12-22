@@ -1013,7 +1013,7 @@ func TestGCPEnvModel_toSDK(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			create, update, diags := tt.model.toSDK(context.Background())
+			create, update, diags := tt.model.toSDK(context.Background(), nil, common.ClickHouseNames{})
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}

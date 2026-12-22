@@ -50,7 +50,7 @@ provider "altinitycloud" {
 For comprehensive examples covering all supported cloud platforms and use cases, see the [examples directory](examples/):
 
 - **Resources**: AWS, Azure, GCP, Hetzner Cloud, Kubernetes and Altinity-hosted environments with various configurations
-- **ClickHouse clusters**: clusters and Keepers declared inside the environment, see the [ClickHouse clusters guide](https://registry.terraform.io/providers/altinity/altinitycloud/latest/docs/guides/clickhouse-clusters) (`altinitycloud_env_aws`, `altinitycloud_env_aws_hosted` and `altinitycloud_env_gcp_hosted` for now)
+- **ClickHouse clusters**: clusters and Keepers declared inside the environment, see the [ClickHouse clusters guide](https://registry.terraform.io/providers/altinity/altinitycloud/latest/docs/guides/clickhouse-clusters) (`altinitycloud_env_aws`, `altinitycloud_env_aws_hosted`, `altinitycloud_env_gcp` and `altinitycloud_env_gcp_hosted` for now)
 - **Data Sources**: Environment status monitoring and validation examples
 - **Advanced Configurations**: VPC peering, custom networking, secrets management, and more
 
@@ -91,7 +91,7 @@ resource "altinitycloud_env_aws" "example" {
 | `altinitycloud_env_aws` | Manage AWS-based ClickHouse environments and their ClickHouse clusters |
 | `altinitycloud_env_aws_hosted` | Manage Altinity-hosted AWS ClickHouse environments and their ClickHouse clusters |
 | `altinitycloud_env_azure` | Manage Azure-based ClickHouse environments |
-| `altinitycloud_env_gcp` | Manage GCP-based ClickHouse environments |
+| `altinitycloud_env_gcp` | Manage GCP-based ClickHouse environments and their ClickHouse clusters |
 | `altinitycloud_env_gcp_hosted` | Manage Altinity-hosted GCP ClickHouse environments and their ClickHouse clusters |
 | `altinitycloud_env_hcloud` | Manage Hetzner Cloud-based ClickHouse environments |
 | `altinitycloud_env_k8s` | Manage Kubernetes-based ClickHouse environments |

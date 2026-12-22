@@ -541,6 +541,8 @@ type GCPEnvSpecFragment struct {
 	MetricsEndpoint           GCPEnvSpecFragment_MetricsEndpoint              "json:\"metricsEndpoint\" graphql:\"metricsEndpoint\""
 	Datadog                   GCPEnvSpecFragment_Datadog                      "json:\"datadog\" graphql:\"datadog\""
 	Mfa                       bool                                            "json:\"mfa\" graphql:\"mfa\""
+	ClickHouseClusters        []*GCPEnvSpecFragment_ClickHouseClusters        "json:\"clickHouseClusters\" graphql:\"clickHouseClusters\""
+	ClickHouseKeepers         []*GCPEnvSpecFragment_ClickHouseKeepers         "json:\"clickHouseKeepers\" graphql:\"clickHouseKeepers\""
 }
 
 func (t *GCPEnvSpecFragment) GetLoadBalancers() *GCPEnvSpecFragment_LoadBalancers {
@@ -650,6 +652,18 @@ func (t *GCPEnvSpecFragment) GetMfa() bool {
 		t = &GCPEnvSpecFragment{}
 	}
 	return t.Mfa
+}
+func (t *GCPEnvSpecFragment) GetClickHouseClusters() []*GCPEnvSpecFragment_ClickHouseClusters {
+	if t == nil {
+		t = &GCPEnvSpecFragment{}
+	}
+	return t.ClickHouseClusters
+}
+func (t *GCPEnvSpecFragment) GetClickHouseKeepers() []*GCPEnvSpecFragment_ClickHouseKeepers {
+	if t == nil {
+		t = &GCPEnvSpecFragment{}
+	}
+	return t.ClickHouseKeepers
 }
 
 type GCPEnvHostedSpecFragment struct {
@@ -3360,6 +3374,475 @@ func (t *GCPEnvSpecFragment_Datadog) GetMetricsEnabled() bool {
 		t = &GCPEnvSpecFragment_Datadog{}
 	}
 	return t.MetricsEnabled
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks struct {
+	Name      string "json:\"name\" graphql:\"name\""
+	SizeInGiB int64  "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.SizeInGiB
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Users_Databases struct {
+	Name string "json:\"name\" graphql:\"name\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users_Databases) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users_Databases{}
+	}
+	return t.Name
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Users_Password struct {
+	Type GCPEnvClickHouseUserPasswordType "json:\"type\" graphql:\"type\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users_Password) GetType() *GCPEnvClickHouseUserPasswordType {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users_Password{}
+	}
+	return &t.Type
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Users struct {
+	AccessManagement            bool                                                     "json:\"accessManagement\" graphql:\"accessManagement\""
+	Databases                   []*GCPEnvSpecFragment_ClickHouseClusters_Users_Databases "json:\"databases\" graphql:\"databases\""
+	Grants                      []string                                                 "json:\"grants\" graphql:\"grants\""
+	Name                        string                                                   "json:\"name\" graphql:\"name\""
+	NamedCollectionControl      bool                                                     "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
+	Password                    GCPEnvSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
+	Profile                     string                                                   "json:\"profile\" graphql:\"profile\""
+	Quota                       string                                                   "json:\"quota\" graphql:\"quota\""
+	ShowNamedCollectionsSecrets bool                                                     "json:\"showNamedCollectionsSecrets\" graphql:\"showNamedCollectionsSecrets\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetAccessManagement() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.AccessManagement
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetDatabases() []*GCPEnvSpecFragment_ClickHouseClusters_Users_Databases {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Databases
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetGrants() []string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Grants
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetNamedCollectionControl() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.NamedCollectionControl
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetPassword() *GCPEnvSpecFragment_ClickHouseClusters_Users_Password {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return &t.Password
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetProfile() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Profile
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetQuota() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Quota
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Users) GetShowNamedCollectionsSecrets() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.ShowNamedCollectionsSecrets
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetKey() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Key
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetValue() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Value
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Profiles struct {
+	Name     string                                                     "json:\"name\" graphql:\"name\""
+	Settings []*GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings "json:\"settings\" graphql:\"settings\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetSettings() []*GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Settings
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
+	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
+	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
+	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
+	FailedSequentialAuthentications *uint64  "json:\"failedSequentialAuthentications,omitempty\" graphql:\"failedSequentialAuthentications\""
+	Queries                         *uint64  "json:\"queries,omitempty\" graphql:\"queries\""
+	QueriesPerNormalizedHash        *uint64  "json:\"queriesPerNormalizedHash,omitempty\" graphql:\"queriesPerNormalizedHash\""
+	QueryInserts                    *uint64  "json:\"queryInserts,omitempty\" graphql:\"queryInserts\""
+	QuerySelects                    *uint64  "json:\"querySelects,omitempty\" graphql:\"querySelects\""
+	ReadBytes                       *uint64  "json:\"readBytes,omitempty\" graphql:\"readBytes\""
+	ReadRows                        *uint64  "json:\"readRows,omitempty\" graphql:\"readRows\""
+	ResultBytes                     *uint64  "json:\"resultBytes,omitempty\" graphql:\"resultBytes\""
+	ResultRows                      *uint64  "json:\"resultRows,omitempty\" graphql:\"resultRows\""
+	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Duration
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Errors
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ExecutionTime
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.FailedSequentialAuthentications
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Queries
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueriesPerNormalizedHash
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueryInserts
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QuerySelects
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadBytes
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadRows
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultBytes
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultRows
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.WrittenBytes
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetKey() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Key
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetValue() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Value
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters_Connectivity struct {
+	HostnameAliases []string "json:\"hostnameAliases\" graphql:\"hostnameAliases\""
+	SourceIPRanges  []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetHostnameAliases() []string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.HostnameAliases
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.SourceIPRanges
+}
+
+type GCPEnvSpecFragment_ClickHouseClusters struct {
+	Backup         GCPEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connectivity   GCPEnvSpecFragment_ClickHouseClusters_Connectivity      "json:\"connectivity\" graphql:\"connectivity\""
+	Disk           GCPEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
+	ExtraDisks     []*GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
+	Image          string                                                  "json:\"image\" graphql:\"image\""
+	Keeper         string                                                  "json:\"keeper\" graphql:\"keeper\""
+	MachineType    string                                                  "json:\"machineType\" graphql:\"machineType\""
+	Name           string                                                  "json:\"name\" graphql:\"name\""
+	Profiles       []*GCPEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
+	Quotas         []*ClickHouseQuotaSpecFragment                          "json:\"quotas\" graphql:\"quotas\""
+	Replicas       int64                                                   "json:\"replicas\" graphql:\"replicas\""
+	ServerSettings []*GCPEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
+	Shards         int64                                                   "json:\"shards\" graphql:\"shards\""
+	Stopped        bool                                                    "json:\"stopped\" graphql:\"stopped\""
+	Users          []*GCPEnvSpecFragment_ClickHouseClusters_Users          "json:\"users\" graphql:\"users\""
+	Zones          []string                                                "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetBackup() *GCPEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetConnectivity() *GCPEnvSpecFragment_ClickHouseClusters_Connectivity {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connectivity
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetDisk() *GCPEnvSpecFragment_ClickHouseClusters_Disk {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Disk
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetExtraDisks() []*GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ExtraDisks
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetImage() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Image
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetKeeper() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Keeper
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetMachineType() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.MachineType
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetProfiles() []*GCPEnvSpecFragment_ClickHouseClusters_Profiles {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Profiles
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Quotas
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetReplicas() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Replicas
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetServerSettings() []*GCPEnvSpecFragment_ClickHouseClusters_ServerSettings {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ServerSettings
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetShards() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Shards
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetStopped() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Stopped
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetUsers() []*GCPEnvSpecFragment_ClickHouseClusters_Users {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Users
+}
+func (t *GCPEnvSpecFragment_ClickHouseClusters) GetZones() []string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Zones
+}
+
+type GCPEnvSpecFragment_ClickHouseKeepers_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseKeepers_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type GCPEnvSpecFragment_ClickHouseKeepers struct {
+	Disk        GCPEnvSpecFragment_ClickHouseKeepers_Disk "json:\"disk\" graphql:\"disk\""
+	MachineType string                                    "json:\"machineType\" graphql:\"machineType\""
+	Name        string                                    "json:\"name\" graphql:\"name\""
+	Replicas    int64                                     "json:\"replicas\" graphql:\"replicas\""
+	Stopped     bool                                      "json:\"stopped\" graphql:\"stopped\""
+	Zones       []string                                  "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetDisk() *GCPEnvSpecFragment_ClickHouseKeepers_Disk {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return &t.Disk
+}
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetMachineType() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.MachineType
+}
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetName() string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Name
+}
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetReplicas() int64 {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Replicas
+}
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetStopped() bool {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Stopped
+}
+func (t *GCPEnvSpecFragment_ClickHouseKeepers) GetZones() []string {
+	if t == nil {
+		t = &GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Zones
 }
 
 type GCPEnvHostedSpecFragment_LoadBalancers_Public struct {
@@ -11682,6 +12165,475 @@ func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_Datadog) GetMetricsEnabled() b
 	return t.MetricsEnabled
 }
 
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks struct {
+	Name      string "json:\"name\" graphql:\"name\""
+	SizeInGiB int64  "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.SizeInGiB
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases struct {
+	Name string "json:\"name\" graphql:\"name\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases{}
+	}
+	return t.Name
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password struct {
+	Type GCPEnvClickHouseUserPasswordType "json:\"type\" graphql:\"type\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password) GetType() *GCPEnvClickHouseUserPasswordType {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password{}
+	}
+	return &t.Type
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users struct {
+	AccessManagement            bool                                                                           "json:\"accessManagement\" graphql:\"accessManagement\""
+	Databases                   []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases "json:\"databases\" graphql:\"databases\""
+	Grants                      []string                                                                       "json:\"grants\" graphql:\"grants\""
+	Name                        string                                                                         "json:\"name\" graphql:\"name\""
+	NamedCollectionControl      bool                                                                           "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
+	Password                    GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
+	Profile                     string                                                                         "json:\"profile\" graphql:\"profile\""
+	Quota                       string                                                                         "json:\"quota\" graphql:\"quota\""
+	ShowNamedCollectionsSecrets bool                                                                           "json:\"showNamedCollectionsSecrets\" graphql:\"showNamedCollectionsSecrets\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetAccessManagement() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.AccessManagement
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetDatabases() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Databases
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetGrants() []string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Grants
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetNamedCollectionControl() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.NamedCollectionControl
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetPassword() *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return &t.Password
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetProfile() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Profile
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetQuota() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Quota
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetShowNamedCollectionsSecrets() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.ShowNamedCollectionsSecrets
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetKey() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Key
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetValue() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Value
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles struct {
+	Name     string                                                                           "json:\"name\" graphql:\"name\""
+	Settings []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings "json:\"settings\" graphql:\"settings\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetSettings() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Settings
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
+	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
+	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
+	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
+	FailedSequentialAuthentications *uint64  "json:\"failedSequentialAuthentications,omitempty\" graphql:\"failedSequentialAuthentications\""
+	Queries                         *uint64  "json:\"queries,omitempty\" graphql:\"queries\""
+	QueriesPerNormalizedHash        *uint64  "json:\"queriesPerNormalizedHash,omitempty\" graphql:\"queriesPerNormalizedHash\""
+	QueryInserts                    *uint64  "json:\"queryInserts,omitempty\" graphql:\"queryInserts\""
+	QuerySelects                    *uint64  "json:\"querySelects,omitempty\" graphql:\"querySelects\""
+	ReadBytes                       *uint64  "json:\"readBytes,omitempty\" graphql:\"readBytes\""
+	ReadRows                        *uint64  "json:\"readRows,omitempty\" graphql:\"readRows\""
+	ResultBytes                     *uint64  "json:\"resultBytes,omitempty\" graphql:\"resultBytes\""
+	ResultRows                      *uint64  "json:\"resultRows,omitempty\" graphql:\"resultRows\""
+	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Duration
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Errors
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ExecutionTime
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.FailedSequentialAuthentications
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Queries
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueriesPerNormalizedHash
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueryInserts
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QuerySelects
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadBytes
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadRows
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultBytes
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultRows
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.WrittenBytes
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetKey() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Key
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetValue() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Value
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity struct {
+	HostnameAliases []string "json:\"hostnameAliases\" graphql:\"hostnameAliases\""
+	SourceIPRanges  []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetHostnameAliases() []string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.HostnameAliases
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.SourceIPRanges
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters struct {
+	Backup         GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connectivity   GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity      "json:\"connectivity\" graphql:\"connectivity\""
+	Disk           GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
+	ExtraDisks     []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
+	Image          string                                                                        "json:\"image\" graphql:\"image\""
+	Keeper         string                                                                        "json:\"keeper\" graphql:\"keeper\""
+	MachineType    string                                                                        "json:\"machineType\" graphql:\"machineType\""
+	Name           string                                                                        "json:\"name\" graphql:\"name\""
+	Profiles       []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                "json:\"quotas\" graphql:\"quotas\""
+	Replicas       int64                                                                         "json:\"replicas\" graphql:\"replicas\""
+	ServerSettings []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
+	Shards         int64                                                                         "json:\"shards\" graphql:\"shards\""
+	Stopped        bool                                                                          "json:\"stopped\" graphql:\"stopped\""
+	Users          []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users          "json:\"users\" graphql:\"users\""
+	Zones          []string                                                                      "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetBackup() *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetConnectivity() *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connectivity
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetDisk() *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Disk
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetExtraDisks() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ExtraDisks
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetImage() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Image
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetKeeper() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Keeper
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetMachineType() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.MachineType
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetProfiles() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Profiles
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Quotas
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetReplicas() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Replicas
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetServerSettings() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ServerSettings
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetShards() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Shards
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetStopped() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Stopped
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetUsers() []*GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Users
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetZones() []string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Zones
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers struct {
+	Disk        GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk "json:\"disk\" graphql:\"disk\""
+	MachineType string                                                          "json:\"machineType\" graphql:\"machineType\""
+	Name        string                                                          "json:\"name\" graphql:\"name\""
+	Replicas    int64                                                           "json:\"replicas\" graphql:\"replicas\""
+	Stopped     bool                                                            "json:\"stopped\" graphql:\"stopped\""
+	Zones       []string                                                        "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetDisk() *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return &t.Disk
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetMachineType() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.MachineType
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetName() string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Name
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetReplicas() int64 {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Replicas
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetStopped() bool {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Stopped
+}
+func (t *GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetZones() []string {
+	if t == nil {
+		t = &GetGCPEnv_GCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Zones
+}
+
 type GetGCPEnv_GCPEnv struct {
 	Name         string              "json:\"name\" graphql:\"name\""
 	Spec         *GCPEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -12018,6 +12970,475 @@ func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_Datadog) GetMetricsEn
 	return t.MetricsEnabled
 }
 
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks struct {
+	Name      string "json:\"name\" graphql:\"name\""
+	SizeInGiB int64  "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.SizeInGiB
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases struct {
+	Name string "json:\"name\" graphql:\"name\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases{}
+	}
+	return t.Name
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password struct {
+	Type GCPEnvClickHouseUserPasswordType "json:\"type\" graphql:\"type\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password) GetType() *GCPEnvClickHouseUserPasswordType {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password{}
+	}
+	return &t.Type
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users struct {
+	AccessManagement            bool                                                                                    "json:\"accessManagement\" graphql:\"accessManagement\""
+	Databases                   []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases "json:\"databases\" graphql:\"databases\""
+	Grants                      []string                                                                                "json:\"grants\" graphql:\"grants\""
+	Name                        string                                                                                  "json:\"name\" graphql:\"name\""
+	NamedCollectionControl      bool                                                                                    "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
+	Password                    CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
+	Profile                     string                                                                                  "json:\"profile\" graphql:\"profile\""
+	Quota                       string                                                                                  "json:\"quota\" graphql:\"quota\""
+	ShowNamedCollectionsSecrets bool                                                                                    "json:\"showNamedCollectionsSecrets\" graphql:\"showNamedCollectionsSecrets\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetAccessManagement() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.AccessManagement
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetDatabases() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Databases
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetGrants() []string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Grants
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetNamedCollectionControl() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.NamedCollectionControl
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetPassword() *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return &t.Password
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetProfile() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Profile
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetQuota() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Quota
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetShowNamedCollectionsSecrets() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.ShowNamedCollectionsSecrets
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetKey() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Key
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetValue() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Value
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles struct {
+	Name     string                                                                                    "json:\"name\" graphql:\"name\""
+	Settings []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings "json:\"settings\" graphql:\"settings\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetSettings() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Settings
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
+	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
+	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
+	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
+	FailedSequentialAuthentications *uint64  "json:\"failedSequentialAuthentications,omitempty\" graphql:\"failedSequentialAuthentications\""
+	Queries                         *uint64  "json:\"queries,omitempty\" graphql:\"queries\""
+	QueriesPerNormalizedHash        *uint64  "json:\"queriesPerNormalizedHash,omitempty\" graphql:\"queriesPerNormalizedHash\""
+	QueryInserts                    *uint64  "json:\"queryInserts,omitempty\" graphql:\"queryInserts\""
+	QuerySelects                    *uint64  "json:\"querySelects,omitempty\" graphql:\"querySelects\""
+	ReadBytes                       *uint64  "json:\"readBytes,omitempty\" graphql:\"readBytes\""
+	ReadRows                        *uint64  "json:\"readRows,omitempty\" graphql:\"readRows\""
+	ResultBytes                     *uint64  "json:\"resultBytes,omitempty\" graphql:\"resultBytes\""
+	ResultRows                      *uint64  "json:\"resultRows,omitempty\" graphql:\"resultRows\""
+	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Duration
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Errors
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ExecutionTime
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.FailedSequentialAuthentications
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Queries
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueriesPerNormalizedHash
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueryInserts
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QuerySelects
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadBytes
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadRows
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultBytes
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultRows
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.WrittenBytes
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetKey() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Key
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetValue() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Value
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity struct {
+	HostnameAliases []string "json:\"hostnameAliases\" graphql:\"hostnameAliases\""
+	SourceIPRanges  []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetHostnameAliases() []string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.HostnameAliases
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.SourceIPRanges
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters struct {
+	Backup         CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connectivity   CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity      "json:\"connectivity\" graphql:\"connectivity\""
+	Disk           CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
+	ExtraDisks     []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
+	Image          string                                                                                 "json:\"image\" graphql:\"image\""
+	Keeper         string                                                                                 "json:\"keeper\" graphql:\"keeper\""
+	MachineType    string                                                                                 "json:\"machineType\" graphql:\"machineType\""
+	Name           string                                                                                 "json:\"name\" graphql:\"name\""
+	Profiles       []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                         "json:\"quotas\" graphql:\"quotas\""
+	Replicas       int64                                                                                  "json:\"replicas\" graphql:\"replicas\""
+	ServerSettings []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
+	Shards         int64                                                                                  "json:\"shards\" graphql:\"shards\""
+	Stopped        bool                                                                                   "json:\"stopped\" graphql:\"stopped\""
+	Users          []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users          "json:\"users\" graphql:\"users\""
+	Zones          []string                                                                               "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetBackup() *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetConnectivity() *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connectivity
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetDisk() *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Disk
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetExtraDisks() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ExtraDisks
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetImage() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Image
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetKeeper() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Keeper
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetMachineType() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.MachineType
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetProfiles() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Profiles
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Quotas
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetReplicas() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Replicas
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetServerSettings() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ServerSettings
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetShards() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Shards
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetStopped() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Stopped
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetUsers() []*CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Users
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetZones() []string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Zones
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers struct {
+	Disk        CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk "json:\"disk\" graphql:\"disk\""
+	MachineType string                                                                   "json:\"machineType\" graphql:\"machineType\""
+	Name        string                                                                   "json:\"name\" graphql:\"name\""
+	Replicas    int64                                                                    "json:\"replicas\" graphql:\"replicas\""
+	Stopped     bool                                                                     "json:\"stopped\" graphql:\"stopped\""
+	Zones       []string                                                                 "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetDisk() *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return &t.Disk
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetMachineType() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.MachineType
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetName() string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Name
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetReplicas() int64 {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Replicas
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetStopped() bool {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Stopped
+}
+func (t *CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetZones() []string {
+	if t == nil {
+		t = &CreateGCPEnv_CreateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Zones
+}
+
 type CreateGCPEnv_CreateGCPEnv struct {
 	MutationID   string              "json:\"mutationId\" graphql:\"mutationId\""
 	Spec         *GCPEnvSpecFragment "json:\"spec\" graphql:\"spec\""
@@ -12284,6 +13705,475 @@ func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_Datadog) GetMetricsEn
 		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_Datadog{}
 	}
 	return t.MetricsEnabled
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks struct {
+	Name      string "json:\"name\" graphql:\"name\""
+	SizeInGiB int64  "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks{}
+	}
+	return t.SizeInGiB
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases struct {
+	Name string "json:\"name\" graphql:\"name\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases{}
+	}
+	return t.Name
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password struct {
+	Type GCPEnvClickHouseUserPasswordType "json:\"type\" graphql:\"type\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password) GetType() *GCPEnvClickHouseUserPasswordType {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password{}
+	}
+	return &t.Type
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users struct {
+	AccessManagement            bool                                                                                    "json:\"accessManagement\" graphql:\"accessManagement\""
+	Databases                   []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases "json:\"databases\" graphql:\"databases\""
+	Grants                      []string                                                                                "json:\"grants\" graphql:\"grants\""
+	Name                        string                                                                                  "json:\"name\" graphql:\"name\""
+	NamedCollectionControl      bool                                                                                    "json:\"namedCollectionControl\" graphql:\"namedCollectionControl\""
+	Password                    UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password     "json:\"password\" graphql:\"password\""
+	Profile                     string                                                                                  "json:\"profile\" graphql:\"profile\""
+	Quota                       string                                                                                  "json:\"quota\" graphql:\"quota\""
+	ShowNamedCollectionsSecrets bool                                                                                    "json:\"showNamedCollectionsSecrets\" graphql:\"showNamedCollectionsSecrets\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetAccessManagement() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.AccessManagement
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetDatabases() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Databases {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Databases
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetGrants() []string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Grants
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetNamedCollectionControl() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.NamedCollectionControl
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetPassword() *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users_Password {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return &t.Password
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetProfile() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Profile
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetQuota() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.Quota
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users) GetShowNamedCollectionsSecrets() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users{}
+	}
+	return t.ShowNamedCollectionsSecrets
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetKey() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Key
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings) GetValue() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings{}
+	}
+	return t.Value
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles struct {
+	Name     string                                                                                    "json:\"name\" graphql:\"name\""
+	Settings []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings "json:\"settings\" graphql:\"settings\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles) GetSettings() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles_Settings {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles{}
+	}
+	return t.Settings
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals struct {
+	Duration                        uint64   "json:\"duration\" graphql:\"duration\""
+	Errors                          *uint64  "json:\"errors,omitempty\" graphql:\"errors\""
+	ExecutionTime                   *float64 "json:\"executionTime,omitempty\" graphql:\"executionTime\""
+	FailedSequentialAuthentications *uint64  "json:\"failedSequentialAuthentications,omitempty\" graphql:\"failedSequentialAuthentications\""
+	Queries                         *uint64  "json:\"queries,omitempty\" graphql:\"queries\""
+	QueriesPerNormalizedHash        *uint64  "json:\"queriesPerNormalizedHash,omitempty\" graphql:\"queriesPerNormalizedHash\""
+	QueryInserts                    *uint64  "json:\"queryInserts,omitempty\" graphql:\"queryInserts\""
+	QuerySelects                    *uint64  "json:\"querySelects,omitempty\" graphql:\"querySelects\""
+	ReadBytes                       *uint64  "json:\"readBytes,omitempty\" graphql:\"readBytes\""
+	ReadRows                        *uint64  "json:\"readRows,omitempty\" graphql:\"readRows\""
+	ResultBytes                     *uint64  "json:\"resultBytes,omitempty\" graphql:\"resultBytes\""
+	ResultRows                      *uint64  "json:\"resultRows,omitempty\" graphql:\"resultRows\""
+	WrittenBytes                    *uint64  "json:\"writtenBytes,omitempty\" graphql:\"writtenBytes\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetDuration() uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Duration
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetErrors() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Errors
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetExecutionTime() *float64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ExecutionTime
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetFailedSequentialAuthentications() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.FailedSequentialAuthentications
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueries() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.Queries
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueriesPerNormalizedHash() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueriesPerNormalizedHash
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQueryInserts() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QueryInserts
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetQuerySelects() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.QuerySelects
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadBytes() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadBytes
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetReadRows() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ReadRows
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultBytes() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultBytes
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetResultRows() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.ResultRows
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals) GetWrittenBytes() *uint64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Quotas_ClickHouseQuotaSpecFragment_Intervals{}
+	}
+	return t.WrittenBytes
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings struct {
+	Key   string "json:\"key\" graphql:\"key\""
+	Value string "json:\"value\" graphql:\"value\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetKey() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Key
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings) GetValue() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings{}
+	}
+	return t.Value
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup struct {
+	Enabled bool "json:\"enabled\" graphql:\"enabled\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup) GetEnabled() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup{}
+	}
+	return t.Enabled
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity struct {
+	HostnameAliases []string "json:\"hostnameAliases\" graphql:\"hostnameAliases\""
+	SourceIPRanges  []string "json:\"sourceIPRanges\" graphql:\"sourceIPRanges\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetHostnameAliases() []string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.HostnameAliases
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity) GetSourceIPRanges() []string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity{}
+	}
+	return t.SourceIPRanges
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters struct {
+	Backup         UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup            "json:\"backup\" graphql:\"backup\""
+	Connectivity   UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity      "json:\"connectivity\" graphql:\"connectivity\""
+	Disk           UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk              "json:\"disk\" graphql:\"disk\""
+	ExtraDisks     []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks     "json:\"extraDisks\" graphql:\"extraDisks\""
+	Image          string                                                                                 "json:\"image\" graphql:\"image\""
+	Keeper         string                                                                                 "json:\"keeper\" graphql:\"keeper\""
+	MachineType    string                                                                                 "json:\"machineType\" graphql:\"machineType\""
+	Name           string                                                                                 "json:\"name\" graphql:\"name\""
+	Profiles       []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles       "json:\"profiles\" graphql:\"profiles\""
+	Quotas         []*ClickHouseQuotaSpecFragment                                                         "json:\"quotas\" graphql:\"quotas\""
+	Replicas       int64                                                                                  "json:\"replicas\" graphql:\"replicas\""
+	ServerSettings []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings "json:\"serverSettings\" graphql:\"serverSettings\""
+	Shards         int64                                                                                  "json:\"shards\" graphql:\"shards\""
+	Stopped        bool                                                                                   "json:\"stopped\" graphql:\"stopped\""
+	Users          []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users          "json:\"users\" graphql:\"users\""
+	Zones          []string                                                                               "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetBackup() *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Backup {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Backup
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetConnectivity() *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Connectivity {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Connectivity
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetDisk() *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Disk {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return &t.Disk
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetExtraDisks() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ExtraDisks {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ExtraDisks
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetImage() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Image
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetKeeper() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Keeper
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetMachineType() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.MachineType
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetProfiles() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Profiles {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Profiles
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetQuotas() []*ClickHouseQuotaSpecFragment {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Quotas
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetReplicas() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Replicas
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetServerSettings() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_ServerSettings {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.ServerSettings
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetShards() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Shards
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetStopped() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Stopped
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetUsers() []*UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters_Users {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Users
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters) GetZones() []string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseClusters{}
+	}
+	return t.Zones
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk struct {
+	SizeInGiB int64 "json:\"sizeInGiB\" graphql:\"sizeInGiB\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk) GetSizeInGiB() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk{}
+	}
+	return t.SizeInGiB
+}
+
+type UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers struct {
+	Disk        UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk "json:\"disk\" graphql:\"disk\""
+	MachineType string                                                                   "json:\"machineType\" graphql:\"machineType\""
+	Name        string                                                                   "json:\"name\" graphql:\"name\""
+	Replicas    int64                                                                    "json:\"replicas\" graphql:\"replicas\""
+	Stopped     bool                                                                     "json:\"stopped\" graphql:\"stopped\""
+	Zones       []string                                                                 "json:\"zones\" graphql:\"zones\""
+}
+
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetDisk() *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers_Disk {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return &t.Disk
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetMachineType() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.MachineType
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetName() string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Name
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetReplicas() int64 {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Replicas
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetStopped() bool {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Stopped
+}
+func (t *UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers) GetZones() []string {
+	if t == nil {
+		t = &UpdateGCPEnv_UpdateGCPEnv_Spec_GCPEnvSpecFragment_ClickHouseKeepers{}
+	}
+	return t.Zones
 }
 
 type UpdateGCPEnv_UpdateGCPEnv struct {
@@ -18722,6 +20612,90 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		metricsEnabled
 	}
 	mfa
+	clickHouseClusters {
+		name
+		image
+		machineType
+		zones
+		shards
+		replicas
+		stopped
+		keeper
+		disk {
+			sizeInGiB
+		}
+		extraDisks {
+			name
+			sizeInGiB
+		}
+		users {
+			name
+			profile
+			quota
+			accessManagement
+			namedCollectionControl
+			showNamedCollectionsSecrets
+			databases {
+				name
+			}
+			grants
+			password {
+				type
+			}
+		}
+		profiles {
+			name
+			settings {
+				key
+				value
+			}
+		}
+		quotas {
+			... ClickHouseQuotaSpecFragment
+		}
+		serverSettings {
+			key
+			value
+		}
+		backup {
+			enabled
+		}
+		connectivity {
+			sourceIPRanges
+			hostnameAliases
+		}
+	}
+	clickHouseKeepers {
+		name
+		machineType
+		zones
+		replicas
+		stopped
+		disk {
+			sizeInGiB
+		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
+	}
 }
 `
 
@@ -18842,6 +20816,90 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		metricsEnabled
 	}
 	mfa
+	clickHouseClusters {
+		name
+		image
+		machineType
+		zones
+		shards
+		replicas
+		stopped
+		keeper
+		disk {
+			sizeInGiB
+		}
+		extraDisks {
+			name
+			sizeInGiB
+		}
+		users {
+			name
+			profile
+			quota
+			accessManagement
+			namedCollectionControl
+			showNamedCollectionsSecrets
+			databases {
+				name
+			}
+			grants
+			password {
+				type
+			}
+		}
+		profiles {
+			name
+			settings {
+				key
+				value
+			}
+		}
+		quotas {
+			... ClickHouseQuotaSpecFragment
+		}
+		serverSettings {
+			key
+			value
+		}
+		backup {
+			enabled
+		}
+		connectivity {
+			sourceIPRanges
+			hostnameAliases
+		}
+	}
+	clickHouseKeepers {
+		name
+		machineType
+		zones
+		replicas
+		stopped
+		disk {
+			sizeInGiB
+		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
+	}
 }
 `
 
@@ -18929,6 +20987,90 @@ fragment GCPEnvSpecFragment on GCPEnvSpec {
 		metricsEnabled
 	}
 	mfa
+	clickHouseClusters {
+		name
+		image
+		machineType
+		zones
+		shards
+		replicas
+		stopped
+		keeper
+		disk {
+			sizeInGiB
+		}
+		extraDisks {
+			name
+			sizeInGiB
+		}
+		users {
+			name
+			profile
+			quota
+			accessManagement
+			namedCollectionControl
+			showNamedCollectionsSecrets
+			databases {
+				name
+			}
+			grants
+			password {
+				type
+			}
+		}
+		profiles {
+			name
+			settings {
+				key
+				value
+			}
+		}
+		quotas {
+			... ClickHouseQuotaSpecFragment
+		}
+		serverSettings {
+			key
+			value
+		}
+		backup {
+			enabled
+		}
+		connectivity {
+			sourceIPRanges
+			hostnameAliases
+		}
+	}
+	clickHouseKeepers {
+		name
+		machineType
+		zones
+		replicas
+		stopped
+		disk {
+			sizeInGiB
+		}
+	}
+}
+fragment ClickHouseQuotaSpecFragment on ClickHouseQuotaSpec {
+	name
+	keyedBy
+	ipv4PrefixBits
+	ipv6PrefixBits
+	intervals {
+		duration
+		queries
+		querySelects
+		queryInserts
+		errors
+		resultRows
+		resultBytes
+		readRows
+		readBytes
+		writtenBytes
+		executionTime
+		failedSequentialAuthentications
+		queriesPerNormalizedHash
+	}
 }
 `
 

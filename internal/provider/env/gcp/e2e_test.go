@@ -21,7 +21,8 @@ func TestE2EAltinityCloudEnvGCP(t *testing.T) {
 // capacity drives the mutable change exercised by the update step.
 //
 // Intentionally omitted: datadog (enabling requires an encrypted API key);
-// custom_domain (superseded by custom_domains).
+// custom_domain (superseded by custom_domains); clickhouse users (creating one
+// needs an enc_value encrypted with the env certificate).
 func gcpE2EConfig(envName string, capacity int) string {
 	return fmt.Sprintf(`
 resource "%s" "dummy" {
@@ -92,6 +93,60 @@ resource "%s" "dummy" {
   metrics_endpoint = {
     enabled          = true
     source_ip_ranges = ["0.0.0.0/0"]
+  }
+
+  clickhouse_keepers = {
+    keeper = {
+      node_type = "c2-standard-16"
+      zones     = ["us-east1-b", "us-east1-c"]
+      replicas  = 3
+      disk = {
+        size_in_gib = 30
+      }
+    }
+  }
+
+  clickhouse_clusters = {
+    analytics = {
+      node_type = "n2-standard-8"
+      zones     = ["us-east1-c"]
+      shards    = 1
+      replicas  = 2
+      keeper    = "keeper"
+      disk = {
+        size_in_gib = 100
+      }
+      extra_disks = {
+        disk1 = {
+          size_in_gib = 50
+        }
+      }
+      profiles = {
+        analysts = {
+          settings = {
+            max_execution_time = "30"
+          }
+        }
+      }
+      quotas = {
+        analysts = {
+          intervals = [{
+            duration = 3600
+            queries  = 1000
+          }]
+        }
+      }
+      server_settings = {
+        max_concurrent_queries = "200"
+      }
+      backup = {
+        enabled = false
+      }
+      connectivity = {
+        source_ip_ranges = ["203.0.113.0/24"]
+        hostname_aliases = ["tf-e2e-alias"]
+      }
+    }
   }
 
   force_destroy                   = true
