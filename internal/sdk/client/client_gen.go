@@ -1282,6 +1282,8 @@ func (t *AWSEnvSpecFragment_Iceberg_Catalogs_Watches) GetTable() string {
 
 type AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                           "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	CustomS3Bucket         *string                                         "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                         "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                         "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                         "json:\"name,omitempty\" graphql:\"name\""
@@ -1294,6 +1296,18 @@ func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetAnonymousAccessEnabled() *bool 
 		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -4959,6 +4973,8 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watches) GetT
 
 type GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                 "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	CustomS3Bucket         *string                                                               "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                               "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                               "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                               "json:\"name,omitempty\" graphql:\"name\""
@@ -4971,6 +4987,18 @@ func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetAnonymous
 		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *GetAWSEnv_AWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -6103,6 +6131,8 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watc
 
 type CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                          "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	CustomS3Bucket         *string                                                                        "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                                        "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                                        "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                                        "json:\"name,omitempty\" graphql:\"name\""
@@ -6115,6 +6145,18 @@ func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *CreateAWSEnv_CreateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -7093,6 +7135,8 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Watc
 
 type UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs struct {
 	AnonymousAccessEnabled *bool                                                                          "json:\"anonymousAccessEnabled,omitempty\" graphql:\"anonymousAccessEnabled\""
+	CustomS3Bucket         *string                                                                        "json:\"customS3Bucket,omitempty\" graphql:\"customS3Bucket\""
+	CustomS3BucketPath     *string                                                                        "json:\"customS3BucketPath,omitempty\" graphql:\"customS3BucketPath\""
 	CustomS3TableBucketArn *string                                                                        "json:\"customS3TableBucketARN,omitempty\" graphql:\"customS3TableBucketARN\""
 	Maintenance            UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs_Maintenance "json:\"maintenance\" graphql:\"maintenance\""
 	Name                   *string                                                                        "json:\"name,omitempty\" graphql:\"name\""
@@ -7105,6 +7149,18 @@ func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) Get
 		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
 	}
 	return t.AnonymousAccessEnabled
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3Bucket() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3Bucket
+}
+func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3BucketPath() *string {
+	if t == nil {
+		t = &UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs{}
+	}
+	return t.CustomS3BucketPath
 }
 func (t *UpdateAWSEnv_UpdateAWSEnv_Spec_AWSEnvSpecFragment_Iceberg_Catalogs) GetCustomS3TableBucketArn() *string {
 	if t == nil {
@@ -17126,6 +17182,8 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
 			anonymousAccessEnabled
 			maintenance {
@@ -17393,6 +17451,8 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
 			anonymousAccessEnabled
 			maintenance {
@@ -17613,6 +17673,8 @@ fragment AWSEnvSpecFragment on AWSEnvSpec {
 		catalogs {
 			name
 			type
+			customS3Bucket
+			customS3BucketPath
 			customS3TableBucketARN
 			anonymousAccessEnabled
 			maintenance {
