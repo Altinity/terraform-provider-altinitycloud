@@ -50,6 +50,13 @@ func TestClickHouseMapsAcceptEmpty(t *testing.T) {
 	}
 }
 
+// The API refuses a cluster without a Keeper and ignores removing one, so the plan has to catch both.
+func TestClickHouseClusterRequiresKeeper(t *testing.T) {
+	if !clickHouseEntryAttributes(t, "clickhouse_clusters")["keeper"].IsRequired() {
+		t.Error("expected keeper to be required")
+	}
+}
+
 // A null value has no API form: the setting would be sent without one.
 func TestClickHouseSettingsRejectNullValuesAndEmptyNames(t *testing.T) {
 	ctx := context.Background()

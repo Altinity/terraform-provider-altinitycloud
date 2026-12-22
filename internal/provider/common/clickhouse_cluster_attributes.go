@@ -77,7 +77,7 @@ func GetClickHouseClustersAttribute(required, optional, computed bool, envAttrib
 			MarkdownDescription: CLICKHOUSE_CLUSTER_STOPPED_DESCRIPTION,
 		},
 		"keeper": rschema.StringAttribute{
-			Optional:            true,
+			Required:            true,
 			MarkdownDescription: CLICKHOUSE_CLUSTER_KEEPER_DESCRIPTION,
 			Validators: []validator.String{
 				stringvalidator.LengthAtLeast(1),
